@@ -7,6 +7,56 @@ inline void operator()(XML::Log                 & xml,
 {
 
     Y_XML_Element(xml,LeastSquares);
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Link temporary context
+    //
+    //
+    //--------------------------------------------------------------------------
+    const Temporary<FunctionType*> tmpF(myF,&F);
+    const Temporary<SampleType*>   tmpS(myS,&S);
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Initialize loop parameter
+    //
+    //
+    //--------------------------------------------------------------------------
+    unit_t p     = this->PMIN/2;
+    size_t cycle = 0;
+
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Build full metrics
+    //
+    //
+    //--------------------------------------------------------------------------
+    ++cycle;
+    Y_XML_Element_Attr(xml,Full,Y_XML_Attr(cycle) << Y_XML_Attr(p) );
+    const ABSCISSA D2_org= D2full(S,G,aorg,used);
+    Y_XMLog(xml, "D2_org = " << D2_org);
+
+
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Build Curvature
+    //
+    //
+    //--------------------------------------------------------------------------
+    const CurvatureResult curvRes = this->buildCurvature(p);
+    const char * const    curvUID = CurvatureNamed::Value(curvRes);
+    Y_XMLog(xml, "-- " << curvUID << " Curvature");
+
+
+
+#if 0
     size_t cycle = 0;
     unit_t p     = this->PMIN/2;
 FULL:
@@ -167,6 +217,7 @@ CURV:
         goto CURV;
     }
 
+#endif
 
 }
 
