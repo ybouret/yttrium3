@@ -77,7 +77,7 @@ Y_PROGRAM()
         return 1;
     }
 
-    const String   needed = argv[1];
+    const String    needed = argv[1];
     Vector<String> installed;
     const size_t n = Load(installed);
     for(size_t i=1;i<=n;++i)

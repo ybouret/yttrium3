@@ -17,6 +17,8 @@ namespace Yttrium
     {
         namespace Fit
         {
+
+
             //__________________________________________________________________
             //
             //
@@ -58,7 +60,8 @@ namespace Yttrium
                 using CoreType:: sumAlpha;
 
                 using CoreType:: lu;
-                
+                using CoreType:: converged;
+
                 //______________________________________________________________
                 //
                 //
