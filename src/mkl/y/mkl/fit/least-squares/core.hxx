@@ -58,7 +58,7 @@ void LeastSquaresCore<real_t>::  prepareCoreFor(const size_t nvar)
     //----------------------------------------------------------
     // prepare inner additions
     //----------------------------------------------------------
-    this->readyFor(nvar);
+    this->prepareProbeFor(nvar);
 }
 
 template <>
@@ -147,6 +147,8 @@ real_t LeastSquaresCore<real_t>:: optimized(XML::Log &   xml,
                                             const real_t D2_ini,
                                             const real_t D2_end)
 {
+    assert(code);
+
     Y_XML_Element_Attr(xml, Optimize, Y_XML_Attr(D2_ini) << Y_XML_Attr(D2_end) );
     Triplet<real_t> U = { zero, zero, one };
     Triplet<real_t> F = { D2_ini, D2_ini, D2_end };
@@ -154,7 +156,7 @@ real_t LeastSquaresCore<real_t>:: optimized(XML::Log &   xml,
     real_t um = one;
     {
         const Temporary<bool> quiet(xml.verbose,false);
-        um = optimizer.find(xml,*this,Minimize::Inside,U,F);
+        um = code->opt.find(xml,*this,Minimize::Inside,U,F);
     }
     Y_XMLog(xml, "um     = " << um);
     Y_XMLog(xml, "D2_opt = " << F.b);
@@ -169,4 +171,18 @@ void LeastSquaresCore<real_t>:: computeStep()
 {
     assert(code);
     code->lu.solve(curv, step.load(beta) );
+}
+
+
+template<>
+const Readable<real_t> & LeastSquaresCore<real_t>:: makeTemp(const real_t u) noexcept
+{
+    Writable<real_t> &temp = atmp;
+    const real_t      v = one-u;
+    for(size_t i=aini.size();i>0;--i)
+    {
+        const real_t a0 = aini[i], a1 = aend[i];
+        temp[i] = Secure<real_t>(a0,v*a0 + u*a1,a1);
+    }
+    return temp;
 }

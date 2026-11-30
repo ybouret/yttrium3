@@ -8,7 +8,7 @@ Probe<real_t>:: Probe() : sumD2(), sumBeta(), sumAlpha(), addenda()
 }
 
 template <>
-void Probe<real_t>:: readyFor(const size_t nvar)
+void Probe<real_t>:: prepareProbeFor(const size_t nvar)
 {
     //--------------------------------------------------------------------------
     // adjust memory

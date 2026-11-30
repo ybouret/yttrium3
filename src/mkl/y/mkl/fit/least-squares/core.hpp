@@ -9,7 +9,6 @@
 #include "y/mkl/numeric.hpp"
 #include "y/field/1d.hpp"
 #include "y/xml/element.hpp"
-#include "y/mkl/minimize/api.hpp"
 #include "y/type/temporary.hpp"
 
 namespace Yttrium
@@ -61,7 +60,6 @@ namespace Yttrium
                 typedef Probe<ABSCISSA>                    ProbeType;      //!< alias
                 typedef typename ProbeType::AdditionHandle AdditionHandle; //!< alias
                 typedef typename ProbeType::AdditionType   AdditionType;   //!< alias
-                typedef Minimize::Engine<ABSCISSA>         Optimizer;
 
                 using ProbeType::sumBeta;
                 using ProbeType::sumAlpha;
@@ -103,7 +101,10 @@ namespace Yttrium
                 // Members
                 //
                 //______________________________________________________________
+            private:
                 Code * const             code;      //!< inner code
+
+            public:
                 Vector<ABSCISSA>         beta;      //!< descent direction
                 Matrix<ABSCISSA>         alpha;     //!< approximate hessian
                 Matrix<ABSCISSA>         curv;      //!< approximate curvature
@@ -112,7 +113,6 @@ namespace Yttrium
                 Vector<ABSCISSA>         aend;      //!< end point
                 Vector<ABSCISSA>         atmp;      //!< tmp point
                 const Lambda             lambda;    //!< inner lambda values
-                Optimizer                optimizer; //!< optimize
                 const ABSCISSA           zero;      //!< 0
                 const ABSCISSA           one;       //!< 1
 
@@ -141,16 +141,27 @@ namespace Yttrium
                  \param  p approximation
                  \return Straight: ok, Expanded: p was increased, Singular: singular point
                  */
-                CurvatureResult      buildCurvature(unit_t &p);
+                CurvatureResult buildCurvature(unit_t &p);
 
                 //! compute step from curvature and beta
                 void computeStep();
 
-
+                //! \return true iff all parameters are converged
                 bool     converged(XML::Log &) const;
+
+                //! optimize decreasing step, D2_end < D2_ini
+                /**
+                 \param xml output
+                 \param D2_ini D2 at aini
+                 \param D2_end D2 at aend
+                 \return optimized D2, aend is updated
+                 */
                 ABSCISSA optimized(XML::Log &     xml,
                                    const ABSCISSA D2_ini,
                                    const ABSCISSA D2_end);
+
+
+                const Readable<ABSCISSA> & makeTemp(const ABSCISSA u) noexcept;
 
 
             };

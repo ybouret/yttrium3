@@ -7,7 +7,6 @@
 #include "y/mkl/fit/least-squares/core.hpp"
 #include "y/mkl/fit/sample.hpp"
 #include "y/stream/libc/output.hpp"
-#include "y/core/secure.hpp"
 
 namespace Yttrium
 {
@@ -162,15 +161,10 @@ namespace Yttrium
                 inline virtual ABSCISSA operator()(const ABSCISSA u)
                 {
                     assert(myF);
-                    FunctionType  &F = *myF;
-                    const ABSCISSA v = one-u;
-                    const size_t   n = aini.size();
-                    for(size_t i=n;i>0;--i)
-                    {
-                        const ABSCISSA a0 = aini[i], a1 = aend[i];
-                        atmp[i] = Secure<ABSCISSA>(a0,v*a0 + u*a1,a1);
-                    }
-                    return D2(*myS,F,atmp);
+                    assert(myS);
+                    FunctionType  & F = *myF;
+                    SampleType    & S = *myS;
+                    return D2(S,F,this->makeTemp(u));
                 }
             };
 

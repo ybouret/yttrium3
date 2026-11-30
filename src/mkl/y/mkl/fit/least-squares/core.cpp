@@ -2,6 +2,8 @@
 #include "y/mkl/api/almost-equal.hpp"
 #include "y/type/destroy.hpp"
 #include "y/mkl/algebra/lu.hpp"
+#include "y/mkl/minimize/api.hpp"
+#include "y/core/secure.hpp"
 
 namespace Yttrium
 {
@@ -30,7 +32,9 @@ namespace Yttrium
             class LeastSquaresCore<T> :: Code : public Object
             {
             public:
-                inline explicit Code() : Object()
+                inline explicit Code() : Object(),
+                lu(),
+                opt()
                 {
                     
                 }
@@ -39,7 +43,8 @@ namespace Yttrium
                 {
                 }
 
-                LU<T> lu;
+                LU<T>                lu;
+                Minimize::Engine<T>  opt;
 
             private:
                 Y_Disable_Copy_And_Assign(Code);

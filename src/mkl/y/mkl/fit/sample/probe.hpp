@@ -54,7 +54,7 @@ namespace Yttrium
                 // Methods
                 //
                 //______________________________________________________________
-                void readyFor(const size_t nvar); //!< adjust and clear memory \param nvar dimensions
+                void prepareProbeFor(const size_t nvar); //!< adjust and clear memory \param nvar dimensions
 
                 //______________________________________________________________
                 //
