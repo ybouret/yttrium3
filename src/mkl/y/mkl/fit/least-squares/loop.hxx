@@ -88,7 +88,7 @@ CURV:
     //
     //
     //--------------------------------------------------------------------------
-    lu.solve(curv,step.load(beta));
+    this->computeStep();
     if(xml.verbose)
         vars.display(*xml,"# d_",step,0,xml.space());
 
@@ -102,7 +102,7 @@ CURV:
     if(xml.verbose)
     {
         Y_XMLog(xml, "# Guess Value");
-        S.vars.display(*xml,"# ",aend,0,xml.space());
+        vars.display(*xml,"# ",aend,0,xml.space());
     }
 
 

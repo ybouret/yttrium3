@@ -8,7 +8,6 @@
 #include "y/mkl/fit/sample/probe.hpp"
 #include "y/mkl/numeric.hpp"
 #include "y/field/1d.hpp"
-#include "y/mkl/algebra/lu.hpp"
 #include "y/xml/element.hpp"
 #include "y/mkl/minimize/api.hpp"
 #include "y/type/temporary.hpp"
@@ -67,6 +66,8 @@ namespace Yttrium
                 using ProbeType::sumBeta;
                 using ProbeType::sumAlpha;
 
+                class Code;
+
                 //______________________________________________________________
                 //
                 //
@@ -102,10 +103,10 @@ namespace Yttrium
                 // Members
                 //
                 //______________________________________________________________
+                Code * const             code;      //!< inner code
                 Vector<ABSCISSA>         beta;      //!< descent direction
                 Matrix<ABSCISSA>         alpha;     //!< approximate hessian
                 Matrix<ABSCISSA>         curv;      //!< approximate curvature
-                LU<ABSCISSA>             lu;        //!< linear algebra
                 Vector<ABSCISSA>         step;      //!< approximate step
                 Vector<ABSCISSA>         aini;      //!< ini point
                 Vector<ABSCISSA>         aend;      //!< end point
@@ -140,9 +141,12 @@ namespace Yttrium
                  \param  p approximation
                  \return Straight: ok, Expanded: p was increased, Singular: singular point
                  */
-                CurvatureResult buildCurvature(unit_t &p);
+                CurvatureResult      buildCurvature(unit_t &p);
 
-                
+                //! compute step from curvature and beta
+                void computeStep();
+
+
                 bool     converged(XML::Log &) const;
                 ABSCISSA optimized(XML::Log &     xml,
                                    const ABSCISSA D2_ini,

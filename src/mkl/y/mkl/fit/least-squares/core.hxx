@@ -1,6 +1,9 @@
 
 template <>
-LeastSquaresCore<real_t>:: ~LeastSquaresCore() noexcept {}
+LeastSquaresCore<real_t>:: ~LeastSquaresCore() noexcept
+{
+    Destroy(code);
+}
 
 template <>
 void LeastSquaresCore<real_t>::  buildLambda() noexcept
@@ -13,10 +16,10 @@ void LeastSquaresCore<real_t>::  buildLambda() noexcept
 
 template <>
 LeastSquaresCore<real_t>:: LeastSquaresCore() :
+code( new Code() ),
 beta(),
 alpha(),
 curv(),
-lu(),
 step(),
 aini(),
 aend(),
@@ -89,6 +92,8 @@ CurvatureResult LeastSquaresCore<real_t>:: buildCurvature(unit_t &p)
 {
     assert(p>=PMIN);
     assert(p<=PMAX);
+    assert(code);
+
     size_t         cycle = 1; SCALE:
     const real_t   scale = one + lambda[p];
     curv.assign(alpha);
@@ -96,7 +101,7 @@ CurvatureResult LeastSquaresCore<real_t>:: buildCurvature(unit_t &p)
         curv[i][i] *= scale;
 
 
-    if( lu.build(curv) )
+    if( code->lu.build(curv) )
         return (1 == cycle) ? Straight : Expanded;
 
     if(++p>PMAX) return Singular;
@@ -158,3 +163,10 @@ real_t LeastSquaresCore<real_t>:: optimized(XML::Log &   xml,
     return F.b;
 }
 
+
+template <>
+void LeastSquaresCore<real_t>:: computeStep()
+{
+    assert(code);
+    code->lu.solve(curv, step.load(beta) );
+}

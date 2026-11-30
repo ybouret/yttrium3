@@ -1,5 +1,7 @@
 #include "y/mkl/fit/least-squares/core.hpp"
 #include "y/mkl/api/almost-equal.hpp"
+#include "y/type/destroy.hpp"
+#include "y/mkl/algebra/lu.hpp"
 
 namespace Yttrium
 {
@@ -23,7 +25,27 @@ namespace Yttrium
             {
                 static const char LambdaName[] = "lambda";
             }
-            
+
+            template <typename T>
+            class LeastSquaresCore<T> :: Code : public Object
+            {
+            public:
+                inline explicit Code() : Object()
+                {
+                    
+                }
+
+                inline virtual ~Code() noexcept
+                {
+                }
+
+                LU<T> lu;
+
+            private:
+                Y_Disable_Copy_And_Assign(Code);
+            };
+
+
 #define real_t float
 #include "core.hxx"
 #undef real_t
