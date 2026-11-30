@@ -6,10 +6,8 @@
 
 #include "y/mkl/fit/least-squares/core.hpp"
 #include "y/mkl/fit/sample.hpp"
-#include "y/type/temporary.hpp"
 #include "y/stream/libc/output.hpp"
 #include "y/core/secure.hpp"
-#include "y/xml/element.hpp"
 
 namespace Yttrium
 {

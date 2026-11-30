@@ -8,8 +8,10 @@
 #include "y/mkl/fit/sample/probe.hpp"
 #include "y/mkl/numeric.hpp"
 #include "y/field/1d.hpp"
-#include "y/pointer/auto.hpp"
 #include "y/mkl/algebra/lu.hpp"
+#include "y/xml/element.hpp"
+#include "y/mkl/minimize/api.hpp"
+#include "y/type/temporary.hpp"
 
 namespace Yttrium
 {
@@ -60,6 +62,7 @@ namespace Yttrium
                 typedef Probe<ABSCISSA>                    ProbeType;      //!< alias
                 typedef typename ProbeType::AdditionHandle AdditionHandle; //!< alias
                 typedef typename ProbeType::AdditionType   AdditionType;   //!< alias
+                typedef Minimize::Engine<ABSCISSA>         Optimizer;
 
                 using ProbeType::sumBeta;
                 using ProbeType::sumAlpha;
@@ -72,6 +75,16 @@ namespace Yttrium
                 //______________________________________________________________
                 explicit LeastSquaresCore();          //!< setup
                 virtual ~LeastSquaresCore() noexcept; //!< cleanup
+
+                //______________________________________________________________
+                //
+                //
+                // Interface
+                //
+                //______________________________________________________________
+
+                //! for optimizer \return intermediate value in aini:aend
+                virtual ABSCISSA operator()(const ABSCISSA) = 0;
 
 
                 //______________________________________________________________
@@ -89,23 +102,23 @@ namespace Yttrium
                 // Members
                 //
                 //______________________________________________________________
-                Vector<ABSCISSA>         beta;     //!< descent direction
-                Matrix<ABSCISSA>         alpha;    //!< approximate hessian
-                Matrix<ABSCISSA>         curv;     //!< approximate curvature
-                LU<ABSCISSA>             lu;       //!< linear algebra
-                Vector<ABSCISSA>         step;     //!< approximate step
-                Vector<ABSCISSA>         aini;     //!< ini point
-                Vector<ABSCISSA>         aend;     //!< end point]
-                Vector<ABSCISSA>         atmp;     //!< tmp point
-                const Lambda             lambda;   //!< inner lambda values
-                const ABSCISSA           zero;     //!< 0
-                const ABSCISSA           one;      //!< 1
+                Vector<ABSCISSA>         beta;      //!< descent direction
+                Matrix<ABSCISSA>         alpha;     //!< approximate hessian
+                Matrix<ABSCISSA>         curv;      //!< approximate curvature
+                LU<ABSCISSA>             lu;        //!< linear algebra
+                Vector<ABSCISSA>         step;      //!< approximate step
+                Vector<ABSCISSA>         aini;      //!< ini point
+                Vector<ABSCISSA>         aend;      //!< end point
+                Vector<ABSCISSA>         atmp;      //!< tmp point
+                const Lambda             lambda;    //!< inner lambda values
+                Optimizer                optimizer; //!< optimize
+                const ABSCISSA           zero;      //!< 0
+                const ABSCISSA           one;       //!< 1
 
             private:
                 Y_Disable_Copy_And_Assign(LeastSquaresCore); //!< discarded
 
             protected:
-                virtual ABSCISSA operator()(const ABSCISSA) = 0;
 
                 void buildLambda() noexcept; //!< setup lamnda
 
@@ -130,8 +143,10 @@ namespace Yttrium
                 CurvatureResult buildCurvature(unit_t &p);
 
                 
-                bool converged() const noexcept;
-
+                bool     converged(XML::Log &) const;
+                ABSCISSA optimized(XML::Log &     xml,
+                                   const ABSCISSA D2_ini,
+                                   const ABSCISSA D2_end);
 
 
             };

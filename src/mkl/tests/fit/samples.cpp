@@ -199,14 +199,19 @@ Y_UTEST(fit_samples)
     fit(xml,S1,F, G, aorg, used);
     S1.autoSave();
 
-    return 0;
 
-    
+
     SA.vars["t0"][aorg] = ini_t0;
     SA.vars["D1"][aorg] = ini_D1;
     SA.vars["D2"][aorg] = ini_D2;
     fit(xml,S2,F, G, aorg, used);
     S2.autoSave();
+
+    SA.vars["t0"][aorg] = ini_t0;
+    SA.vars["D1"][aorg] = ini_D1;
+    SA.vars["D2"][aorg] = ini_D2;
+    fit(xml,SA,F, G, aorg, used);
+    SA.autoSave();
 
 }
 Y_UDONE()

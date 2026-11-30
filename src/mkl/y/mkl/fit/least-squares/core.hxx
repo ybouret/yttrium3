@@ -60,7 +60,7 @@ void LeastSquaresCore<real_t>::  prepareCoreFor(const size_t nvar)
 
 template <>
 void LeastSquaresCore<real_t>:: compileFrom(const Variables      &vars,
-                                           const Readable<bool> &used)
+                                            const Readable<bool> &used)
 {
     Variables::ConstIterator it = vars->begin();
     for(size_t i=vars->size();i>0;--i,++it)
@@ -106,12 +106,18 @@ CurvatureResult LeastSquaresCore<real_t>:: buildCurvature(unit_t &p)
 
 
 template <>
-bool LeastSquaresCore<real_t>:: converged() const noexcept
+bool LeastSquaresCore<real_t>:: converged(XML::Log &xml) const
 {
+    static const char prolog[] = "# Convergence : ";
     for(size_t i=aini.size();i>0;--i)
     {
-        if( !AlmostEqual<real_t>::Are(aini[i],aend[i])) return false;
+        if( !AlmostEqual<real_t>::Are(aini[i],aend[i]))
+        {
+            Y_XMLog(xml,prolog << "FALSE");
+            return false;
+        }
     }
+    Y_XMLog(xml,prolog << "TRUE");
     return true;
 }
 
@@ -130,4 +136,25 @@ void LeastSquaresCore<real_t>:: Decrease(unit_t &p) noexcept
     InSituMax(--p,PMIN);
 }
 
- 
+
+template <>
+real_t LeastSquaresCore<real_t>:: optimized(XML::Log &   xml,
+                                            const real_t D2_ini,
+                                            const real_t D2_end)
+{
+    Y_XML_Element_Attr(xml, Optimize, Y_XML_Attr(D2_ini) << Y_XML_Attr(D2_end) );
+    Triplet<real_t> U = { zero, zero, one };
+    Triplet<real_t> F = { D2_ini, D2_ini, D2_end };
+
+    real_t um = one;
+    {
+        const Temporary<bool> quiet(xml.verbose,false);
+        um = optimizer.find(xml,*this,Minimize::Inside,U,F);
+    }
+    Y_XMLog(xml, "um     = " << um);
+    Y_XMLog(xml, "D2_opt = " << F.b);
+    aend.load(atmp);
+
+    return F.b;
+}
+

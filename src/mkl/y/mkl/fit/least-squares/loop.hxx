@@ -39,12 +39,12 @@ inline void operator()(XML::Log                 & xml,
 FULL:
     ++cycle;
     Y_XML_Element_Attr(xml,Full,Y_XML_Attr(cycle) << Y_XML_Attr(p) );
-    const ABSCISSA D2_org= D2full(S,G,aorg,used);
+    const ABSCISSA D2_ini= D2full(S,G,aorg,used);
     if(xml.verbose)
     {
         vars.display(*xml,"# ",aorg,0,xml.space());
     }
-    Y_XMLog(xml, "\tD2_org = " << D2_org);
+    Y_XMLog(xml, "\tD2_ini = " << D2_ini);
     const size_t dims = vars.transfer(aini.ld(zero),aorg).size();
 
 
@@ -60,6 +60,7 @@ FULL:
     size_t icurv = 0;
 CURV:
     ++icurv;
+    Y_XML_Element_Attr(xml,LocalCurvature,Y_XML_Attr(cycle) << Y_XML_Attr(icurv) << Y_XML_Attr(p));
     const CurvatureResult curvRes = this->buildCurvature(p);
     const char * const    curvUID = CurvatureNamed::Value(curvRes);
     Y_XMLog(xml, "# " << curvUID << " Curvature @" << cycle << "." << icurv);
@@ -112,8 +113,8 @@ CURV:
     //
     //
     //--------------------------------------------------------------------------
-    const ABSCISSA D2_try = D2(S,F,aend);
-    Y_XMLog(xml,"\tD2_try=" << D2_try);
+    const ABSCISSA D2_end = D2(S,F,aend);
+    Y_XMLog(xml,"\tD2_end=" << D2_end << " <== " << D2_ini);
 
     {
         OutputFile fp("d2.txt");
@@ -130,14 +131,21 @@ CURV:
     //
     //
     //--------------------------------------------------------------------------
-    const bool cvg = converged();
-    Y_XMLog(xml, "# Variable Convergence : " << (cvg?"TRUE" : "FALSE") );
     Y_XMLog(xml, "# Current Count        : " << count);
 
-    if(D2_try<D2_org)
+    if(D2_end<D2_ini)
     {
         Y_XMLog(xml, "# Decreased Score");
+
+        if(true)
+        {
+            (void) this->optimized(xml,D2_ini,D2_end);
+        }
         vars.transfer(aorg,aend);
+
+        const bool cvg = converged(xml);
+
+
         if(cvg)
         {
             Y_XMLog(xml, "# Clear " << Core::Success);
@@ -153,6 +161,8 @@ CURV:
     else
     {
         Y_XMLog(xml, "# Increased Score");
+        const bool cvg = converged(xml);
+
         if(cvg)
         {
             Y_XMLog(xml, "# Fuzzy " << Core::Success);
@@ -165,19 +175,14 @@ CURV:
                 Y_XMLog(xml, Core::Failure);
                 return;
             }
+            count = 0;
             goto CURV;
         }
 
 
     }
 
-
-
-
-
-
-
-
+    
 
 }
 
