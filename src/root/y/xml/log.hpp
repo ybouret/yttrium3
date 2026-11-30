@@ -28,7 +28,7 @@ namespace Yttrium
             // Definitions
             //
             //__________________________________________________________________
-            static const unsigned IndentShift = 2;
+            static const unsigned IndentShift = 2; //!< indent level<<IndentShift
 
             //__________________________________________________________________
             //

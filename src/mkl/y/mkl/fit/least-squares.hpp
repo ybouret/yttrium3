@@ -147,8 +147,8 @@ namespace Yttrium
 
             private:
                 Y_Disable_Copy_And_Assign(LeastSquares); //!< discarded
-                FunctionType * myF;
-                SampleType   * myS;
+                FunctionType * myF; //!< alias to current function
+                SampleType   * myS; //!< alias to current sample
 
                 //! prepare all memory
                 inline void prepareFor(const SampleType &S)

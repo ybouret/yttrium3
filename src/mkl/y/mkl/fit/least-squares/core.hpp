@@ -31,8 +31,15 @@ namespace Yttrium
                 Singular  //!< too much expansion
             };
 
+            //__________________________________________________________________
+            //
+            //
+            //! Curvature name
+            //
+            //__________________________________________________________________
             struct CurvatureNamed
             {
+                //! \return named value
                 static const char * Value(const CurvatureResult) noexcept;
             };
 
@@ -92,8 +99,8 @@ namespace Yttrium
                 // Methods
                 //
                 //______________________________________________________________
-                static void Decrease(unit_t &p) noexcept;
-                static bool Increase(unit_t &p) noexcept;
+                static void Decrease(unit_t &p) noexcept; //!< p = Max(PMIN,--p)
+                static bool Increase(unit_t &p) noexcept; //!< ++p, error iff p>PMAX
 
                 //______________________________________________________________
                 //
@@ -161,6 +168,7 @@ namespace Yttrium
                                    const ABSCISSA D2_end);
 
 
+                //! \param u in[0:1] \return aini*(1-u)+aend*u
                 const Readable<ABSCISSA> & makeTemp(const ABSCISSA u) noexcept;
 
 

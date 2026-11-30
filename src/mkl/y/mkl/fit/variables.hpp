@@ -138,11 +138,21 @@ namespace Yttrium
                     return target;
                 }
 
+                //! helper to display named value
+                /**
+                 \param os output
+                 \param pfx optional prefix
+                 \param array array[i] exixste
+                 \param sfx optional suffix
+                 \param I indentation
+                 \param J justification
+                 \return os
+                 */
                 template <typename ARRAY> inline
                 std::ostream & display(std::ostream      & os,
-                                       const char * const  sfx,
-                                       ARRAY             & array,
                                        const char * const  pfx,
+                                       ARRAY             & array,
+                                       const char * const  sfx,
                                        const size_t        I  = 0,
                                        const Justify::Type J = Justify::Center) const
                 {
@@ -152,9 +162,9 @@ namespace Yttrium
                     {
                         const Variable &var = **it;
                         (void) Core::Indent(os,I);
-                        if(sfx) os << sfx;
-                        os << Justify(var,wfmt,J);
                         if(pfx) os << pfx;
+                        os << Justify(var,wfmt,J);
+                        if(sfx) os << sfx;
                         os << " = ";
                         os << var[array];
                         os << std::endl;
