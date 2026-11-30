@@ -134,10 +134,14 @@ CURV:
     Y_XMLog(xml, "# Variable Convergence: " << (cvg?"TRUE" : "FALSE") );
     Y_XMLog(xml, "# Current Score=" << score);
 
+
+    
+
+#if 0
     if(D2_try<D2_org)
     {
-        // transfer in any case
-        S.vars.transfer(aorg,aend);
+
+        S.vars.transfer(aorg,aend); // transfer in any case
         if(cvg)
         {
             Y_XMLog(xml, "# Clear " << Core::Success);
@@ -150,17 +154,20 @@ CURV:
     {
         if(cvg)
         {
+            // return value depends on score
             Y_XMLog(xml, "# Fuzzy " << Core::Success);
             return;
         }
 
+        score = 0;
         if( !this->Increase(p) )
         {
             Y_XMLog(xml,Core::Failure);
             return;
         }
-        goto CURV;
+        goto CURV; // retry
     }
+#endif
 
 
 
