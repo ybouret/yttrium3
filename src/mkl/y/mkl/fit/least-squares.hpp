@@ -57,6 +57,8 @@ namespace Yttrium
                 using CoreType:: sumBeta;
                 using CoreType:: sumAlpha;
 
+                using CoreType:: lu;
+                
                 //______________________________________________________________
                 //
                 //

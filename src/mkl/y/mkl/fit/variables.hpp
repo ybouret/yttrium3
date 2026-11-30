@@ -10,6 +10,7 @@
 #include "y/container/associative/suffix/set.hpp"
 #include "y/type/proxy.hpp"
 #include "y/format/justify.hpp"
+#include "y/core/indent.hpp"
 
 namespace Yttrium
 {
@@ -142,6 +143,7 @@ namespace Yttrium
                                        const char * const  sfx,
                                        ARRAY             & array,
                                        const char * const  pfx,
+                                       const size_t        I  = 0,
                                        const Justify::Type J = Justify::Center) const
                 {
                     const size_t  n  = vdb.size();
@@ -149,6 +151,7 @@ namespace Yttrium
                     for(size_t i=n;i>0;--i,++it)
                     {
                         const Variable &var = **it;
+                        (void) Core::Indent(os,I);
                         if(sfx) os << sfx;
                         os << Justify(var,wfmt,J);
                         if(pfx) os << pfx;
@@ -163,7 +166,7 @@ namespace Yttrium
             private:
                 Y_Proxy_Decl(); //!< helper
                 const Variable & insert( const Variable::Pointer & ); //!< \return inserted variable
-
+                
                 //______________________________________________________________
                 //
                 //

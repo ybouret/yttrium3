@@ -20,9 +20,19 @@ namespace Yttrium
         {
         }
 
+        size_t Log:: Space(const size_t n) noexcept
+        {
+            return n<<IndentShift;
+        }
+
+        size_t Log:: space() const noexcept
+        {
+            return Space(level);
+        }
+
         std::ostream & Log:: Indent(std::ostream &out, const size_t n)
         {
-            return Core::Indent(out,n<<2,' ');
+            return Core::Indent(out,Space(n),' ');
         }
 
         std::ostream & Log:: operator()(void) noexcept

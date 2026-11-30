@@ -129,7 +129,10 @@ namespace Yttrium
                  */
                 CurvatureResult buildCurvature(unit_t &p);
 
+                
                 bool converged() const noexcept;
+
+
 
             };
 

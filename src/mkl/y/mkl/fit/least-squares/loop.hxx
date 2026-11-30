@@ -27,7 +27,7 @@ inline void operator()(XML::Log                 & xml,
     //--------------------------------------------------------------------------
     unit_t p     = this->PMIN/2;
     size_t cycle = 0;
-
+    size_t n_ok  = 0;
 
     //--------------------------------------------------------------------------
     //
@@ -39,7 +39,11 @@ inline void operator()(XML::Log                 & xml,
     ++cycle;
     Y_XML_Element_Attr(xml,Full,Y_XML_Attr(cycle) << Y_XML_Attr(p) );
     const ABSCISSA D2_org= D2full(S,G,aorg,used);
-    Y_XMLog(xml, "D2_org = " << D2_org);
+    if(xml.verbose)
+    {
+        S.vars.display(*xml,"# ",aorg,0,xml.space());
+    }
+    Y_XMLog(xml, "\tD2_org = " << D2_org);
 
 
 
@@ -52,7 +56,75 @@ inline void operator()(XML::Log                 & xml,
     //--------------------------------------------------------------------------
     const CurvatureResult curvRes = this->buildCurvature(p);
     const char * const    curvUID = CurvatureNamed::Value(curvRes);
-    Y_XMLog(xml, "-- " << curvUID << " Curvature");
+    Y_XMLog(xml, "# " << curvUID << " Curvature");
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Check Curvature
+    //
+    //
+    //--------------------------------------------------------------------------
+    switch( curvRes)
+    {
+        case Straight: ++n_ok; break;
+        case Expanded: n_ok = 0;  break;
+        case Singular: Y_XMLog(xml,Core::Failure); return;
+    }
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // Build step from/into beta
+    //
+    //
+    //--------------------------------------------------------------------------
+    lu.solve(curv,step.load(beta));
+    if(xml.verbose)
+        S.vars.display(*xml,"# d_",step,0,xml.space());
+
+    S.vars.transfer(aini.ld(zero),aorg);
+
+    const size_t n = aini.size();
+    for(size_t i=n;i>0;--i)
+    {
+        aend[i] = aini[i] + step[i];
+    }
+
+    // TODO: clip with intervals ?
+    if(xml.verbose)
+    {
+        Y_XMLog(xml, "# Guess Value");
+        S.vars.display(*xml,"# ",aend,0,xml.space());
+    }
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // evaluate trial step
+    //
+    //
+    //--------------------------------------------------------------------------
+    const ABSCISSA D2_try = D2(S,F,aend);
+    Y_XMLog(xml,"\tD2_try=" << D2_try);
+
+    {
+        OutputFile fp("d2.txt");
+        for(double u=0;u<1.0;u += 0.01)
+        {
+            fp("%g %g\n", u, (double) (*this)(u));
+        }
+    }
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // check result
+    //
+    //
+    //--------------------------------------------------------------------------
+    const bool cvg = this->converged();
+    Y_XMLog(xml, "# Variable Convergence: " << (cvg?"TRUE" : "FALSE") );
 
 
 

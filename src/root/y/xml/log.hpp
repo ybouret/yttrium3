@@ -25,6 +25,14 @@ namespace Yttrium
             //__________________________________________________________________
             //
             //
+            // Definitions
+            //
+            //__________________________________________________________________
+            static const unsigned IndentShift = 2;
+
+            //__________________________________________________________________
+            //
+            //
             // C++
             //
             //__________________________________________________________________
@@ -43,9 +51,11 @@ namespace Yttrium
             //__________________________________________________________________
             std::ostream & operator()(void) noexcept; //!< indented output \return os with level indent
             std::ostream & operator*()      noexcept; //!< raw output      \return os
+            size_t         space()    const noexcept; //!< \return Width(level)
 
-            //! indent stream \return stream
-            static std::ostream & Indent(std::ostream &, const size_t);
+            static size_t         Space(const size_t n)       noexcept; //!< \return n<<IndentShift
+            static std::ostream & Indent(std::ostream &, const size_t); //!<  indent stream \return stream
+
 
             //__________________________________________________________________
             //
