@@ -27,7 +27,7 @@ inline void operator()(XML::Log                 & xml,
     //--------------------------------------------------------------------------
     unit_t p     = this->PMIN/2;
     size_t cycle = 0;
-    size_t score = 0;
+    size_t count = 0;
 
     //--------------------------------------------------------------------------
     //
@@ -75,8 +75,8 @@ CURV:
     //--------------------------------------------------------------------------
     switch( curvRes)
     {
-        case Straight: ++score; break;
-        case Expanded: score=0; break;
+        case Straight: break;
+        case Expanded: count=0; break;
         case Singular: Y_XMLog(xml,Core::Failure); return;
     }
 
@@ -131,61 +131,49 @@ CURV:
     //
     //--------------------------------------------------------------------------
     const bool cvg = converged();
-    Y_XMLog(xml, "# Variable Convergence: " << (cvg?"TRUE" : "FALSE") );
-    Y_XMLog(xml, "# Current Score=" << score);
+    Y_XMLog(xml, "# Variable Convergence : " << (cvg?"TRUE" : "FALSE") );
+    Y_XMLog(xml, "# Current Count        : " << count);
 
     if(D2_try<D2_org)
     {
-
-    }
-    else
-    {
-
-        if(cvg)
-        {
-            Y_XMLog(xml, "Fuzzy " << Core::Success);
-            return;
-        }
-
-
-    }
-
-
-
-
-
-
-#if 0
-    if(D2_try<D2_org)
-    {
-
-        S.vars.transfer(aorg,aend); // transfer in any case
+        Y_XMLog(xml, "# Decreased Score");
+        vars.transfer(aorg,aend);
         if(cvg)
         {
             Y_XMLog(xml, "# Clear " << Core::Success);
             return;
         }
-        this->Decrease(p);
-        goto FULL;
+        else
+        {
+            this->Decrease(p);
+            ++count;
+            goto FULL;
+        }
     }
     else
     {
+        Y_XMLog(xml, "# Increased Score");
         if(cvg)
         {
-            // return value depends on score
             Y_XMLog(xml, "# Fuzzy " << Core::Success);
             return;
         }
-
-        score = 0;
-        if( !this->Increase(p) )
+        else
         {
-            Y_XMLog(xml,Core::Failure);
-            return;
+            if(!this->Increase(p))
+            {
+                Y_XMLog(xml, Core::Failure);
+                return;
+            }
+            goto CURV;
         }
-        goto CURV; // retry
+
+
     }
-#endif
+
+
+
+
 
 
 
