@@ -134,8 +134,26 @@ CURV:
     Y_XMLog(xml, "# Variable Convergence: " << (cvg?"TRUE" : "FALSE") );
     Y_XMLog(xml, "# Current Score=" << score);
 
+    if(D2_try<D2_org)
+    {
 
-    
+    }
+    else
+    {
+
+        if(cvg)
+        {
+            Y_XMLog(xml, "Fuzzy " << Core::Success);
+            return;
+        }
+
+
+    }
+
+
+
+
+
 
 #if 0
     if(D2_try<D2_org)
