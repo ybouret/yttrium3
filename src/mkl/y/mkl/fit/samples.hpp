@@ -128,9 +128,7 @@ namespace Yttrium
                 {
                     Y_Lock(access);
                     for(Iterator it=db.begin();it != db.end();++it)
-                    {
                         (**it).gatherD2(probe,F,aorg);
-                    }
                 }
 
                 inline virtual
@@ -142,9 +140,16 @@ namespace Yttrium
                 {
                     Y_Lock(access);
                     for(Iterator it=db.begin();it != db.end();++it)
-                    {
                         (**it).gatherD2(probe,G,aorg,used,dFda);
-                    }
+                }
+
+                inline virtual
+                void gatherR2(Cameo::Addition<ORDINATE>  & yadd,
+                              AdditionType               & resSOS,
+                              AdditionType               & totSOS) const
+                {
+                    for(ConstIterator it=db.begin();it != db.end();++it)
+                        (**it).gatherR2(yadd,resSOS,totSOS);
                 }
 
             };

@@ -93,6 +93,16 @@ namespace Yttrium
                                       const Readable<bool>     & used,
                                       Writable<ORDINATE>       & dFda) = 0;
 
+                //! gather value for R2
+                /**
+                 \param yadd   helper to compute average
+                 \param resSOS residual sum of squares
+                 \param totSOS total    sum of squares
+                 */
+                virtual void gatherR2(Cameo::Addition<ORDINATE>  & yadd,
+                                      AdditionType               & resSOS,
+                                      AdditionType               & totSOS) const = 0;
+
                 //______________________________________________________________
                 //
                 //
@@ -134,7 +144,25 @@ namespace Yttrium
                     return probe.sumD2();
                 }
 
-                
+
+                inline ABSCISSA R2() const
+                {
+                    AdditionType resSOS;
+                    AdditionType totSOS;
+
+                    {
+                        Cameo::Addition<ORDINATE> yadd;
+                        gatherR2(yadd,resSOS,totSOS);
+                    }
+
+                    const ABSCISSA rr = resSOS();
+                    const ABSCISSA tt = totSOS();
+                    const ABSCISSA _1 = 1;
+
+                    return _1 - rr/tt;
+                }
+
+
 
             private:
                 Y_Disable_Copy_And_Assign(Sample); //!< dicarded
@@ -162,8 +190,7 @@ namespace Yttrium
                     //----------------------------------------------------------
                     const ORDINATE delta = y - yf;
 
-                    //std::cerr << "delta = " << delta << "; dFda  = " << dFda  << std::endl;
-
+                    
 
                     //----------------------------------------------------------
                     // store D2 component

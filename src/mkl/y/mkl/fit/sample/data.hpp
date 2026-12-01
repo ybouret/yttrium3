@@ -99,6 +99,7 @@ namespace Yttrium
                 }
 
 
+
                 //______________________________________________________________
                 //
                 //
@@ -140,6 +141,33 @@ namespace Yttrium
                     for(size_t i=2;i<=n;++i)
                         updateEntire(probe,dFda,y[i],yf[i]=G.start(dFda,x[i],vars,aorg,used),used);
                 }
+
+
+                inline virtual
+                void gatherR2(Cameo::Addition<ORDINATE>  & yadd,
+                              AdditionType               & resSOS,
+                              AdditionType               & totSOS) const
+                {
+                    const size_t n = cardinal();
+
+                    yadd.ldz();
+                    for(size_t i=n;i>0;--i)
+                    {
+                        const ORDINATE y_i = y[i];
+                        const ORDINATE del = y_i - yf[i];
+                        yadd   << y_i;
+                        resSOS << (del*del);
+                    }
+                    const ABSCISSA y_den = (ABSCISSA)n;
+                    const ORDINATE y_ave = yadd() / y_den;
+
+                    for(size_t i=n;i>0;--i)
+                    {
+                        const ORDINATE del = y[i] - y_ave;
+                        totSOS << (del*del);
+                    }
+                }
+
 
             };
 
