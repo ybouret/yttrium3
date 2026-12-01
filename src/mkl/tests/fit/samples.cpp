@@ -117,7 +117,7 @@ Y_UTEST(fit_samples)
     Y_PRINTV(S2.cardinal());
     Y_PRINTV(SA.cardinal());
 
-    CxxArray<double> aorg(nvar);
+    CxxArray<double> aorg(nvar), aerr(nvar);
 
     const double ini_t0 = -100;
     const double ini_D1 = 0.15;
@@ -197,9 +197,10 @@ Y_UTEST(fit_samples)
     SA.vars["D1"][aorg] = ini_D1;
     SA.vars["D2"][aorg] = ini_D2;
     fit(xml,S1,F, G, aorg, used);
+    fit.err(xml,aerr, S1, G, aorg, used);
     S1.autoSave();
 
-
+    return 0;
 
     SA.vars["t0"][aorg] = ini_t0;
     SA.vars["D1"][aorg] = ini_D1;

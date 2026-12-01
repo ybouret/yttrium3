@@ -172,6 +172,7 @@ namespace Yttrium
                     return os;
                 }
 
+                size_t countActive(const Readable<bool> &used) const;
 
             private:
                 Y_Proxy_Decl(); //!< helper

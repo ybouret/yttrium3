@@ -135,6 +135,7 @@ namespace Yttrium
                 }
 
 #include "y/mkl/fit/least-squares/loop.hxx"
+#include "y/mkl/fit/least-squares/error.hxx"
 
                 //______________________________________________________________
                 //
@@ -147,10 +148,10 @@ namespace Yttrium
 
             private:
                 Y_Disable_Copy_And_Assign(LeastSquares); //!< discarded
-                FunctionType * myF; //!< alias to current function
-                SampleType   * myS; //!< alias to current sample
+                FunctionType * myF;                      //!< alias to current function
+                SampleType   * myS;                      //!< alias to current sample
 
-                //! prepare all memory
+                //! prepare all memory \param S source sample
                 inline void prepareFor(const SampleType &S)
                 {
                     const size_t nvar = S.vars.span;
@@ -158,6 +159,7 @@ namespace Yttrium
                     dFda.adjust(nvar);
                 }
 
+                
                 inline virtual ABSCISSA operator()(const ABSCISSA u)
                 {
                     assert(myF);

@@ -150,6 +150,10 @@ namespace Yttrium
                  */
                 CurvatureResult buildCurvature(unit_t &p);
 
+                //! build covariance in curv from alpha \return true iff not singular
+                bool buildCovariance();
+
+
                 //! compute step from curvature and beta
                 void computeStep();
 
@@ -171,6 +175,13 @@ namespace Yttrium
                 //! \param u in[0:1] \return aini*(1-u)+aend*u
                 const Readable<ABSCISSA> & makeTemp(const ABSCISSA u) noexcept;
 
+                //! compute Errors one D2 and alpha are evaluated
+                void computeErrors(XML::Log             & xml,
+                                   Writable<ABSCISSA>   & aerr,
+                                   const Readable<bool> & used,
+                                   const Variables      & vars,
+                                   const ABSCISSA         D2,
+                                   const size_t           card);
 
             };
 

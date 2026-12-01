@@ -109,6 +109,16 @@ CurvatureResult LeastSquaresCore<real_t>:: buildCurvature(unit_t &p)
     goto SCALE;
 }
 
+template <>
+bool LeastSquaresCore<real_t>:: buildCovariance()
+{
+    assert(code);
+    if(!code->lu.build(alpha))
+        return false;
+    code->lu.inv(alpha,curv);
+    return true;
+}
+
 
 template <>
 bool LeastSquaresCore<real_t>:: converged(XML::Log &xml) const
@@ -185,4 +195,85 @@ const Readable<real_t> & LeastSquaresCore<real_t>:: makeTemp(const real_t u) noe
         temp[i] = Secure<real_t>(a0,v*a0 + u*a1,a1);
     }
     return temp;
+}
+
+template <>
+void LeastSquaresCore<real_t>:: computeErrors(XML::Log             & xml,
+                                              Writable<real_t>     & aerr,
+                                              const Readable<bool> & used,
+                                              const Variables      & vars,
+                                              const real_t           D2,
+                                              const size_t           card)
+{
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // initialize errors
+    //
+    //
+    //--------------------------------------------------------------------------
+    aerr.ld(zero);
+
+    Y_XMLog(xml, "D2    = " << D2);
+    Y_XMLog(xml, "alpha = " << this->alpha);
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // compute covariance in curv from alpha
+    //
+    //
+    //--------------------------------------------------------------------------
+    if(!this->buildCovariance())
+        throw Specific::Exception(ComputeErrors,"invalid covariance matrix");
+
+    Y_XMLog(xml, "covar = " << curv);
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // compute degree(s) of freedom
+    //
+    //
+    //--------------------------------------------------------------------------
+    const size_t     n    = card;
+    const size_t     m    = vars.countActive(used);
+
+    Y_XMLog(xml, "# data = " << n);
+    Y_XMLog(xml, "# used = " << m);
+
+
+    if(m>n)
+        throw Specific::Exception(ComputeErrors,"not enough d.o.f.");
+
+    const size_t   dof = 1+(n-m);
+    const real_t   den = (real_t) dof;
+
+    Y_XMLog(xml, "# dof  = " << dof);
+
+    //--------------------------------------------------------------------------
+    //
+    //
+    // evaluate errors
+    //
+    //
+    //--------------------------------------------------------------------------
+    for(Variables::ConstIterator it=vars->begin();it!=vars->end();++it)
+    {
+        const Variable &var  = **it; if(!var[used]) continue;
+        const size_t    iv   = var.indx();
+        const real_t    sig2 = D2 * curv[iv][iv] / den;
+        const real_t    err2 = sig2/den;
+        const real_t    err  = Sqrt<real_t>(err2);
+        var[aerr] = err;
+        //Y_XMLog(xml, "err_" << var << " = " << err);
+    }
+
+    if(xml.verbose)
+    {
+        vars.display(*xml,"err_",aerr,0,xml.space());
+    }
+
+
 }

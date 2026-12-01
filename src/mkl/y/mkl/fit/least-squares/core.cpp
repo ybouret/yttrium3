@@ -3,6 +3,7 @@
 #include "y/type/destroy.hpp"
 #include "y/mkl/algebra/lu.hpp"
 #include "y/mkl/minimize/api.hpp"
+#include "y/mkl/api/sqrt.hpp"
 #include "y/core/secure.hpp"
 
 namespace Yttrium
@@ -25,7 +26,8 @@ namespace Yttrium
 
             namespace
             {
-                static const char LambdaName[] = "lambda";
+                static const char LambdaName[]    = "lambda";
+                static const char ComputeErrors[] = "LeastSquares::ComputeError";
             }
 
             template <typename T>

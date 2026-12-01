@@ -92,6 +92,17 @@ namespace Yttrium
                 const String _(name); return (*this)[_];
             }
 
+            size_t Variables:: countActive(const Readable<bool> &used) const
+            {
+                const size_t  nv  = vdb.size();
+                ConstIterator it  = vdb.begin();
+                size_t        ans = 0;
+                for(size_t i=nv;i>0;--i,++it)
+                {
+                    if( (**it)[used] ) ++ans;
+                }
+                return ans;
+            }
 
 
         }

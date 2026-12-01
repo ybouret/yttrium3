@@ -18,6 +18,7 @@ inline void operator()(XML::Log                 & xml,
     const Temporary<FunctionType*> tmpF(myF,&F);
     const Temporary<SampleType*>   tmpS(myS,&S);
     const Variables &              vars = S.vars;
+
     //--------------------------------------------------------------------------
     //
     //
@@ -25,9 +26,9 @@ inline void operator()(XML::Log                 & xml,
     //
     //
     //--------------------------------------------------------------------------
-    unit_t p     = this->PMIN/2;
-    size_t cycle = 0;
-    size_t count = 0;
+    unit_t p     = this->PMIN/2; // initial parameter
+    size_t cycle = 0;            // current cycle
+    size_t n_ok  = 1;            // successive ok steps
 
     //--------------------------------------------------------------------------
     //
@@ -77,7 +78,7 @@ CURV:
     switch( curvRes)
     {
         case Straight: break;
-        case Expanded: count=0; break;
+        case Expanded: n_ok = 0; break;
         case Singular: Y_XMLog(xml,Core::Failure); return;
     }
 
@@ -114,7 +115,7 @@ CURV:
     //
     //--------------------------------------------------------------------------
     const ABSCISSA D2_end = D2(S,F,aend);
-    Y_XMLog(xml,"\tD2_end=" << D2_end << " <== " << D2_ini);
+    Y_XMLog(xml,"\tD2_end = " << D2_end << " <== " << D2_ini);
 
     {
         OutputFile fp("d2.txt");
@@ -131,8 +132,7 @@ CURV:
     //
     //
     //--------------------------------------------------------------------------
-    Y_XMLog(xml, "# Current Count        : " << count);
-
+    Y_XMLog(xml, "# Current OK Steps: " << n_ok);
     if(D2_end<D2_ini)
     {
         Y_XMLog(xml, "# Decreased Score");
@@ -154,7 +154,6 @@ CURV:
         else
         {
             this->Decrease(p);
-            ++count;
             goto FULL;
         }
     }
@@ -175,7 +174,7 @@ CURV:
                 Y_XMLog(xml, Core::Failure);
                 return;
             }
-            count = 0;
+            n_ok = 0;
             goto CURV;
         }
 
