@@ -267,7 +267,6 @@ void LeastSquaresCore<real_t>:: computeErrors(XML::Log             & xml,
         const real_t    err2 = sig2/den;
         const real_t    err  = Sqrt<real_t>(err2);
         var[aerr] = err;
-        //Y_XMLog(xml, "err_" << var << " = " << err);
     }
 
     if(xml.verbose)
