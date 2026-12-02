@@ -17,16 +17,21 @@ namespace Yttrium
             //__________________________________________________________________
             //
             //
-            //! Fitting Strategy
+            //! Named Strategy
             //
             //__________________________________________________________________
             struct Strategy
             {
-                static const unsigned Default          = 0x00;
                 static const unsigned TriggerBacktrack = 0x01; //!< further optimization upon successful step
                 static const unsigned ForbidSignChange = 0x02; //!< keep same signs for parameters
             };
 
+            //__________________________________________________________________
+            //
+            //
+            //! Algorithm Result
+            //
+            //__________________________________________________________________
             enum Result
             {
                 ClearSuccess, //!< well defined curvarture
@@ -155,6 +160,18 @@ namespace Yttrium
 #include "y/mkl/fit/least-squares/loop.hxx"
 #include "y/mkl/fit/least-squares/error.hxx"
 
+                //! run algorithm on sample
+                /**
+                 \param xml output
+                 \param S   source sample
+                 \param F   fit function
+                 \param G   fit gradient
+                 \param aorg original/modified parameters
+                 \param used usage flag
+                 \param aerr standard error is success
+                 \param strategy optional fit OR'd strategy
+                 \return fit result
+                 */
                 inline Result operator()(XML::Log                 & xml,
                                          SampleType               & S,
                                          FunctionType             & F,
@@ -165,7 +182,7 @@ namespace Yttrium
                                          const unsigned             strategy = 0x00)
                 {
                     const Result res = (*this)(xml,S,F,G,aorg,used,strategy);
-
+                    aerr.ld(zero);
                     switch(res)
                     {
                         case ClearSuccess:
