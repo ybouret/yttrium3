@@ -3,7 +3,8 @@ inline void operator()(XML::Log                 & xml,
                        FunctionType             & F,
                        GradientType             & G,
                        Writable<ABSCISSA>       & aorg,
-                       const Readable<bool>     & used)
+                       const Readable<bool>     & used,
+                       const unsigned             strategy = 0x00)
 {
 
     Y_XML_Element(xml,LeastSquares);
@@ -26,9 +27,8 @@ inline void operator()(XML::Log                 & xml,
     //
     //
     //--------------------------------------------------------------------------
-    unit_t p     = this->PMIN/2; // initial parameter
-    size_t cycle = 0;            // current cycle
-    size_t n_ok  = 1;            // successive ok steps
+    unit_t p   = this->PMIN/2; // initial parameter
+    size_t top = 0;            // current top level
 
     //--------------------------------------------------------------------------
     //
@@ -38,8 +38,8 @@ inline void operator()(XML::Log                 & xml,
     //
     //--------------------------------------------------------------------------
 FULL:
-    ++cycle;
-    Y_XML_Element_Attr(xml,Full,Y_XML_Attr(cycle) << Y_XML_Attr(p) );
+    ++top;
+    Y_XML_Element_Attr(xml,TopLevel,Y_XML_Attr(top) << Y_XML_Attr(p) );
     const ABSCISSA D2_ini= D2full(S,G,aorg,used);
     if(xml.verbose)
     {
@@ -58,13 +58,13 @@ FULL:
     //
     //
     //--------------------------------------------------------------------------
-    size_t icurv = 0;
+    size_t sub = 0;
 CURV:
-    ++icurv;
-    Y_XML_Element_Attr(xml,LocalCurvature,Y_XML_Attr(cycle) << Y_XML_Attr(icurv) << Y_XML_Attr(p));
+    ++sub;
+    Y_XML_Element_Attr(xml,SubLevel,Y_XML_Attr(top) << Y_XML_Attr(sub) << Y_XML_Attr(p));
     const CurvatureResult curvRes = this->buildCurvature(p);
     const char * const    curvUID = CurvatureNamed::Value(curvRes);
-    Y_XMLog(xml, "# " << curvUID << " Curvature @" << cycle << "." << icurv);
+    Y_XMLog(xml, "# " << curvUID << " Curvature.");
 
 
 
@@ -78,7 +78,7 @@ CURV:
     switch( curvRes)
     {
         case Straight: break;
-        case Expanded: n_ok = 0; break;
+        case Expanded: break;
         case Singular: Y_XMLog(xml,Core::Failure); return;
     }
 
@@ -102,7 +102,7 @@ CURV:
     // TODO: clip with intervals ?
     if(xml.verbose)
     {
-        Y_XMLog(xml, "# Guess Value");
+        Y_XMLog(xml, "# Guess Value:");
         vars.display(*xml,"# ",aend,0,xml.space());
     }
 
@@ -117,6 +117,7 @@ CURV:
     const ABSCISSA D2_end = D2(S,F,aend);
     Y_XMLog(xml,"\tD2_end = " << D2_end << " <== " << D2_ini);
 
+    if(false)
     {
         OutputFile fp("d2.txt");
         for(double u=0;u<1.0;u += 0.01)
@@ -132,17 +133,18 @@ CURV:
     //
     //
     //--------------------------------------------------------------------------
-    Y_XMLog(xml, "# Current OK Steps: " << n_ok);
     if(D2_end<D2_ini)
     {
         Y_XMLog(xml, "# Decreased Score");
 
-        if(true)
+        if( 0 != (strategy & Strategy::TriggerBacktrack) )
         {
+            Y_XML_Element(xml,Minimization);
             (void) this->optimized(xml,D2_ini,D2_end);
+            if(xml.verbose)
+                vars.display(*xml,"# ",aend,0,xml.space());
         }
         vars.transfer(aorg,aend);
-
         const bool cvg = converged(xml);
 
 
@@ -169,12 +171,10 @@ CURV:
         }
         else
         {
-            if(!this->Increase(p))
-            {
+            if(!this->Increase(p)) {
                 Y_XMLog(xml, Core::Failure);
                 return;
             }
-            n_ok = 0;
             goto CURV;
         }
 

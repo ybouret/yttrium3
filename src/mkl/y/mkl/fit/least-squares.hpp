@@ -15,6 +15,11 @@ namespace Yttrium
         namespace Fit
         {
 
+            struct Strategy
+            {
+                static const unsigned TriggerBacktrack = 0x01; //!< further optimization upon successful step
+                static const unsigned ForbidSignChange = 0x02; //!< keep same signs for parameters
+            };
 
             //__________________________________________________________________
             //
