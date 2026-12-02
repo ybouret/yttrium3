@@ -159,7 +159,7 @@ Y_UTEST(fit_in2d)
     S2.vars("yc",SA.vars["y2"]);
 
 
-    SA.vars["r0"][aorg] = 0.1f;
+    SA.vars["r0"][aorg] = 1.1f;
     SA.vars["r0"][used] = false;
 
     const float D2S1 = fit.D2(S1,F,aorg);
@@ -192,7 +192,7 @@ Y_UTEST(fit_in2d)
     SA.vars.display(std::cerr, 0, aorg, 0) << std::endl;
     S1.autoSave();
     S2.autoSave();
-    
+
 
 
 

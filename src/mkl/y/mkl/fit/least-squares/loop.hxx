@@ -1,10 +1,22 @@
-inline void operator()(XML::Log                 & xml,
-                       SampleType               & S,
-                       FunctionType             & F,
-                       GradientType             & G,
-                       Writable<ABSCISSA>       & aorg,
-                       const Readable<bool>     & used,
-                       const unsigned             strategy = 0x00)
+//! run algorithm on sample
+/**
+ \param xml output
+ \param S   source sample
+ \param F   fit function
+ \param G   fit gradient
+ \param aorg original/modified parameters
+ \param used usage flag
+ \param strategy optional fit OR'd strategy
+ \return fit result
+ */
+
+inline Result operator()(XML::Log                 & xml,
+                         SampleType               & S,
+                         FunctionType             & F,
+                         GradientType             & G,
+                         Writable<ABSCISSA>       & aorg,
+                         const Readable<bool>     & used,
+                         const unsigned             strategy = 0x00)
 {
 
     Y_XML_Element(xml,LeastSquares);
@@ -79,7 +91,7 @@ CURV:
     {
         case Straight: break;
         case Expanded: break;
-        case Singular: Y_XMLog(xml,Core::Failure); return;
+        case Singular: Y_XMLog(xml,Core::Failure); return SingularData;
     }
 
     //--------------------------------------------------------------------------
@@ -151,7 +163,7 @@ CURV:
         if(cvg)
         {
             Y_XMLog(xml, "# Clear " << Core::Success);
-            return;
+            return ClearSuccess;
         }
         else
         {
@@ -167,13 +179,13 @@ CURV:
         if(cvg)
         {
             Y_XMLog(xml, "# Fuzzy " << Core::Success);
-            return;
+            return FuzzySuccess;
         }
         else
         {
             if(!this->Increase(p)) {
                 Y_XMLog(xml, Core::Failure);
-                return;
+                return SingularData;
             }
             goto CURV;
         }
@@ -181,7 +193,7 @@ CURV:
 
     }
 
-    
+
 
 }
 

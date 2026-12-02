@@ -1,4 +1,13 @@
 
+//! compute approximate standard error on parameters
+/**
+ \param xml  output
+ \param aerr errors
+ \param S    sample to work with
+ \param G    fit gradient
+ \param aorg parameters
+ \param used used flags
+ */
 inline void err(XML::Log                 & xml,
                 Writable<ABSCISSA>       & aerr,
                 SampleType               & S,

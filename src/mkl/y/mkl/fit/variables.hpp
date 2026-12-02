@@ -172,6 +172,11 @@ namespace Yttrium
                     return os;
                 }
 
+                //! count active variables from user's flags
+                /**
+                 \param used user flags
+                 \return true flags within variables
+                 */
                 size_t countActive(const Readable<bool> &used) const;
 
             private:

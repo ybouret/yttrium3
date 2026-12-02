@@ -145,6 +145,8 @@ namespace Yttrium
                 }
 
 
+
+                //! \return determination coefficient
                 inline ABSCISSA R2() const
                 {
                     AdditionType resSOS;

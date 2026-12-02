@@ -14,11 +14,24 @@ namespace Yttrium
     {
         namespace Fit
         {
-
+            //__________________________________________________________________
+            //
+            //
+            //! Fitting Strategy
+            //
+            //__________________________________________________________________
             struct Strategy
             {
+                static const unsigned Default          = 0x00;
                 static const unsigned TriggerBacktrack = 0x01; //!< further optimization upon successful step
                 static const unsigned ForbidSignChange = 0x02; //!< keep same signs for parameters
+            };
+
+            enum Result
+            {
+                ClearSuccess, //!< well defined curvarture
+                FuzzySuccess, //!< artificially small step
+                SingularData  //!< singular curvature
             };
 
             //__________________________________________________________________
@@ -141,6 +154,28 @@ namespace Yttrium
 
 #include "y/mkl/fit/least-squares/loop.hxx"
 #include "y/mkl/fit/least-squares/error.hxx"
+
+                inline Result operator()(XML::Log                 & xml,
+                                         SampleType               & S,
+                                         FunctionType             & F,
+                                         GradientType             & G,
+                                         Writable<ABSCISSA>       & aorg,
+                                         const Readable<bool>     & used,
+                                         Writable<ABSCISSA>       & aerr,
+                                         const unsigned             strategy = 0x00)
+                {
+                    const Result res = (*this)(xml,S,F,G,aorg,used,strategy);
+
+                    switch(res)
+                    {
+                        case ClearSuccess:
+                        case FuzzySuccess:
+                            err(xml,aerr,S,G,aorg,used);
+                            break;
+                    }
+
+                    return res;
+                }
 
                 //______________________________________________________________
                 //
