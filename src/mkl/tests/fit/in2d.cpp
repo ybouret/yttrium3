@@ -37,7 +37,7 @@ namespace
 
         static inline float Noise( Core::Rand & ran ) noexcept
         {
-            return 1.0f + 0.1f * ( ran() - 0.5f );
+            return 1.0f + 0.02f * ( ran() - 0.5f );
         }
 
         static inline
@@ -48,7 +48,7 @@ namespace
                       Vector<float> &t,
                       Vector<vertex> &p)
         {
-            for(size_t i=5+ ran.leq<size_t>(20);i>0;--i)
+            for(size_t i=20+ ran.leq<size_t>(20);i>0;--i)
             {
                 const float theta = 6.28f * ran();
                 t << theta;
@@ -70,7 +70,7 @@ namespace
     {
     public:
 
-        inline explicit CircleGradient() noexcept : v0()
+        inline explicit CircleGradient() noexcept : v0(0,0)
         {
         }
 
@@ -139,18 +139,28 @@ Y_UTEST(fit_in2d)
     Fit::Sample<float,vertex>  & S1 = SA("circle1", t1(), p1(), t1.size() );
     Fit::Sample<float,vertex>  & S2 = SA("circle2", t2(), p2(), t2.size() );
 
-
+    SA.vars << "r0" << "x1" << "y1" << "x2" << "y2";
     Fit::LeastSquares<float,vertex> fit;
     bool                            verbose = true;
     XML::Log                        xml(std::cerr,verbose);
     CircleFunction                  F;
     CircleGradient                  G;
-    CxxArray<float>                 aorg(3);
-    CxxArray<bool>                 used(3,true);
+    const size_t                    nvar = SA.vars.span;
+    CxxArray<float>                 aorg(nvar);
+    CxxArray<bool>                  used(nvar,true);
 
-    S1.vars << "xc" << "yc" << "r0";
+    S1.vars << SA.vars["r0"];
+    S1.vars("xc",SA.vars["x1"]);
+    S1.vars("yc",SA.vars["y1"]);
 
-    S1.vars["r0"][aorg] = 3.0f;
+
+    S2.vars << SA.vars["r0"];
+    S2.vars("xc",SA.vars["x2"]);
+    S2.vars("yc",SA.vars["y2"]);
+
+
+    SA.vars["r0"][aorg] = 0.1f;
+    SA.vars["r0"][used] = false;
 
     const float D2S1 = fit.D2(S1,F,aorg);
     Y_PRINTV(D2S1);
@@ -160,16 +170,29 @@ Y_UTEST(fit_in2d)
     Y_PRINTV(D2S2);
     S2.autoSave();
 
+
+    fit(xml,S1,F,G,aorg,used);
+    S1.autoSave();
+
+    fit(xml,S2,F,G,aorg,used);
+    S2.autoSave();
+
+    used.ld(false);
+    SA.vars["r0"][used] = true;
+
+    fit(xml,SA,F,G,aorg,used);
+
+    used.ld(true);
+    fit(xml,SA,F,G,aorg,used);
+
+    Y_PRINTV(S1.vars);
+    Y_PRINTV(S2.vars);
+    Y_PRINTV(SA.vars);
+
+    SA.vars.display(std::cerr, 0, aorg, 0) << std::endl;
+    S1.autoSave();
+    S2.autoSave();
     
-    S1.vars["r0"][used] = false;
-
-
-    fit(xml,S1,F,G,aorg,used);
-    S1.autoSave();
-
-    S1.vars["r0"][used] = true;
-    fit(xml,S1,F,G,aorg,used);
-    S1.autoSave();
 
 
 
