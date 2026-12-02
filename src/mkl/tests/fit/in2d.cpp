@@ -122,17 +122,22 @@ Y_UTEST(fit_in2d)
     Core::Rand     ran;
     Vector<float>  t1;
     Vector<vertex> p1;
+    Vector<float>  t2;
+    Vector<vertex> p2;
     const float    r0 = 0.1f + 5.0f * ran();
     const float    x1 = 10.0f * ran() - 5.0f;
     const float    y1 = 10.0f * ran() - 5.0f;
-
+    const float    x2 = 10.0f * ran() - 5.0f;
+    const float    y2 = 10.0f * ran() - 5.0f;
     Y_PRINTV(r0);
     CircleFunction::Generate(ran,r0,x1,y1,t1,p1);
+    CircleFunction::Generate(ran,r0,x2,y2,t2,p2);
 
 
 
-    Fit::Samples<float,vertex> SA("circles");
+    Fit::Samples<float,vertex>   SA("circles");
     Fit::Sample<float,vertex>  & S1 = SA("circle1", t1(), p1(), t1.size() );
+    Fit::Sample<float,vertex>  & S2 = SA("circle2", t2(), p2(), t2.size() );
 
 
     Fit::LeastSquares<float,vertex> fit;
@@ -151,6 +156,11 @@ Y_UTEST(fit_in2d)
     Y_PRINTV(D2S1);
     S1.autoSave();
 
+    const float D2S2 = fit.D2(S2,F,aorg);
+    Y_PRINTV(D2S2);
+    S2.autoSave();
+
+    
     S1.vars["r0"][used] = false;
 
 
