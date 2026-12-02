@@ -33,6 +33,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(apex_perf);
 
     Y_UTEST(fit_variables);
-    Y_UTEST(fit_samples);
+    Y_UTEST(fit_in1d);
+    Y_UTEST(fit_in2d);
 }
 Y_UTEST_EXEC()

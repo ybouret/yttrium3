@@ -70,8 +70,9 @@ namespace
         {
             const Fit::Variable &_t0 = vars["t0"];
             const Fit::Variable &_D  = vars["D"];
-            const double t0 = _t0[aorg];
-            const double D  = _D[aorg];
+            const double         t0  = _t0[aorg];
+            const double         D   = _D[aorg];
+            dFda.ld(0);
             if(t<=t0)
             {
                 return 0;
@@ -90,7 +91,7 @@ namespace
 
 }
 
-Y_UTEST(fit_samples)
+Y_UTEST(fit_in1d)
 {
 
     Fit::Samples<double,double> SA("samples");

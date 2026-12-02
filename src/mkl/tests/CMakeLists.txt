@@ -45,5 +45,7 @@ Y_UTEST(interpolation:continuous)
 Y_UTEST(apex:perf)
 
 Y_UTEST(fit:variables)
-Y_UTEST(fit:samples)
+Y_UTEST(fit:in1d)
+Y_UTEST(fit:in2d)
+
 
