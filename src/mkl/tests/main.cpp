@@ -12,6 +12,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(algebra_cyclic);
     Y_UTEST(algebra_svd);
     Y_UTEST(algebra_xgj);
+    Y_UTEST(algebra_jacobi);
 
     Y_UTEST(chem);
 
