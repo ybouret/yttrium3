@@ -56,10 +56,10 @@ namespace
                     const T delta = av[j] - dv[j];
                     xadd << Fabs<T>(delta);
                 }
-                std::cerr << "\terr" << i << "=" << xadd();
+                std::cerr << "\terr" << i << "=" << std::setw(12) << xadd();
                 for(size_t j=i+1;j<=n;++j)
                 {
-                    std::cerr << " " << xadd.dot(vec,eigv[j]);
+                    std::cerr << " " << std::setw(12) << xadd.dot(vec,eigv[j]);
                 }
                 std::cerr << std::endl;
             }
@@ -70,11 +70,17 @@ namespace
 
 Y_UTEST(algebra_jacobi)
 {
+    XRealOutput::Mode = XRealOutput::Compact;
+
     Core::Rand ran;
 
     testJacobi<float>(ran);
     testJacobi<double>(ran);
+    testJacobi<long double>(ran);
 
+    testJacobi< XReal<float> >(ran);
+    testJacobi< XReal<double> >(ran);
+    testJacobi< XReal<long double> >(ran);
 }
 Y_UDONE()
 
