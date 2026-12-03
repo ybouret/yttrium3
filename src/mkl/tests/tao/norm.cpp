@@ -1,0 +1,57 @@
+#include "y/mkl/tao/norm.hpp"
+#include "y/utest/run.hpp"
+#include "y/random/type-gen.hpp"
+#include "y/core/rand.hpp"
+#include "y/container/sequence/vector.hpp"
+#include "y/system/rtti.hpp"
+
+using namespace Yttrium;
+using namespace MKL;
+
+namespace
+{
+    template <typename T>
+    static inline
+    void testNorm(Core::Rand &ran)
+    {
+        std::cerr << std::endl;
+        std::cerr << "TestNorm for " << RTTI::CXX<T>() << std::endl;
+        typedef typename ScalarFor<T>::Type S;
+        Cameo::Addition<S> sadd;
+        const size_t       dims = 1 + ran.leq<size_t>(10);
+
+        Vector<T> v(WithAtLeast,dims);
+        for(size_t i=dims;i>0;--i)
+            v << Random::Gen<T>::Get(ran);
+
+        std::cerr << "v=" << v << std::endl;
+        const S L2   = Tao::Norm<T>::L2(sadd,v);
+        const S L1   = Tao::Norm<T>::L1(sadd,v);
+        const S fast = Tao::Norm<T>::Fast(sadd,v);
+        const S slow = Tao::Norm<T>::Slow(sadd,v);
+
+        Y_PRINTV(L2);
+        Y_PRINTV(L1);
+        Y_PRINTV(fast);
+        Y_PRINTV(slow);
+        Y_PRINTV(fast-slow);
+
+    }
+}
+
+Y_UTEST(tao_norm)
+{
+    XRealOutput::Mode = XRealOutput::Compact;
+    Core::Rand ran;
+
+    testNorm<float>(ran);
+    testNorm<double>(ran);
+    testNorm<long double>(ran);
+
+    testNorm< XReal<float> >(ran);
+    testNorm< XReal<double> >(ran);
+    testNorm< XReal<long double> >(ran);
+
+}
+Y_UDONE()
+

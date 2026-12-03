@@ -27,6 +27,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(tao_device);	
     Y_UTEST(tao2);
     Y_UTEST(tao3);
+    Y_UTEST(tao_norm);
 
     Y_UTEST(interpolation_continuous);
 
