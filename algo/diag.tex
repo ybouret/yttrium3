@@ -1,0 +1,41 @@
+\documentclass[aps,12pt]{revtex4}
+\usepackage[a4paper]{geometry}
+\usepackage{graphicx}
+\usepackage{amssymb,amsfonts,amsmath,amsthm}
+\usepackage{bm}
+\usepackage{pslatex}
+\usepackage{chemarr}
+\usepackage{mathptmx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{bookman}    
+
+\begin{document}
+
+Let us assume that the symmetric matrix $\bm M$ has two real eigenvalues $\lambda_1$ and $\lambda_2$
+with their respective unit, orthogonal eigenvectors $\vec v_1$ and $\vec v_2$.
+
+Let us start with a unit vector $\vec u$ such that:
+\begin{equation}
+	\vec u^2 = 1
+\end{equation}
+
+\begin{equation}
+	\vec u = \alpha_1 \vec v_1 + \alpha_2 \vec v_2 \implies \alpha_1^2 + \alpha_2^2 = 1
+\end{equation}
+
+We compute the trial vector:
+\begin{equation}
+	\bm M \vec u = \vec w = \alpha_1 \lambda_1 \vec v_1 + \alpha_2 \lambda_2 \vec v_2
+\end{equation}
+
+The collinear part is:
+\begin{equation}
+	\vec w^\parallel = (\vec w \cdot \vec u) \vec u =  (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2) \vec u
+\end{equation}
+
+The orthogonal part is:
+\begin{equation}
+	\vec w^\perp = \vec w - (\vec w \cdot \vec u) \vec u
+\end{equation}
+
+\end{document}

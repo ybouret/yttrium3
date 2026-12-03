@@ -72,7 +72,7 @@ namespace Yttrium
                 /**
                  \param sadd inner scalar additions
                  \param v    source vector
-                 \returm
+                 \return L2(sadd,v)^(1/2)
                  */
                 static inline
                 ScalarType Fast(SAddition &sadd, const Readable<T> &v)
@@ -86,11 +86,14 @@ namespace Yttrium
                 /**
                  \param sadd inner scalar additions
                  \param v    source vector
-                 \returm
+                 \return sqrt(L2)
                  */
                 static inline
                 ScalarType Slow(SAddition &sadd, const Readable<T> &v)
                 {
+                    //----------------------------------------------------------
+                    // find maximum abs
+                    //----------------------------------------------------------
                     sadd.ldz();
                     const size_t dims = v.size(); assert(dims>0);
                     ScalarType   amax = Fabs<T>(v[1]);
@@ -105,21 +108,29 @@ namespace Yttrium
                         }
                     }
 
+                    //----------------------------------------------------------
+                    // check maximum value
+                    //----------------------------------------------------------
                     { const ScalarType zero = 0; if(amax<=zero) return zero; }
+
+                    //----------------------------------------------------------
+                    // feed additions
+                    //----------------------------------------------------------
                     { const ScalarType one  = 1; sadd << one; }
 
-                    for(size_t i=dims;i>imax;--i)
-                    {
+                    for(size_t i=dims;i>imax;--i) {
                         const ScalarType rho = Fabs<T>(v[i]) / amax;
                         sadd << rho*rho;
                     }
 
-                    for(size_t i=--imax;i>0;--i)
-                    {
+                    for(size_t i=--imax;i>0;--i) {
                         const ScalarType rho = Fabs<T>(v[i]) / amax;
                         sadd << rho*rho;
                     }
 
+                    //----------------------------------------------------------
+                    // deduce norm
+                    //----------------------------------------------------------
                     const ScalarType s2 = sadd();
                     return amax * Sqrt<ScalarType>(s2);
                 }
