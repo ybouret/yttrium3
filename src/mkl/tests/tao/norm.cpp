@@ -36,6 +36,14 @@ namespace
         Y_PRINTV(slow);
         Y_PRINTV(fast-slow);
 
+        for(size_t i=dims;i>0;--i)
+        {
+            v[i] /= slow;
+        }
+        std::cerr << "u=" << v << std::endl;
+        const S L2bis = Tao::Norm<T>::L2(sadd,v);
+        Y_PRINTV(L2bis);
+
     }
 }
 
@@ -51,6 +59,9 @@ Y_UTEST(tao_norm)
     testNorm< XReal<float> >(ran);
     testNorm< XReal<double> >(ran);
     testNorm< XReal<long double> >(ran);
+
+    testNorm< Complex<float> >(ran);
+
 
 }
 Y_UDONE()
