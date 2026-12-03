@@ -16,6 +16,7 @@ y/mkl/fit/variable
 y/mkl/fit/sample
 y/mkl/fit/type
 y/mkl/fit/least-squares
+y/mkl/algebra/eigen
 )
 
 add_subdirectory(tests)
