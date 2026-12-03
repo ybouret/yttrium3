@@ -30,12 +30,14 @@ We compute the trial vector:
 
 The collinear part is:
 \begin{equation}
-	\vec w^\parallel = (\vec w \cdot \vec u) \vec u =  (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2) \vec u
+	\vec w ^\parallel = (\vec w \cdot \vec u) \vec u = (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2) \vec u 
+	= (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2)( \alpha_1 \vec v_1 + \alpha_2 \vec v_2)
 \end{equation}
 
 The orthogonal part is:
 \begin{equation}
-	\vec w^\perp = \vec w - (\vec w \cdot \vec u) \vec u
+	\vec w ^\perp = \vec w - \vec w ^\parallel = 
+	(\alpha_1 \lambda_1 \vec v_1 + \alpha_2 \lambda_2 \vec v_2) - \vec w ^\parallel
 \end{equation}
 
 \end{document}
