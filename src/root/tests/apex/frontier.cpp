@@ -1,3 +1,4 @@
+#include "y/apex/k/frontier.hpp"
 #include "y/utest/run.hpp"
 
 using namespace Yttrium;
