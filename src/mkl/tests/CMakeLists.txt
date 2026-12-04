@@ -44,7 +44,8 @@ Y_UTEST(tao:norm)
 
 Y_UTEST(interpolation:continuous)
 
-Y_UTEST(apex:perf)
+Y_UTEST(apex:mul)
+Y_UTEST(apex:sqr)
 
 Y_UTEST(fit:variables)
 Y_UTEST(fit:in1d)

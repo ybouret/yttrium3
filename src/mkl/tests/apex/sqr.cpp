@@ -1,3 +1,4 @@
+
 #include "y/apex/k/dft.hpp"
 #include "y/apex/k/mul.hpp"
 #include "y/apex/k/cmp.hpp"
@@ -142,7 +143,7 @@ namespace
 
 namespace
 {
-    static const char logName[] = "apex-mul-out.txt";
+    static const char logName[] = "apex-sqr.txt";
 
     template <typename WORD, typename CORE> static inline
     void TestDFT()
@@ -169,7 +170,7 @@ namespace
             y << rho;
         }
 
-       // std::cerr << "x=" << x << std::endl;
+        // std::cerr << "x=" << x << std::endl;
         //std::cerr << "y=" << y << std::endl;
 
 
@@ -179,7 +180,6 @@ namespace
             if(ycurr>=0) continue;
             if(y[i+1]>=y[i])
             {
-                //std::cerr << "Keeping " << i << " out of " << y.size() << std::endl;
                 x.adjust(i);
                 y.adjust(i);
                 break;
@@ -220,7 +220,7 @@ namespace
 }
 
 
-Y_UTEST(apex_perf)
+Y_UTEST(apex_sqr)
 {
     static const size_t one=1;
 

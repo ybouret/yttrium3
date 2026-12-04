@@ -32,7 +32,9 @@ Y_UTEST_DECL(5)
 
     Y_UTEST(interpolation_continuous);
 
-    Y_UTEST(apex_perf);
+    Y_UTEST(apex_mul);
+    Y_UTEST(apex_sqr);
+
 
     Y_UTEST(fit_variables);
     Y_UTEST(fit_in1d);
