@@ -45,7 +45,7 @@ namespace Yttrium
         //
         //______________________________________________________________________
 
-        //! garbace collector for amount
+        //! garbage collector for amount
         /**
          - gc(0) could be used to optimize internal data
          - gc(All) is the default release method

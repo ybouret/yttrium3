@@ -147,7 +147,6 @@ namespace Yttrium
                 os << h.c_str() + 2;
             }
             return os;
-            //return Hexadecimal::Display(os,bead.rptr,bead.wptr-bead.rptr);
         }
 
 
@@ -165,30 +164,36 @@ namespace Yttrium
 
 
 #include "y/type/proxy.hpp"
+#include "y/ability/collectable.hpp"
+#include "y/ability/recyclable.hpp"
 
 namespace Yttrium
 {
     namespace Memory
     {
 
-        class Beads : public Proxy<const Bead::List>
+        class Beads :
+        public Proxy<const Bead::List>,
+        public Recyclable
         {
         public:
             explicit Beads(const unsigned beadBlockShift) noexcept;
             virtual ~Beads() noexcept;
             Y_OSTREAM_PROTO(Beads);
 
-            const unsigned blockShift;
 
-            void free() noexcept;
+            virtual void free() noexcept;
+
             void append(const char);
             void append(void * const, const size_t);
 
+            const unsigned blockShift;
+
         private:
-            Bead::List     list;
-            Bead::Pool     pool;
-            Bead *         pushed();
-            Bead *         tail();
+            Bead::List     list;     //!< current   list
+            Bead::Pool     pool;     //!< available pool
+            Bead *         pushed(); //!< newly pushed, from pool or new
+            Bead *         tail();   //!< check writable tail
 
         private:
             Y_Disable_Copy_And_Assign(Beads);
