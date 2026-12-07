@@ -129,8 +129,8 @@ namespace
         const size_t        wbits = sizeof(WORD) * 8;
         const size_t        cbits = sizeof(CORE) * 8;
         static const size_t one=1;
-        const String        fileName = Formatted::Get("apex-mul-%s-%s.dat", Decimal(wbits).c_str(), Decimal(cbits).c_str());
-        OutputFile::Overwrite(fileName);
+        //const String        fileName = Formatted::Get("apex-mul-%s-%s.dat", Decimal(wbits).c_str(), Decimal(cbits).c_str());
+        //OutputFile::Overwrite(fileName);
 
         std::cerr << "TestDFT " << std::setw(2) << wbits << " | " << std::setw(2) << cbits << std::endl;
 
@@ -141,8 +141,8 @@ namespace
             double       dft  = 0;
             double       mul  = 0;
             const double rho  = std::log( CompareDFT<uint32_t,uint64_t>(dft,mul,bits) );
-            OutputFile     fp(fileName,true);
-            fp("%s %g %g %g\n", Decimal(p).c_str(), rho, dft, mul);
+            // OutputFile     fp(fileName,true);
+            // fp("%s %g %g %g\n", Decimal(p).c_str(), rho, dft, mul);
             x << (double)p;
             y << rho;
         }
