@@ -22,11 +22,16 @@ namespace Yttrium
             virtual ~Bead() noexcept;
             Y_OSTREAM_PROTO(Bead);
 
-            void     free() noexcept;
+            void     free()         noexcept; //!< free content
+            void     restart()      noexcept; //!< restart reading
+            bool     sanity() const noexcept;
 
-            bool   sanity() const noexcept;
             bool   append(const char C) noexcept;
             size_t append(const void * entry, const size_t bytes) noexcept;
+
+            bool   remove(char &C) noexcept;
+
+
 
             bool   isWritable() const noexcept;
             bool   isReadable() const noexcept;
@@ -96,6 +101,14 @@ namespace Yttrium
             memset(base,0,last-base);
         }
 
+        void Bead:: restart() noexcept
+        {
+            std::cerr << "Restarting..." << std::endl;
+            rptr = base;
+            assert(sanity());
+        }
+
+
 
         Bead:: ~Bead() noexcept
         {
@@ -156,6 +169,25 @@ namespace Yttrium
             return wptr<last;
         }
 
+        bool Bead:: isReadable() const noexcept
+        {
+            assert(sanity());
+            return rptr<wptr;
+        }
+
+        bool Bead:: remove(char &C) noexcept
+        {
+            assert(sanity());
+            if(rptr<wptr)
+            {
+                C = *(rptr++);
+                return true;
+            }
+            else
+                return false;
+        }
+
+
     }
 
 }
@@ -177,13 +209,15 @@ namespace Yttrium
         public Recyclable
         {
         public:
-            explicit Beads(const unsigned beadBlockShift) noexcept;
+            explicit Beads(const unsigned beadBlockShift);
             virtual ~Beads() noexcept;
             Y_OSTREAM_PROTO(Beads);
 
 
             virtual void free() noexcept;
 
+            void restart()       noexcept;
+            bool remove(char &C) noexcept;
             void append(const char);
             void append(void * const, const size_t);
 
@@ -191,9 +225,11 @@ namespace Yttrium
 
         private:
             Bead::List     list;     //!< current   list
+            Bead *         reading;  //!< current reading
             Bead::Pool     pool;     //!< available pool
-            Bead *         pushed(); //!< newly pushed, from pool or new
-            Bead *         tail();   //!< check writable tail
+
+            Bead *  pushed(); //!< newly pushed, from pool or new
+            Bead *  tail();   //!< check writable tail
 
         private:
             Y_Disable_Copy_And_Assign(Beads);
@@ -216,11 +252,13 @@ namespace Yttrium
         {
         }
 
-        Beads:: Beads(const unsigned beadBlockShift) noexcept :
+        Beads:: Beads(const unsigned beadBlockShift)  :
         blockShift( Clamp(Bead::MinBlockShift,beadBlockShift,Bead::MaxBlockShift) ),
         list(),
+        reading( list.pushTail( new Bead(blockShift)) ),
         pool()
         {
+            assert(list.head == reading);
         }
 
         Bead * Beads:: pushed()
@@ -230,8 +268,9 @@ namespace Yttrium
 
         Bead * Beads:: tail()
         {
+            assert(0!=list.tail);
             Bead * const bead = list.tail;
-            if(0!=bead && bead->isWritable() )
+            if(bead->isWritable() )
             {
                 return bead;
             }
@@ -244,10 +283,22 @@ namespace Yttrium
             *(tail()->wptr++) = C;
         }
 
+        void Beads:: restart() noexcept
+        {
+            for(Bead *bead=list.head;bead;bead=bead->next)
+                bead->restart();
+            reading = list.head;
+        }
+
         void Beads:: free() noexcept
         {
-            while(list.size)
+            assert(list.size>=1);
+            while(list.size>1)
                 pool.store( list.popTail() )->free();
+
+            assert(1==list.size);
+            list.head->free();
+            reading = list.head;
         }
 
         void Beads:: append(void * const entry, const size_t bytes)
@@ -265,6 +316,26 @@ namespace Yttrium
                 p += na;
                 b = pushed();
             }
+        }
+
+        bool Beads:: remove(char &C) noexcept
+        {
+            assert(list.owns(reading));
+
+        TRY_REMOVE:
+            if(!reading->remove(C))
+            {
+                Bead * const next = reading->next;
+                if(!next)
+                {
+                    std::cerr << "EOF" << std::endl;
+                    return false;
+                }
+                reading = next;
+                goto TRY_REMOVE;
+            }
+
+            return true;
         }
 
         std::ostream & operator<<(std::ostream &os, const Beads &beads)
@@ -290,19 +361,46 @@ Y_UTEST(memory_beads)
 {
     Core::Rand ran;
     Y_SIZEOF(Memory::Bead);
+    Y_SIZEOF(Memory::Beads);
+    std::cerr << std::endl;
+
     Y_PRINTV(Memory::Bead::MinBlockShift);
     Y_PRINTV(Memory::Bead::MaxBlockShift);
+    std::cerr << std::endl;
 
     Memory::Beads beads(4);
-    uint8_t       chunk[50];
+    uint8_t       chunk[6];
     Random::Fill(ran,chunk,sizeof(chunk));
 
     Hexadecimal::Display(std::cerr,chunk,sizeof(chunk)) << std::endl;
 
     beads.append('y');
     std::cerr << beads << std::endl;
+
+    {
+        char C = 0;
+        Y_CHECK(beads.remove(C));
+        Y_CHECK( 'y' == C );
+    }
+
     beads.append(chunk,sizeof(chunk));
     std::cerr << beads << std::endl;
+
+    for(size_t cycle=1;cycle<=2;++cycle)
+    {
+        std::cerr << "#cycle = " << cycle << std::endl;
+        for(size_t i=0;i<sizeof(chunk);++i)
+        {
+            char C = 0;
+            Y_ASSERT(beads.remove(C));
+            const uint8_t source = C;
+            const uint8_t target = chunk[i];
+            std::cerr << "\t #" << std::setw(3) << i << " : " << Hexadecimal(source) << " / " << Hexadecimal(target) << std::endl;
+            Y_ASSERT(source==target);
+        }
+
+        beads.restart();
+    }
 
 
 
