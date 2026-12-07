@@ -21,7 +21,12 @@ namespace Yttrium
             explicit Bead(const unsigned blockShift);
             virtual ~Bead() noexcept;
 
+            bool   sanity() const noexcept;
+            bool   append(const char C) noexcept;
+            size_t append(const void * entry, const size_t bytes) noexcept;
+
             char * const       base;
+            char *             wptr;
             const char * const last;
 
             Bead * next;
@@ -39,6 +44,7 @@ namespace Yttrium
 
 
 #include "y/memory/allocator/archon.hpp"
+#include <cstring>
 
 namespace Yttrium
 {
@@ -55,9 +61,17 @@ namespace Yttrium
         }
 
 
+        bool Bead:: sanity() const noexcept
+        {
+            if(wptr<base) return false;
+            if(wptr>last) return false;
+            return true;
+        }
+
         Bead:: Bead(const unsigned blockShift) :
         LightObject(),
         base( BeadAlloc(blockShift) ),
+        wptr( base ),
         last( base + (One << blockShift) ),
         next(0),
         prev(0),
@@ -72,23 +86,101 @@ namespace Yttrium
             archon.releaseBlock(base,shft);
         }
 
+        bool Bead:: append(const char C) noexcept
+        {
+            assert( sanity() );
+            if(wptr<last)
+            {
+                *(wptr++) = C;
+                assert( sanity() );
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        size_t Bead:: append(const void * entry, const size_t bytes) noexcept
+        {
+            assert( !(0==entry && bytes>0) );
+            assert( sanity() );
+            const size_t avail = last-wptr;
+            if(avail>=bytes)
+            {
+                memmove(wptr,entry,bytes);
+                wptr += bytes;
+                assert( sanity() );
+                return bytes;
+            }
+            else
+            {
+                memmove(wptr,entry,avail);
+                wptr = (char*) last;
+                assert( sanity() );
+                return avail;
+            }
+        }
+
 
     }
 
 }
 
+
+
+
+#include "y/type/proxy.hpp"
 
 namespace Yttrium
 {
     namespace Memory
     {
 
+        class Beads : public Proxy<const Bead::List>
+        {
+        public:
+            explicit Beads(const unsigned beadBlockShift) noexcept;
+            virtual ~Beads() noexcept;
 
+            const unsigned blockShift;
+
+        private:
+            Bead::List     list;
+            Bead::Pool     pool;
+        private:
+            Y_Disable_Copy_And_Assign(Beads);
+            Y_Proxy_Decl();
+        };
 
     }
 
 }
 
+#include "y/core/clamp.hpp"
+
+namespace Yttrium
+{
+    namespace Memory
+    {
+        Y_Proxy_Impl(Beads,list)
+
+        Beads:: ~Beads() noexcept
+        {
+        }
+
+        Beads:: Beads(const unsigned beadBlockShift) noexcept :
+        blockShift( Clamp(Bead::MinBlockShift,beadBlockShift,Bead::MaxBlockShift) ),
+        list(),
+        pool()
+        {
+        }
+
+
+
+    }
+
+}
 
 
 #include "y/utest/run.hpp"
