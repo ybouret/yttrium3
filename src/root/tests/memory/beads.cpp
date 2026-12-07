@@ -92,7 +92,6 @@ namespace Yttrium
         prev(0),
         shft( blockShift )
         {
-
         }
 
         void Bead:: free() noexcept
@@ -103,7 +102,6 @@ namespace Yttrium
 
         void Bead:: restart() noexcept
         {
-            std::cerr << "Restarting..." << std::endl;
             rptr = base;
             assert(sanity());
         }
@@ -320,6 +318,7 @@ namespace Yttrium
 
         bool Beads:: remove(char &C) noexcept
         {
+            assert(reading);
             assert(list.owns(reading));
 
         TRY_REMOVE:
@@ -328,7 +327,7 @@ namespace Yttrium
                 Bead * const next = reading->next;
                 if(!next)
                 {
-                    std::cerr << "EOF" << std::endl;
+                    //std::cerr << "EOF" << std::endl;
                     return false;
                 }
                 reading = next;
@@ -369,7 +368,7 @@ Y_UTEST(memory_beads)
     std::cerr << std::endl;
 
     Memory::Beads beads(4);
-    uint8_t       chunk[6];
+    uint8_t       chunk[50];
     Random::Fill(ran,chunk,sizeof(chunk));
 
     Hexadecimal::Display(std::cerr,chunk,sizeof(chunk)) << std::endl;
@@ -383,10 +382,12 @@ Y_UTEST(memory_beads)
         Y_CHECK( 'y' == C );
     }
 
+    beads.free();
+
     beads.append(chunk,sizeof(chunk));
     std::cerr << beads << std::endl;
 
-    for(size_t cycle=1;cycle<=2;++cycle)
+    for(size_t cycle=1;cycle<=3;++cycle)
     {
         std::cerr << "#cycle = " << cycle << std::endl;
         for(size_t i=0;i<sizeof(chunk);++i)
@@ -395,7 +396,7 @@ Y_UTEST(memory_beads)
             Y_ASSERT(beads.remove(C));
             const uint8_t source = C;
             const uint8_t target = chunk[i];
-            std::cerr << "\t #" << std::setw(3) << i << " : " << Hexadecimal(source) << " / " << Hexadecimal(target) << std::endl;
+            //std::cerr << "\t #" << std::setw(3) << i << " : " << Hexadecimal(source) << " / " << Hexadecimal(target) << std::endl;
             Y_ASSERT(source==target);
         }
 
