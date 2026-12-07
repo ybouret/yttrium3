@@ -71,7 +71,7 @@ public:
         typedef FCPU<real_t>::Type fcpu_t;
 
         // initialize
-        const size_t n = a0.rows; prepare(n);
+        const size_t n  = a0.rows; prepare(n);
         const real_t n2 = (fcpu_t)(n*n);
         for (size_t i = n; i > 0; --i)
         {

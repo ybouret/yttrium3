@@ -22,6 +22,11 @@ namespace
             Matrix<T>   v(n,n);
             CxxArray<T> d(n);
 
+            //------------------------------------------------------------------
+            //
+            // create symmetric matrix
+            //
+            //------------------------------------------------------------------
             for(size_t i=1;i<=n;++i)
             {
                 for(size_t j=i;j<=n;++j)
@@ -29,8 +34,13 @@ namespace
                     a[i][j] = a[j][i] = Random::Gen<T>::Get(ran);
                 }
             }
-
             std::cerr << "a=" << a << std::endl;
+
+            //------------------------------------------------------------------
+            //
+            // perform Jacobi decomposition
+            //
+            //------------------------------------------------------------------
             if(!jacobi(v,d,a))
             {
                 std::cerr << "# failure" << std::endl;
@@ -39,6 +49,11 @@ namespace
             std::cerr << "v=" << v << std::endl;
             std::cerr << "d=" << d << std::endl;
 
+            //------------------------------------------------------------------
+            //
+            // Test eigenvectors from v'
+            //
+            //------------------------------------------------------------------
             const Matrix<T> eigv(TransposeOf,v);
             CxxArray<T>     av(n);
             CxxArray<T>     dv(n);
