@@ -1,7 +1,7 @@
 #include "y/object/light.hpp"
 #include "y/core/list/cxx.hpp"
 #include "y/core/pool/cxx.hpp"
-
+#include "y/ostream-proto.hpp"
 
 namespace Yttrium
 {
@@ -20,17 +20,23 @@ namespace Yttrium
 
             explicit Bead(const unsigned blockShift);
             virtual ~Bead() noexcept;
+            Y_OSTREAM_PROTO(Bead);
+
+            void     free() noexcept;
 
             bool   sanity() const noexcept;
             bool   append(const char C) noexcept;
             size_t append(const void * entry, const size_t bytes) noexcept;
 
+            bool   isWritable() const noexcept;
+            bool   isReadable() const noexcept;
+
             char * const       base;
             char *             wptr;
+            const char *       rptr;
             const char * const last;
-
-            Bead * next;
-            Bead * prev;
+            Bead *             next;
+            Bead *             prev;
             const unsigned     shft;
 
         private:
@@ -45,6 +51,7 @@ namespace Yttrium
 
 #include "y/memory/allocator/archon.hpp"
 #include <cstring>
+#include "y/format/hexadecimal.hpp"
 
 namespace Yttrium
 {
@@ -65,6 +72,8 @@ namespace Yttrium
         {
             if(wptr<base) return false;
             if(wptr>last) return false;
+            if(rptr<base) return false;
+            if(rptr>wptr) return false;
             return true;
         }
 
@@ -72,6 +81,7 @@ namespace Yttrium
         LightObject(),
         base( BeadAlloc(blockShift) ),
         wptr( base ),
+        rptr( base ),
         last( base + (One << blockShift) ),
         next(0),
         prev(0),
@@ -79,6 +89,13 @@ namespace Yttrium
         {
 
         }
+
+        void Bead:: free() noexcept
+        {
+            rptr = wptr = base;
+            memset(base,0,last-base);
+        }
+
 
         Bead:: ~Bead() noexcept
         {
@@ -122,6 +139,23 @@ namespace Yttrium
             }
         }
 
+        std::ostream & operator<<(std::ostream &os, const Bead &bead)
+        {
+            for(const char *p=bead.rptr;p<bead.wptr;++p)
+            {
+                Hexadecimal h(*p);
+                os << h.c_str() + 2;
+            }
+            return os;
+            //return Hexadecimal::Display(os,bead.rptr,bead.wptr-bead.rptr);
+        }
+
+
+        bool Bead:: isWritable() const noexcept
+        {
+            assert(sanity());
+            return wptr<last;
+        }
 
     }
 
@@ -142,12 +176,20 @@ namespace Yttrium
         public:
             explicit Beads(const unsigned beadBlockShift) noexcept;
             virtual ~Beads() noexcept;
+            Y_OSTREAM_PROTO(Beads);
 
             const unsigned blockShift;
+
+            void free() noexcept;
+            void append(const char);
+            void append(void * const, const size_t);
 
         private:
             Bead::List     list;
             Bead::Pool     pool;
+            Bead *         pushed();
+            Bead *         tail();
+
         private:
             Y_Disable_Copy_And_Assign(Beads);
             Y_Proxy_Decl();
@@ -176,7 +218,56 @@ namespace Yttrium
         {
         }
 
+        Bead * Beads:: pushed()
+        {
+            return list.pushTail( pool.size > 0 ? pool.query() : new Bead(blockShift) );
+        }
 
+        Bead * Beads:: tail()
+        {
+            Bead * const bead = list.tail;
+            if(0!=bead && bead->isWritable() )
+            {
+                return bead;
+            }
+            else
+                return pushed();
+        }
+
+        void Beads:: append(const char C)
+        {
+            *(tail()->wptr++) = C;
+        }
+
+        void Beads:: free() noexcept
+        {
+            while(list.size)
+                pool.store( list.popTail() )->free();
+        }
+
+        void Beads:: append(void * const entry, const size_t bytes)
+        {
+            assert( !(0==entry&&bytes>0) );
+            const char * p = static_cast<const char *>(entry);
+            size_t       n = bytes; if(n<=0) return;
+            Bead *       b = tail();
+            while(true)
+            {
+                assert(b); assert(b->isWritable());
+                const size_t na = b->append(p,n); assert(na>0);
+                if( (n -= na) <= 0) return;
+                assert(!b->isWritable());
+                p += na;
+                b = pushed();
+            }
+        }
+
+        std::ostream & operator<<(std::ostream &os, const Beads &beads)
+        {
+            for(const Bead *b=beads->head;b;b=b->next)
+                os << *b;
+            return os;
+        }
 
     }
 
@@ -185,16 +276,30 @@ namespace Yttrium
 
 #include "y/utest/run.hpp"
 
+#include "y/core/rand.hpp"
+#include "y/random/fill.hpp"
+
 using namespace Yttrium;
 
 Y_UTEST(memory_beads)
 {
+    Core::Rand ran;
     Y_SIZEOF(Memory::Bead);
     Y_PRINTV(Memory::Bead::MinBlockShift);
     Y_PRINTV(Memory::Bead::MaxBlockShift);
 
-    Memory::Bead::List beads;
-    beads.pushTail( new Memory::Bead(4) );
+    Memory::Beads beads(4);
+    uint8_t       chunk[50];
+    Random::Fill(ran,chunk,sizeof(chunk));
+
+    Hexadecimal::Display(std::cerr,chunk,sizeof(chunk)) << std::endl;
+
+    beads.append('y');
+    std::cerr << beads << std::endl;
+    beads.append(chunk,sizeof(chunk));
+    std::cerr << beads << std::endl;
+
+
 
 
 
