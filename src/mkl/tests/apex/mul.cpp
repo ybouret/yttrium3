@@ -201,11 +201,13 @@ namespace
             Triplet<double> yy = { y.head(), 0, y.tail() };
             ZBis<double>   solve;
 
-            const double popt = solve(F,xx,yy);
-            std::cerr << "popt=" << popt << std::endl;
-            const double rbits = pow(2.0,popt);
-            std::cerr << "real_bits=" << rbits << std::endl;
-            fp(" %10g %10g",rbits,ceil(rbits/8.0));
+            const double popt   = solve(F,xx,yy);
+            const double rbits  = pow(2.0,popt);
+            const double rbytes = ceil(rbits/8.0);
+            std::cerr << "popt       = " << popt   << std::endl;
+            std::cerr << "real_bits  = " << rbits  << std::endl;
+            std::cerr << "real_bytes = " << rbytes << std::endl;
+            fp(" %10g %10g",rbits,rbytes);
         }
         else
         {

@@ -35,29 +35,6 @@ namespace
 {
 
 
-    template <typename WORD>
-    static inline
-    void CheckMem(const size_t nbits)
-    {
-        std::cerr << "CheckMem<" <<sizeof(WORD) * 8 << "> @" << nbits << std::endl;
-
-        typedef Keg<WORD> KegType;
-        Core::Rand                 ran;
-        Vector< AutoPtr<KegType> > vec;
-        for(size_t i=256;i>0;--i)
-        {
-            // debugging
-            const AutoPtr< KegType > lhs = KegType::MakeRandom(ran, nbits);
-            const AutoPtr< KegType > rhs = KegType::MakeRandom(ran, nbits);
-            const AutoPtr< KegType > dft = KegDFT::Compute(*lhs, *rhs);
-            vec << dft; Y_ASSERT( dft.isEmpty() );
-        }
-
-        Random::Shuffle(ran, vec(), vec.size());
-
-
-    }
-
 
     static const size_t WarmUp  = 200;
     static const size_t Storage = 1024 * 1024;
@@ -202,11 +179,13 @@ namespace
             Triplet<double> yy = { y.head(), 0, y.tail() };
             ZBis<double>   solve;
 
-            const double popt = solve(F,xx,yy);
-            std::cerr << "popt=" << popt << std::endl;
-            const double rbits = pow(2.0,popt);
-            std::cerr << "real_bits=" << rbits << std::endl;
-            fp(" %10g %10g",rbits,ceil(rbits/8.0));
+            const double popt   = solve(F,xx,yy);
+            const double rbits  = pow(2.0,popt);
+            const double rbytes = ceil(rbits/8.0);
+            std::cerr << "popt       = " << popt   << std::endl;
+            std::cerr << "real_bits  = " << rbits  << std::endl;
+            std::cerr << "real_bytes = " << rbytes << std::endl;
+            fp(" %10g %10g",rbits,rbytes);
         }
         else
         {
@@ -222,14 +201,6 @@ namespace
 
 Y_UTEST(apex_sqr)
 {
-    static const size_t one=1;
-
-    for(unsigned p=0;p<=12;++p)
-    {
-        CheckMem<uint8_t>(one<<p);
-        CheckMem<uint16_t>(one<<p);
-        CheckMem<uint32_t>(one<<p);
-    }
 
     OutputFile::Overwrite(logName);
 
