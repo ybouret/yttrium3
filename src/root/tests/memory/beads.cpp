@@ -11,9 +11,12 @@ namespace Yttrium
         class Bead : public LightObject
         {
         public:
-            static const size_t        One = 1;
+            static const size_t     One = 1;
+            static const unsigned   MinBlockShift;
+            static const unsigned   MaxBlockShift;
             typedef CxxListOf<Bead> List;
             typedef CxxPoolOf<Bead> Pool;
+
 
             explicit Bead(const unsigned blockShift);
             virtual ~Bead() noexcept;
@@ -41,6 +44,8 @@ namespace Yttrium
 {
     namespace Memory
     {
+        const unsigned Bead::MinBlockShift = Archon::MinBlockShift;
+        const unsigned Bead::MaxBlockShift = Archon::MaxBlockShift;
 
         static inline
         char * BeadAlloc(const unsigned blockShift)
@@ -54,6 +59,8 @@ namespace Yttrium
         LightObject(),
         base( BeadAlloc(blockShift) ),
         last( base + (One << blockShift) ),
+        next(0),
+        prev(0),
         shft( blockShift )
         {
 
@@ -91,7 +98,8 @@ using namespace Yttrium;
 Y_UTEST(memory_beads)
 {
     Y_SIZEOF(Memory::Bead);
-    Y_PRINTV(Memory::Archon::MinBlockShift);
+    Y_PRINTV(Memory::Bead::MinBlockShift);
+    Y_PRINTV(Memory::Bead::MaxBlockShift);
 
     Memory::Bead::List beads;
     beads.pushTail( new Memory::Bead(4) );
