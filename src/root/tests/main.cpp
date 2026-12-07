@@ -88,6 +88,7 @@ Y_UTEST_DECL(8)
     Y_UTEST(memory_supply);
     Y_UTEST(memory_buffer);
     Y_UTEST(memory_embed);
+    Y_UTEST(memory_beads);
 
 
 
