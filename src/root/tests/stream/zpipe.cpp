@@ -173,7 +173,7 @@ namespace {
         SET_BINARY_MODE(stdout);
 
         /* do compression if no arguments */
-        if (argc == 1) {
+        if (argc == 2 && strcmp(argv[1], "-c") == 0 ) {
             ret = def(stdin, stdout, Z_DEFAULT_COMPRESSION);
             if (ret != Z_OK)
                 zerr(ret);
@@ -190,8 +190,8 @@ namespace {
 
         /* otherwise, report usage */
         else {
-            fputs("zpipe usage: zpipe [-d] < source > dest\n", stderr);
-            return 1;
+            fputs("zpipe usage: zpipe -[c|d] < source > dest\n", stderr);
+            return 0;
         }
     }
 }
