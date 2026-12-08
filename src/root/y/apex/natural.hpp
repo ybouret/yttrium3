@@ -95,6 +95,7 @@ Y_Apex_Natural_Unary(OP,CALL)
             typedef TypeToType<Natural> Directly_; //!< alias
             static const Directly_      Directly;  //!< alias
 
+
             //__________________________________________________________________
             //
             //

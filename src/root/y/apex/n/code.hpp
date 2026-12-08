@@ -32,6 +32,7 @@ namespace Yttrium
         {
         public:
             typedef _Keg::Word Word; //!< alias
+            typedef KegType * (*MulProc)(const KegType &, const KegType &);
 
             //! setup \param n integral value
             inline PreComputed(const natural_t n) noexcept :
@@ -44,6 +45,10 @@ namespace Yttrium
 
             //! cleanup
             inline ~PreComputed() noexcept {}
+
+            static KegType * STD_Mul(const KegType &, const KegType &);
+            static KegType * DFT_Mul(const KegType &, const KegType &);
+
 
             const natural_t    value; //!< original value
             const natural_t    wksp;  //!< value as workdpace
