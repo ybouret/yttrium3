@@ -26,6 +26,8 @@
 #include "y/random/shuffle.hpp"
 #include "y/string/format.hpp"
 
+#include "y/string/env/convert.hpp"
+
 using namespace Yttrium;
 using namespace Apex;
 using namespace MKL;
@@ -40,7 +42,7 @@ namespace
     {
         std::cerr << "CheckMem<" <<sizeof(WORD) * 8 << "> @" << nbits << std::endl;
 
-        typedef Keg<WORD> KegType;
+        typedef Keg<WORD>          KegType;
         Core::Rand                 ran;
         Vector< AutoPtr<KegType> > vec;
         for(size_t i=256;i>0;--i)
@@ -58,8 +60,9 @@ namespace
     }
 
 
-    static const size_t WarmUp  = 200;
-    static const size_t Storage = 1024 * 1024;
+    static const size_t WarmUp     = 200;
+    static const size_t Storage    = 1024 * 1024;
+    static double        maxRhoErr = 5e-3;
 
     template <typename WORD, typename CORE> static inline
     double CompareDFT(double &dftScore,
@@ -68,9 +71,7 @@ namespace
     {
 
         typedef Keg<WORD> KegType;
-        //(std::cerr << "\tDFT(" << std::setw(4) << nbits << " bits) -- " << sizeof(WORD) * 8 << "-bits | " << sizeof(CORE) * 8 << "-bits: " << std::endl).flush();
-
-        (std::cerr << "\t" << std::setw(4) << nbits << " bits..." << std::endl).flush();
+        (std::cerr << "\t" << std::setw(4) << nbits << " bits : ").flush();
 
 
 
@@ -78,10 +79,12 @@ namespace
         System::WallTime        chrono;
         Vector<double>          rho(WithAtLeast,Storage);
         Cameo::Addition<double> xadd(Storage);
-        apn    dftSum;
-        apn    mulSum;
-        apn    count=0;
-        double rhoAve = -1;
+        apn      dftSum;
+        apn      mulSum;
+        apn      count  =  0;
+        double   rhoAve = -1;
+        uint64_t last   =  0;
+
         while (true)
         {
             ++count;
@@ -116,7 +119,15 @@ namespace
                 rho << apRho.ratio<double>(); assert( count == rho.size() );
             }
 
-
+            {
+                const uint64_t    now = chrono.Ticks();
+                const long double ell = chrono(now-last);
+                if(ell >= 0.2L)
+                {
+                    (std::cerr << '.').flush();
+                    last = now;
+                }
+            }
 
             if (count < WarmUp)
                 continue;
@@ -125,13 +136,14 @@ namespace
             const double rhoVar = MKL::Statistics::Variance::Of(rho,rhoAve,xadd);
             const double rhoErr = std::sqrt( rhoVar / (double) rho.size() );
 
-            if(rhoErr<5e-3)
+            if(rhoErr<maxRhoErr)
             {
                 //std::cerr << "\t" << rhoAve << " | err=" << rhoErr << std::endl;
+                std::cerr << std::endl;
                 return rhoAve;
             }
 
-        };
+        }
 
     }
 
@@ -151,9 +163,6 @@ namespace
         const size_t        wbits = sizeof(WORD) * 8;
         const size_t        cbits = sizeof(CORE) * 8;
         static const size_t one=1;
-
-        //const String        fileName = Formatted::Get("apex-mul-%s-%s.dat", Decimal(wbits).c_str(), Decimal(cbits).c_str());
-        //OutputFile::Overwrite(fileName);
 
         std::cerr << "TestDFT " << std::setw(2) << wbits << " | " << std::setw(2) << cbits << std::endl;
 
@@ -210,7 +219,7 @@ namespace
         }
         else
         {
-            std::cerr << "Not optimal ratio found..." << std::endl;
+            std::cerr << "No optimal ratio found..." << std::endl;
             fp << " -1 -1";
         }
         fp << '\n';
@@ -223,6 +232,9 @@ namespace
 Y_UTEST(apex_mul)
 {
     static const size_t one=1;
+
+    maxRhoErr = EnvironmentConvert::To<double>("ERR",maxRhoErr);
+    Y_PRINTV(maxRhoErr);
 
     for(unsigned p=0;p<=12;++p)
     {
