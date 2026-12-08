@@ -1,6 +1,10 @@
 #include "y/memory/beads.hpp"
 #include "y/core/clamp.hpp"
 
+#include "y/core/list/to-pool.hpp"
+#include "y/core/pool/to-list.hpp"
+
+
 namespace Yttrium
 {
     namespace Memory
@@ -59,6 +63,35 @@ namespace Yttrium
             list.head->free();
             reading = list.head;
         }
+
+        void Beads:: gc(const uint8_t amount) noexcept
+        {
+            // pool to sorted list
+            Bead::List temp;
+            Core::PoolToList::Make(temp,pool);
+            temp.sortByIncreasingAddress();
+
+            // garbage to new size
+            {
+                const size_t newSize = NewSize(amount,temp.size);
+                while(temp.size>newSize) delete temp.popTail();
+            }
+
+            // restore pool
+            Core::ListToPool::Make(pool,temp);
+        }
+
+        void Beads:: release() noexcept
+        {
+            assert(list.size>=1);
+            list.sortByIncreasingAddress();
+            while(pool.size>0) delete pool.query();
+            while(list.size>1) delete list.popTail();
+            assert(1==list.size);
+            list.head->free();
+            reading = list.head;
+        }
+
 
         void Beads:: append(const void * const entry, const size_t bytes)
         {
@@ -123,8 +156,8 @@ namespace Yttrium
             }
             assert(r>0);
             n -= r;
-            if(n<=0) return t;
             t += r;
+            if(n<=0) return t;
             p += r;
             goto TRY_PICKUP;
         }
@@ -143,6 +176,15 @@ namespace Yttrium
             for(const Bead *b=list.head;b;b=b->next)
                 b->update(H);
         }
+
+        size_t Beads:: written() const noexcept
+        {
+            size_t t = 0;
+            for(const Bead *b=list.head;b;b=b->next)
+                t += b->written();
+            return t;
+        }
+
     }
 
 }

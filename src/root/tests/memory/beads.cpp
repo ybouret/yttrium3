@@ -63,21 +63,26 @@ namespace
 
     static inline size_t Delta(Core::Rand &ran)
     {
-        return 10 + ran.leq<size_t>(10);
+        return 20 + ran.leq<size_t>(20);
     }
 
     static inline void testAdvanced(Core::Rand &ran)
     {
+
         Hashing::SHA1 H;
         for(unsigned bs=Memory::Bead::MinBlockShift;bs<=10;++bs)
         {
-            std::cerr << "blockShift=" << bs << std::endl;
+            std::cerr << "blockShift=" << std::setw(3) << bs << " : ";
             Memory::Beads beads(bs);
+            size_t        count = 0;
             for(size_t blen = Delta(ran); blen <= 10000; blen += Delta(ran) )
             {
+                if(0 == (count++%5)) (std::cerr << '.').flush();
+
                 // create data
                 CxxArray<uint8_t> source(blen); Y_ASSERT(source.size()==blen);
                 Random::Fill(ran,source.begin(),blen);
+                const Hashing::Digest hash_org = Hashing::MD::Of(H,source(), source.size());
 
                 // append data into beads
                 {
@@ -90,17 +95,40 @@ namespace
                         location += todo;
                         toAppend -= todo;
                     }
-                    const Hashing::Digest hash_org = Hashing::MD::Of(H,source(), source.size());
                     const Hashing::Digest hash_end = beads.md(H);
                     Y_ASSERT(hash_org==hash_end);
                 }
 
+                CxxArray<uint8_t> target(blen);
+
+                for(size_t cycle=1;cycle<=8;++cycle)
+                {
+                    size_t    toRead = blen;
+                    uint8_t * output = target();
+
+                    while(toRead)
+                    {
+                        const size_t todo = ran.leq(toRead);
+                        const size_t done = beads.pickup(output,todo);
+                        Y_ASSERT(done==todo);
+                        output += done;
+                        toRead -= done;
+                    }
+
+                    const Hashing::Digest hash_new = Hashing::MD::Of(H,target(), target.size());
+                    Y_ASSERT(hash_new == hash_org);
+
+                    target.ld(0);
+                    beads.restart();
+                }
 
 
 
                 // clear
                 beads.free();
             }
+
+            std::cerr << std::endl;
 
         }
 

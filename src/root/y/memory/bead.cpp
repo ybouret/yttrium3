@@ -118,6 +118,25 @@ namespace Yttrium
             return rptr<wptr;
         }
 
+
+        size_t Bead:: written()  const noexcept
+        {
+            assert( sanity() );
+            return wptr - base;
+        }
+
+        size_t Bead:: readable() const noexcept
+        {
+            assert( sanity() );
+            return wptr-rptr;
+        }
+
+        size_t Bead:: writable() const noexcept
+        {
+            assert( sanity() );
+            return last-wptr;
+        }
+        
         bool Bead:: pickup(char &C) noexcept
         {
             assert(sanity());

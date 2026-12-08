@@ -61,6 +61,10 @@ namespace Yttrium
             bool     isWritable() const noexcept; //!< \return wptr<last
             bool     isReadable() const noexcept; //!< \return rptr<wptr
 
+            size_t   written()  const noexcept; //!< \return written  bytes
+            size_t   readable() const noexcept; //!< \return readable bytes
+            size_t   writable() const noexcept; //!< \return writable bytes
+
             bool   append(const char)                       noexcept; //!< \return true iff char was appended
             size_t append(const void * const, const size_t) noexcept; //!< \return number of appended bytes
             bool   pickup(char &)                           noexcept; //!< \return true iff a char was picked up

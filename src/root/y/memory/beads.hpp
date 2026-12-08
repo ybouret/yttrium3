@@ -26,7 +26,8 @@ namespace Yttrium
         //______________________________________________________________________
         class Beads :
         public Proxy<const Bead::List>,
-        public Recyclable
+        public Recyclable,
+        public Collectable
         {
         public:
             //__________________________________________________________________
@@ -45,7 +46,9 @@ namespace Yttrium
             // Interface
             //
             //__________________________________________________________________
-            virtual void free() noexcept;
+            virtual void free()            noexcept;
+            virtual void gc(const uint8_t) noexcept;
+            virtual void release()         noexcept;
 
             //__________________________________________________________________
             //
@@ -53,13 +56,15 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void   restart()      noexcept;                       //!< retstart all beads for reading
-            void   append(const char);                            //!< append new char
-            void   append(const void * const, const size_t);      //!< append block
-            bool   pickup(char &) noexcept;                       //!< \return true iff a char was picked up
-            size_t pickup(void * const, const size_t) noexcept;   //!< \return picked up bytes
-            void   update(Hashing::Function &)  const noexcept;   //!< update hashing function
-            Hashing::Digest md(Hashing::Function &)       const;
+            void   restart()      noexcept;                      //!< retstart all beads for reading
+            void   append(const char);                           //!< append new char
+            void   append(const void * const, const size_t);     //!< append block
+            bool   pickup(char &) noexcept;                      //!< \return true iff a char was picked up
+            size_t pickup(void * const, const size_t) noexcept;  //!< \return picked up bytes
+            void   update(Hashing::Function &)  const noexcept;  //!< update hashing function
+            size_t written()                    const noexcept;  //!< \return total written bytes
+            Hashing::Digest md(Hashing::Function &)      const;  //!< \return exact hashing digest
+
 
             //__________________________________________________________________
             //
