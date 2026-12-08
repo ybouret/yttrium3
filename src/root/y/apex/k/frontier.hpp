@@ -10,16 +10,15 @@ namespace Yttrium
     namespace Apex
     {
 
-#define Y_Apex_Frontier_BytesForDFT 2000
 
-#if !defined(Y_Apex_Frontier_BytesForDFT)
-#error "Missing Y_Apex_Frontier_BytesForDFT"
-#endif
+#define Y_Apex_Frontier_MulBytes 512
+#define Y_Apex_Frontier_SqrBytes 512
 
 
         struct Frontier
         {
-            static size_t BytesForDFT; 
+            static size_t MulBytes;
+            static size_t SqrBytes;
         };
 
     }

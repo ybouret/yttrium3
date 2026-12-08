@@ -7,7 +7,7 @@ namespace Yttrium
     {
 
         
-        size_t Frontier:: BytesForDFT = Y_Apex_Frontier_BytesForDFT;
+        size_t Frontier:: MulBytes = Y_Apex_Frontier_MulBytes;
 
 
     }
