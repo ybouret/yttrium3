@@ -82,7 +82,7 @@ namespace Yttrium
             assert(reading);
             assert(list.owns(reading));
 
-        TRY_REMOVE:
+        TRY_PICKUP:
             if(!reading->pickup(C))
             {
                 Bead * const next = reading->next;
@@ -91,7 +91,7 @@ namespace Yttrium
                     return false;
                 }
                 reading = next;
-                goto TRY_REMOVE;
+                goto TRY_PICKUP;
             }
 
             return true;

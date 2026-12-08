@@ -33,9 +33,9 @@ namespace Yttrium
             // C++
             //
             //__________________________________________________________________
-            explicit Beads(const unsigned beadBlockShift);
-            virtual ~Beads() noexcept;
-            Y_OSTREAM_PROTO(Beads);
+            explicit Beads(const unsigned beadBlockShift); //!< setup \param beadBlockShift for all beads
+            virtual ~Beads() noexcept;                     //!< cleanup
+            Y_OSTREAM_PROTO(Beads);                        //!< display
 
             //__________________________________________________________________
             //
@@ -43,7 +43,6 @@ namespace Yttrium
             // Interface
             //
             //__________________________________________________________________
-
             virtual void free() noexcept;
 
             //__________________________________________________________________
@@ -52,24 +51,28 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void restart()       noexcept; //!< retstart all beads for reading
-            bool pickup(char &C) noexcept;
-            void append(const char);
-            void append(void * const, const size_t);
+            void restart()      noexcept;           //!< retstart all beads for reading
+            bool pickup(char &) noexcept;           //!< \return true iff a char was picked up
+            void append(const char);                 //!< append new char
+            void append(void * const, const size_t); //!< append block
 
-            const unsigned blockShift;
-
-        private:
-            Bead::List     list;     //!< current   list
-            Bead *         reading;  //!< current reading
-            Bead::Pool     pool;     //!< available pool
-
-            Bead *  pushed(); //!< newly pushed, from pool or new
-            Bead *  tail();   //!< check writable tail
+            //__________________________________________________________________
+            //
+            //
+            // Members
+            //
+            //__________________________________________________________________
+            const unsigned blockShift; //!< for each (new) bead
 
         private:
-            Y_Disable_Copy_And_Assign(Beads);
-            Y_Proxy_Decl();
+            Y_Disable_Copy_And_Assign(Beads); //!< discarded
+            Y_Proxy_Decl();                   //!< helper
+            Bead *  pushed();                 //!< newly pushed, from pool or new
+            Bead *  tail();                   //!< check writable tail
+
+            Bead::List list;     //!< current   list
+            Bead *     reading;  //!< current   reading
+            Bead::Pool pool;     //!< available pool
         };
 
     }
