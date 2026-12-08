@@ -78,8 +78,8 @@ namespace Yttrium
         {
             assert( !(0==entry && bytes>0) );
             assert( sanity() );
-            const size_t avail = last-wptr;
-            if(avail>=bytes)
+            const size_t available = last-wptr;
+            if(available>=bytes)
             {
                 memmove(wptr,entry,bytes);
                 wptr += bytes;
@@ -88,10 +88,10 @@ namespace Yttrium
             }
             else
             {
-                memmove(wptr,entry,avail);
+                memmove(wptr,entry,available);
                 wptr = (char*) last;
                 assert( sanity() );
-                return avail;
+                return available;
             }
         }
 
@@ -99,7 +99,7 @@ namespace Yttrium
         {
             for(const char *p=bead.rptr;p<bead.wptr;++p)
             {
-                Hexadecimal h(*p);
+                const Hexadecimal h(*p);
                 os << h.c_str() + 2;
             }
             return os;
@@ -130,6 +130,25 @@ namespace Yttrium
                 return false;
         }
 
+
+        size_t Bead:: pickup(void * const entry, const size_t bytes) noexcept
+        {
+            assert( sanity() );
+            assert( !(0==entry && bytes>0) );
+            const size_t available = wptr-rptr;
+            if(available>=bytes)
+            {
+                memmove(entry,rptr,bytes);
+                rptr += bytes;
+                return bytes;
+            }
+            else
+            {
+                memmove(entry,rptr,available);
+                rptr = wptr;
+                return available;
+            }
+        }
 
     }
 

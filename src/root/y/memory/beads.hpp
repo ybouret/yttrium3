@@ -51,11 +51,12 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void restart()      noexcept;           //!< retstart all beads for reading
-            bool pickup(char &) noexcept;           //!< \return true iff a char was picked up
-            void append(const char);                 //!< append new char
-            void append(void * const, const size_t); //!< append block
-
+            void   restart()      noexcept;                       //!< retstart all beads for reading
+            void   append(const char);                            //!< append new char
+            void   append(void * const, const size_t);            //!< append block
+            bool   pickup(char &) noexcept;                       //!< \return true iff a char was picked up
+            size_t pickup(void * const, const size_t) noexcept;   //!< \return picked up bytes
+            
             //__________________________________________________________________
             //
             //
