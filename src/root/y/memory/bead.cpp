@@ -1,0 +1,136 @@
+#include "y/memory/bead.hpp"
+#include "y/memory/allocator/archon.hpp"
+#include "y/format/hexadecimal.hpp"
+#include <cstring>
+
+namespace Yttrium
+{
+    namespace Memory
+    {
+        const unsigned Bead::MinBlockShift = Archon::MinBlockShift;
+        const unsigned Bead::MaxBlockShift = Archon::MaxBlockShift;
+
+        static inline
+        char * BeadAlloc(const unsigned blockShift)
+        {
+            static Archon & archon = Archon::Instance();
+            return static_cast<char *>(archon.acquireBlock(blockShift));
+        }
+
+
+        bool Bead:: sanity() const noexcept
+        {
+            if(wptr<base) return false;
+            if(wptr>last) return false;
+            if(rptr<base) return false;
+            if(rptr>wptr) return false;
+            return true;
+        }
+
+        Bead:: Bead(const unsigned blockShift) :
+        LightObject(),
+        base( BeadAlloc(blockShift) ),
+        wptr( base ),
+        rptr( base ),
+        last( base + (One << blockShift) ),
+        next(0),
+        prev(0),
+        shft( blockShift )
+        {
+        }
+
+        void Bead:: free() noexcept
+        {
+            rptr = wptr = base;
+            memset(base,0,last-base);
+        }
+
+        void Bead:: restart() noexcept
+        {
+            rptr = base;
+            assert(sanity());
+        }
+
+
+
+        Bead:: ~Bead() noexcept
+        {
+            static Archon & archon = Archon::Location();
+            archon.releaseBlock(base,shft);
+        }
+
+        bool Bead:: append(const char C) noexcept
+        {
+            assert( sanity() );
+            if(wptr<last)
+            {
+                *(wptr++) = C;
+                assert( sanity() );
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
+        size_t Bead:: append(const void * entry, const size_t bytes) noexcept
+        {
+            assert( !(0==entry && bytes>0) );
+            assert( sanity() );
+            const size_t avail = last-wptr;
+            if(avail>=bytes)
+            {
+                memmove(wptr,entry,bytes);
+                wptr += bytes;
+                assert( sanity() );
+                return bytes;
+            }
+            else
+            {
+                memmove(wptr,entry,avail);
+                wptr = (char*) last;
+                assert( sanity() );
+                return avail;
+            }
+        }
+
+        std::ostream & operator<<(std::ostream &os, const Bead &bead)
+        {
+            for(const char *p=bead.rptr;p<bead.wptr;++p)
+            {
+                Hexadecimal h(*p);
+                os << h.c_str() + 2;
+            }
+            return os;
+        }
+
+
+        bool Bead:: isWritable() const noexcept
+        {
+            assert(sanity());
+            return wptr<last;
+        }
+
+        bool Bead:: isReadable() const noexcept
+        {
+            assert(sanity());
+            return rptr<wptr;
+        }
+
+        bool Bead:: remove(char &C) noexcept
+        {
+            assert(sanity());
+            if(rptr<wptr)
+            {
+                C = *(rptr++);
+                return true;
+            }
+            else
+                return false;
+        }
+
+
+    }
+
+}
