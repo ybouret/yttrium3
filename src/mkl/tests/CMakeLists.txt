@@ -41,6 +41,7 @@ Y_UTEST(tao:device)
 Y_UTEST(tao2)
 Y_UTEST(tao3)
 Y_UTEST(tao:norm)
+Y_UTEST(tao:hypersphere)
 
 Y_UTEST(interpolation:continuous)
 
