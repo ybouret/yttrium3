@@ -153,3 +153,21 @@ namespace Yttrium
     }
 
 }
+
+#include "y/hashing/function.hpp"
+
+namespace Yttrium
+{
+    namespace Memory
+    {
+
+        void Bead:: update(Hashing::Function &H)  const noexcept
+        {
+            H.run(base,wptr-base);
+        }
+
+
+    }
+
+}
+

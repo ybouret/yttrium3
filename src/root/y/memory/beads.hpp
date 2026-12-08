@@ -56,7 +56,8 @@ namespace Yttrium
             void   append(void * const, const size_t);            //!< append block
             bool   pickup(char &) noexcept;                       //!< \return true iff a char was picked up
             size_t pickup(void * const, const size_t) noexcept;   //!< \return picked up bytes
-            
+            void   update(Hashing::Function &)  const noexcept;   //!< update hashing function
+
             //__________________________________________________________________
             //
             //

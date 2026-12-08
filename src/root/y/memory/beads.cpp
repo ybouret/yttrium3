@@ -104,6 +104,12 @@ namespace Yttrium
             return os;
         }
 
+
+        void  Beads:: update(Hashing::Function &H)  const noexcept
+        {
+            for(const Bead *b=list.head;b;b=b->next)
+                b->update(H);
+        }
     }
 
 }

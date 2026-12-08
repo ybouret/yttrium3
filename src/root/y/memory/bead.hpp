@@ -10,6 +10,9 @@
 
 namespace Yttrium
 {
+
+    namespace Hashing { class Function; }
+
     namespace Memory
     {
 
@@ -52,18 +55,18 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void     free()         noexcept;   //!< free/clear content
-            void     restart()      noexcept;   //!< restart reading pointer
-            bool     sanity() const noexcept;   //!< helper to debug
-            bool   isWritable() const noexcept; //!< \return wptr<last
-            bool   isReadable() const noexcept; //!< \return rptr<wptr
+            void     free()             noexcept; //!< free/clear content
+            void     restart()          noexcept; //!< restart reading pointer
+            bool     sanity()     const noexcept; //!< helper to debug
+            bool     isWritable() const noexcept; //!< \return wptr<last
+            bool     isReadable() const noexcept; //!< \return rptr<wptr
 
             bool   append(const char)                 noexcept; //!< \return true iff char was appended
             size_t append(const void *, const size_t) noexcept; //!< \return number of appended bytes
             bool   pickup(char &)                     noexcept; //!< \return true iff a char was picked up
             size_t pickup(void * const, const size_t) noexcept; //!< \return picked up bytes
-
-
+            void   update(Hashing::Function &)  const noexcept; //!< run on written data
+            
             //__________________________________________________________________
             //
             //
