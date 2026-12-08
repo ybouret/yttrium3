@@ -77,11 +77,11 @@ namespace
         System::WallTime        chrono;
         Vector<double>          rho(WithAtLeast,Storage);
         Cameo::Addition<double> xadd(Storage);
-        apn      dftSum;
-        apn      mulSum;
-        apn      count  =  0;
-        double   rhoAve = -1;
-        uint64_t last   =  0;
+        apn                     dftSum;
+        apn                     mulSum;
+        apn                     count  =  0;
+        double                  rhoAve = -1;
+        uint64_t                last   =  0;
 
         while (true)
         {
@@ -136,7 +136,6 @@ namespace
 
             if(rhoErr<maxRhoErr)
             {
-                //std::cerr << "\t" << rhoAve << " | err=" << rhoErr << std::endl;
                 std::cerr << std::endl;
                 return rhoAve;
             }
