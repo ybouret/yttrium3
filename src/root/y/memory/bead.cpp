@@ -118,7 +118,7 @@ namespace Yttrium
             return rptr<wptr;
         }
 
-        bool Bead:: remove(char &C) noexcept
+        bool Bead:: pickup(char &C) noexcept
         {
             assert(sanity());
             if(rptr<wptr)

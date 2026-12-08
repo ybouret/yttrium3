@@ -42,9 +42,9 @@ namespace Yttrium
             // C++
             //
             //__________________________________________________________________
-            explicit Bead(const unsigned blockShift);
-            virtual ~Bead() noexcept;
-            Y_OSTREAM_PROTO(Bead);
+            explicit Bead(const unsigned blockShift); //!< setup \param blockShift chunk has 2^blockShift bytes
+            virtual ~Bead() noexcept;                 //!< cleanup
+            Y_OSTREAM_PROTO(Bead);                    //!< display
 
             //__________________________________________________________________
             //
@@ -52,19 +52,17 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void     free()         noexcept; //!< free/clear content
-            void     restart()      noexcept; //!< restart reading pointer
-            bool     sanity() const noexcept; //!< helper to debug
+            void     free()         noexcept;   //!< free/clear content
+            void     restart()      noexcept;   //!< restart reading pointer
+            bool     sanity() const noexcept;   //!< helper to debug
+            bool   isWritable() const noexcept; //!< \return wptr<last
+            bool   isReadable() const noexcept; //!< \return rptr<wptr
 
-            bool   append(const char C) noexcept;
-            size_t append(const void * entry, const size_t bytes) noexcept;
-
-            bool   remove(char &C) noexcept;
-
+            bool   append(const char)                 noexcept; //!< \return true iff char was appended
+            size_t append(const void *, const size_t) noexcept; //!< \return number of appended bytes
+            bool   pickup(char &)                     noexcept; //!< \return true iff a char was picked up
 
 
-            bool   isWritable() const noexcept; //! \return wptr<last
-            bool   isReadable() const noexcept; //! \return rptr<wptr>
 
             //__________________________________________________________________
             //
@@ -72,16 +70,20 @@ namespace Yttrium
             // Members
             //
             //__________________________________________________________________
-            char * const       base;
-            char *             wptr;
-            const char *       rptr;
-            const char * const last;
-            Bead *             next;
-            Bead *             prev;
-            const unsigned     shft;
+        private:
+            friend class Beads;
+            char * const       base; //!< base address
+            char *             wptr; //!< write pointer
+            const char *       rptr; //!< read pointer
+            const char * const last; //!< first invalid address
+
+        public:
+            Bead *             next; //!< for list/pool
+            Bead *             prev; //!< for list/pool
+            const unsigned     shft; //!< blockShift for allocator
 
         private:
-            Y_Disable_Copy_And_Assign(Bead);
+            Y_Disable_Copy_And_Assign(Bead); //!< discarded
         };
 
 

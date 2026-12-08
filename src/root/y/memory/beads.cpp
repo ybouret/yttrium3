@@ -1,0 +1,109 @@
+#include "y/memory/beads.hpp"
+#include "y/core/clamp.hpp"
+
+namespace Yttrium
+{
+    namespace Memory
+    {
+        Y_Proxy_Impl(Beads,list)
+
+        Beads:: ~Beads() noexcept
+        {
+        }
+
+        Beads:: Beads(const unsigned beadBlockShift)  :
+        blockShift( Clamp(Bead::MinBlockShift,beadBlockShift,Bead::MaxBlockShift) ),
+        list(),
+        reading( list.pushTail( new Bead(blockShift)) ),
+        pool()
+        {
+            assert(list.head == reading);
+        }
+
+        Bead * Beads:: pushed()
+        {
+            return list.pushTail( pool.size > 0 ? pool.query() : new Bead(blockShift) );
+        }
+
+        Bead * Beads:: tail()
+        {
+            assert(0!=list.tail);
+            Bead * const bead = list.tail;
+            if(bead->isWritable() )
+            {
+                return bead;
+            }
+            else
+                return pushed();
+        }
+
+        void Beads:: append(const char C)
+        {
+            *(tail()->wptr++) = C;
+        }
+
+        void Beads:: restart() noexcept
+        {
+            for(Bead *bead=list.head;bead;bead=bead->next)
+                bead->restart();
+            reading = list.head;
+        }
+
+        void Beads:: free() noexcept
+        {
+            assert(list.size>=1);
+            while(list.size>1)
+                pool.store( list.popTail() )->free();
+
+            assert(1==list.size);
+            list.head->free();
+            reading = list.head;
+        }
+
+        void Beads:: append(void * const entry, const size_t bytes)
+        {
+            assert( !(0==entry&&bytes>0) );
+            const char * p = static_cast<const char *>(entry);
+            size_t       n = bytes; if(n<=0) return;
+            Bead *       b = tail();
+            while(true)
+            {
+                assert(b); assert(b->isWritable());
+                const size_t na = b->append(p,n); assert(na>0);
+                if( (n -= na) <= 0) return;
+                assert(!b->isWritable());
+                p += na;
+                b = pushed();
+            }
+        }
+
+        bool Beads:: pickup(char &C) noexcept
+        {
+            assert(reading);
+            assert(list.owns(reading));
+
+        TRY_REMOVE:
+            if(!reading->pickup(C))
+            {
+                Bead * const next = reading->next;
+                if(!next)
+                {
+                    return false;
+                }
+                reading = next;
+                goto TRY_REMOVE;
+            }
+
+            return true;
+        }
+
+        std::ostream & operator<<(std::ostream &os, const Beads &beads)
+        {
+            for(const Bead *b=beads->head;b;b=b->next)
+                os << *b;
+            return os;
+        }
+
+    }
+
+}
