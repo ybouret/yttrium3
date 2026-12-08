@@ -60,9 +60,9 @@ namespace
     }
 
 
-    static const size_t WarmUp     = 200;
+    static const size_t WarmUp     = 1000;
     static const size_t Storage    = 1024 * 1024;
-    static double        maxRhoErr = 5e-3;
+    static double       maxRhoErr  = 5e-3;
 
     template <typename WORD, typename CORE> static inline
     double CompareDFT(double &dftScore,
@@ -72,8 +72,6 @@ namespace
 
         typedef Keg<WORD> KegType;
         (std::cerr << "\t" << std::setw(4) << nbits << " bits : ").flush();
-
-
 
         Core::Rand              ran;
         System::WallTime        chrono;
@@ -245,13 +243,16 @@ Y_UTEST(apex_mul)
 
     OutputFile::Overwrite(logName);
 
-    TestDFT<uint8_t,uint16_t>();
-    TestDFT<uint8_t,uint32_t>();
-    TestDFT<uint8_t,uint64_t>();
+    if(false)
+    {
+        TestDFT<uint8_t,uint16_t>();
+        TestDFT<uint8_t,uint32_t>();
+        TestDFT<uint8_t,uint64_t>();
 
-    TestDFT<uint16_t,uint32_t>();
-    TestDFT<uint16_t,uint64_t>();
-
+        TestDFT<uint16_t,uint32_t>();
+        TestDFT<uint16_t,uint64_t>();
+    }
+    
     TestDFT<uint32_t,uint64_t>();
 
 

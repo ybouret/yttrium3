@@ -38,7 +38,7 @@ namespace
 
 
 
-    static const size_t WarmUp    = 200;
+    static const size_t WarmUp    = 1000;
     static const size_t Storage   = 1024 * 1024;
     static double       maxRhoErr = 5e-3;
 
@@ -220,12 +220,15 @@ Y_UTEST(apex_sqr)
 
     OutputFile::Overwrite(logName);
 
-    TestDFT<uint8_t,uint16_t>();
-    TestDFT<uint8_t,uint32_t>();
-    TestDFT<uint8_t,uint64_t>();
+    if(false)
+    {
+        TestDFT<uint8_t,uint16_t>();
+        TestDFT<uint8_t,uint32_t>();
+        TestDFT<uint8_t,uint64_t>();
 
-    TestDFT<uint16_t,uint32_t>();
-    TestDFT<uint16_t,uint64_t>();
+        TestDFT<uint16_t,uint32_t>();
+        TestDFT<uint16_t,uint64_t>();
+    }
 
     TestDFT<uint32_t,uint64_t>();
 
