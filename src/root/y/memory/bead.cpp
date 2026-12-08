@@ -74,7 +74,7 @@ namespace Yttrium
             }
         }
 
-        size_t Bead:: append(const void * entry, const size_t bytes) noexcept
+        size_t Bead:: append(const void * const entry, const size_t bytes) noexcept
         {
             assert( !(0==entry && bytes>0) );
             assert( sanity() );

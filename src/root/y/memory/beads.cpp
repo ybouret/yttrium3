@@ -60,7 +60,7 @@ namespace Yttrium
             reading = list.head;
         }
 
-        void Beads:: append(void * const entry, const size_t bytes)
+        void Beads:: append(const void * const entry, const size_t bytes)
         {
             assert( !(0==entry&&bytes>0) );
             const char * p = static_cast<const char *>(entry);
@@ -96,6 +96,39 @@ namespace Yttrium
 
             return true;
         }
+
+
+        size_t Beads:: pickup(void * const entry, const size_t bytes) noexcept
+        {
+            assert( !(0==entry&&bytes>0) );
+            assert(reading);
+            assert(list.owns(reading));
+
+            size_t n = bytes; if(n<=0) return 0;
+            char * p = static_cast<char *>(entry);
+            size_t t = 0;
+            
+        TRY_PICKUP:
+            assert(n>0);
+            const size_t r = reading->pickup(p,n);
+            if(r<=0)
+            {
+                Bead * const next = reading->next;
+                if(!next)
+                {
+                    return t;
+                }
+                reading = next;
+                goto TRY_PICKUP;
+            }
+            assert(r>0);
+            n -= r;
+            if(n<=0) return t;
+            t += r;
+            p += r;
+            goto TRY_PICKUP;
+        }
+
 
         std::ostream & operator<<(std::ostream &os, const Beads &beads)
         {

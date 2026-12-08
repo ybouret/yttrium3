@@ -6,6 +6,7 @@
 #include "y/format/hexadecimal.hpp"
 #include "y/hashing/sha1.hpp"
 #include "y/hashing/md.hpp"
+#include "y/container/cxx/array.hpp"
 
 using namespace Yttrium;
 
@@ -60,6 +61,54 @@ namespace
         }
     }
 
+    static inline size_t Delta(Core::Rand &ran)
+    {
+        return 10 + ran.leq<size_t>(10);
+    }
+
+    static inline void testAdvanced(Core::Rand &ran)
+    {
+        Hashing::SHA1 H;
+        for(unsigned bs=Memory::Bead::MinBlockShift;bs<=10;++bs)
+        {
+            std::cerr << "blockShift=" << bs << std::endl;
+            Memory::Beads beads(bs);
+            for(size_t blen = Delta(ran); blen <= 10000; blen += Delta(ran) )
+            {
+                // create data
+                CxxArray<uint8_t> source(blen); Y_ASSERT(source.size()==blen);
+                Random::Fill(ran,source.begin(),blen);
+
+                // append data into beads
+                {
+                    size_t          toAppend = blen;
+                    const uint8_t * location = source();
+                    while(toAppend)
+                    {
+                        const size_t todo = ran.leq(toAppend);
+                        beads.append(location,todo);
+                        location += todo;
+                        toAppend -= todo;
+                    }
+                    const Hashing::Digest hash_org = Hashing::MD::Of(H,source(), source.size());
+                    const Hashing::Digest hash_end = beads.md(H);
+                    Y_ASSERT(hash_org==hash_end);
+                }
+
+
+
+
+                // clear
+                beads.free();
+            }
+
+        }
+
+
+
+    }
+
+
 }
 
 Y_UTEST(memory_beads)
@@ -74,6 +123,8 @@ Y_UTEST(memory_beads)
     std::cerr << std::endl;
 
     testBasic(ran);
+
+    testAdvanced(ran);
 
 
 
