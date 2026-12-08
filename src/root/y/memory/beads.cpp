@@ -113,3 +113,22 @@ namespace Yttrium
     }
 
 }
+
+#include "y/hashing/md.hpp"
+#include "y/hashing/function.hpp"
+
+namespace Yttrium
+{
+    namespace Memory
+    {
+        Hashing::Digest Beads:: md(Hashing::Function &H) const
+        {
+            H.set();
+            update(H);
+            return Hashing::MD::Of(H);
+        }
+
+    }
+
+}
+

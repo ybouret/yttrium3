@@ -11,6 +11,8 @@
 
 namespace Yttrium
 {
+    namespace Hashing { class Digest; }
+
     namespace Memory
     {
 
@@ -57,6 +59,8 @@ namespace Yttrium
             bool   pickup(char &) noexcept;                       //!< \return true iff a char was picked up
             size_t pickup(void * const, const size_t) noexcept;   //!< \return picked up bytes
             void   update(Hashing::Function &)  const noexcept;   //!< update hashing function
+
+            Hashing::Digest md(Hashing::Function &) const;
 
             //__________________________________________________________________
             //

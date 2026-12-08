@@ -25,22 +25,21 @@ namespace
         Hexadecimal::Display(std::cerr,chunk,sizeof(chunk)) << std::endl;
 
 
-        beads.append('y');
-        std::cerr << beads << std::endl;
 
         {
+            beads.append('y');
+            std::cerr << beads << std::endl;
             char C = 0;
             Y_CHECK(beads.pickup(C));
             Y_CHECK( 'y' == C );
+            beads.free();
         }
 
-        beads.free();
 
         beads.append(chunk,sizeof(chunk));
         std::cerr << beads << std::endl;
 
-        H.set(); beads.update(H);
-        const Hashing::Digest hash_end = Hashing::MD::Of(H);
+        const Hashing::Digest hash_end = beads.md(H);
         std::cerr << "hash_org=" << hash_org << std::endl;
         std::cerr << "hash_end=" << hash_end << std::endl;
         Y_CHECK(hash_org==hash_end);
