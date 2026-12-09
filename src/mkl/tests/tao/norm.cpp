@@ -4,6 +4,7 @@
 #include "y/core/rand.hpp"
 #include "y/container/sequence/vector.hpp"
 #include "y/system/rtti.hpp"
+#include "y/container/cxx/array.hpp"
 
 using namespace Yttrium;
 using namespace MKL;
@@ -45,6 +46,44 @@ namespace
         Y_PRINTV(L2bis);
 
     }
+
+
+    template <typename T>
+    static inline
+    void testNormalize(Core::Rand &ran)
+    {
+        std::cerr << std::endl;
+        std::cerr << "TestNormalize" << RTTI::CXX<T>() << std::endl;
+
+        typedef typename ScalarFor<T>::Type S;
+        Cameo::Addition<S> sadd;
+        const S            zero = 0;
+        const S            one  = 1;
+        for(size_t dims=1;dims<=3;++dims)
+        {
+
+            CxxArray<T> v(dims);
+        GEN:
+            for(size_t i=dims;i>0;--i)
+                v[i] = Random::Gen<T>::Get(ran);
+            {
+                const S den = Tao::Norm<T>::Slow(sadd,v);
+                if(den<=zero) goto GEN;
+                for(size_t i=dims;i>0;--i)
+                    v[i] /= den;
+            }
+
+            std::cerr << "v=" << v << std::endl;
+            const S L2 = Tao::Norm<T>::L2(sadd,v);
+            const S Ls = Tao::Norm<T>::Slow(sadd,v);
+            std::cerr << "L2-1=" << (L2 - one) << std::endl;
+            std::cerr << "Ls-1=" << (Ls - one) << std::endl;
+
+
+        }
+
+    }
+
 }
 
 Y_UTEST(tao_norm)
@@ -62,6 +101,7 @@ Y_UTEST(tao_norm)
 
     testNorm< Complex<float> >(ran);
 
+    testNormalize<float>(ran);
 
 }
 Y_UDONE()
