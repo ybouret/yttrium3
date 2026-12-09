@@ -66,6 +66,7 @@ namespace
                 beads.unread(C);
             }
 
+            beads.free();
         }
 
 

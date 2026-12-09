@@ -20,12 +20,12 @@ namespace Yttrium
         {
         }
         virtual ~GranularOutput() noexcept;
-        
+
         virtual void write(const char);
         virtual void write(const void * const, const size_t);
         virtual void flush();
 
-
+        
 
     private:
         Y_Disable_Copy_And_Assign(GranularOutput);

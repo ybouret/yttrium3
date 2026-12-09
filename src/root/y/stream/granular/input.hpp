@@ -27,6 +27,7 @@ namespace Yttrium
         virtual size_t query(void * const, const size_t);
         virtual void   store(const char);
 
+        
     private:
         Y_Disable_Copy_And_Assign(GranularInput);
     };

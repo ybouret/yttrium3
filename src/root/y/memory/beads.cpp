@@ -185,6 +185,13 @@ namespace Yttrium
         }
 
 
+        size_t Beads:: writable()
+        {
+            Bead * const bead = tail();
+            assert(bead->writable()>0);
+            return bead->writable();
+        }
+
         std::ostream & operator<<(std::ostream &os, const Beads &beads)
         {
             for(const Bead *b=beads->head;b;b=b->next)
@@ -258,4 +265,37 @@ namespace Yttrium
     }
 
 }
+
+
+#include "y/stream/input.hpp"
+namespace Yttrium
+{
+    namespace Memory
+    {
+
+        void Beads:: fillWith(InputStream &fp)
+        {
+            Bead * bead = tail(); assert(bead->writable()>0);
+            while(true)
+            {
+                const size_t wnum = bead->writable(); assert(wnum>0);
+                const size_t rnum = fp.query(bead->wptr,wnum);
+                bead->wptr += rnum;
+                if(rnum<wnum)
+                {
+                    assert( bead->isWritable() );
+                    return;
+                }
+                else
+                {
+                    bead = pushed();
+                }
+            }
+            
+        }
+
+    }
+}
+
+
 

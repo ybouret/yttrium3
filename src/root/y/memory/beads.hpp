@@ -12,6 +12,7 @@
 namespace Yttrium
 {
     namespace Hashing { class Digest; }
+    class InputStream;
 
     namespace Memory
     {
@@ -68,13 +69,16 @@ namespace Yttrium
             size_t written()                    const noexcept;  //!< \return total written bytes
             Hashing::Digest md(Hashing::Function &)      const;  //!< \return exact hashing digest
 
-            void append(const char * const);
-            void append(const ReadOnlyBuffer &);
+            void    append(const char * const);     //!< append text content
+            void    append(const ReadOnlyBuffer &); //!< append buffer content
+            size_t  writable();                     //!< \return always positive writable tail
 
-            Beads & operator<<(const char);
-            Beads & operator<<(const char * const);
-            Beads & operator<<(const ReadOnlyBuffer &);
-            
+            Beads & operator<<(const char);             //!< \return *this with added char
+            Beads & operator<<(const char * const);     //!< \return *this with added text
+            Beads & operator<<(const ReadOnlyBuffer &); //!< \return *this with added buffer
+
+            void fillWith(InputStream&); //!< append content bead-wise
+
 
             //__________________________________________________________________
             //
