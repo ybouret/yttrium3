@@ -20,7 +20,7 @@ namespace Yttrium
         //
         //
         //
-        //! I/O chunk of memory
+        //! I/O on a chunk of memory
         //
         //
         //______________________________________________________________________
