@@ -31,8 +31,25 @@ namespace Yttrium
         class PreComputed
         {
         public:
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
             typedef _Keg::Word Word; //!< alias
+
+            //! mutliplication prototype
             typedef KegType * (*MulProc)(const KegType &, const KegType &);
+
+
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+
 
             //! setup \param n integral value
             inline PreComputed(const natural_t n) noexcept :
@@ -46,10 +63,22 @@ namespace Yttrium
             //! cleanup
             inline ~PreComputed() noexcept {}
 
-            static KegType * STD_Mul(const KegType &, const KegType &);
-            static KegType * DFT_Mul(const KegType &, const KegType &);
+            //__________________________________________________________________
+            //
+            //
+            // Methods
+            //
+            //__________________________________________________________________
 
+            static KegType * STD_Mul(const KegType &, const KegType &); //!< \return long multiplication result
+            static KegType * DFT_Mul(const KegType &, const KegType &); //!< \return Fourier transform multiplication
 
+            //__________________________________________________________________
+            //
+            //
+            // Members
+            //
+            //__________________________________________________________________
             const natural_t    value; //!< original value
             const natural_t    wksp;  //!< value as workdpace
             const size_t       words; //!< number of words

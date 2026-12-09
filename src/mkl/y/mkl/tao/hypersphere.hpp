@@ -3,8 +3,8 @@
 #ifndef Y_MKL_Tao_Hypershpere_Included
 #define Y_MKL_Tao_Hypershpere_Included 1
 
-#include "y/mkl/tao/norm.hpp"
-#include "y/random/gaussian.hpp"
+#include "y/random/bits.hpp"
+#include "y/container/writable.hpp"
 
 namespace Yttrium
 {
@@ -32,9 +32,6 @@ namespace Yttrium
                 // Definitions
                 //
                 //______________________________________________________________
-                typedef Norm<T>  NormType;
-                typedef typename NormType::ScalarType ScalarType;
-                typedef typename NormType::SAddition  SAddition;
                 class Code;
 
                 //______________________________________________________________

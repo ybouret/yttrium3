@@ -13,22 +13,49 @@ namespace Yttrium
 
         namespace Tao
         {
+            //__________________________________________________________________
+            //
+            //
+            //
+            //! Univocal Unit vectors construction
+            //
+            //
+            //__________________________________________________________________
             template <typename T>
             class Univocal
             {
             public:
                 class Code;
 
-                explicit Univocal();
-                virtual ~Univocal() noexcept;
+                //______________________________________________________________
+                //
+                //
+                // C++
+                //
+                //______________________________________________________________
+                explicit Univocal();           //!< setup
+                virtual ~Univocal() noexcept;  //!< cleanup
 
+                //______________________________________________________________
+                //
+                //
+                // Methods
+                //
+                //______________________________________________________________
+
+                //! build from input vector
+                /**
+                 - make unit
+                 - always more positive signs than negative signs
+                 - first non zero coefficient is positive when same count of signs
+                 \param v input/output vector
+                 \return true if v was not nil and now univocal
+                 */
                 bool operator()( Writable<T> &v );
 
-
-
             private:
-                Y_Disable_Copy_And_Assign(Univocal);
-                Code * const code;
+                Y_Disable_Copy_And_Assign(Univocal); //!< discarded
+                Code * const code;                   //!< inner code
             };
         }
 

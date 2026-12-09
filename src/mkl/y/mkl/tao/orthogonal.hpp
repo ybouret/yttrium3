@@ -14,16 +14,43 @@ namespace Yttrium
 
         namespace Tao
         {
+            //__________________________________________________________________
+            //
+            //
+            //
+            //! Orthogonality management
+            //
+            //
+            //__________________________________________________________________
             template <typename T>
             class Orthogonal
             {
             public:
-                Y_Args_Expose(T,Type);
+                //______________________________________________________________
+                //
+                //
+                // Definitions
+                //
+                //______________________________________________________________
+                Y_Args_Expose(T,Type);                             //!< aliases
                 typedef typename ScalarFor<Type>::Type ScalarType; //!< alias
-                typedef Cameo::Addition<Type>          XAddition;
+                typedef Cameo::Addition<Type>          XAddition;  //!< alias
 
-                inline explicit Orthogonal() : xadd(), s0(0) {}
-                inline virtual ~Orthogonal() noexcept {}
+                //______________________________________________________________
+                //
+                //
+                // C++
+                //
+                //______________________________________________________________
+                inline explicit Orthogonal() : xadd(), s0(0) {} //!< setup
+                inline virtual ~Orthogonal() noexcept {}        //!< cleanup
+
+                //______________________________________________________________
+                //
+                //
+                // Methods
+                //
+                //______________________________________________________________
 
                 // TODO: use dimension 1
                 inline bool kept(Writable<Type>       &v,
@@ -67,12 +94,12 @@ namespace Yttrium
 
 
 
-                XAddition        xadd;
-                const ScalarType s0;
+                XAddition        xadd; //!< inner additions
+                const ScalarType s0;   //!< pre-computed zero scalar
 
 
             private:
-                Y_Disable_Copy_And_Assign(Orthogonal);
+                Y_Disable_Copy_And_Assign(Orthogonal); //!< cleanup
             };
         }
 
