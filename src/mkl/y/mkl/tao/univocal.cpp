@@ -1,5 +1,6 @@
 #include "y/mkl/tao/univocal.hpp"
 #include "y/mkl/tao/norm.hpp"
+#include "y/exception.hpp"
 
 namespace Yttrium
 {
@@ -9,6 +10,8 @@ namespace Yttrium
 
         namespace Tao
         {
+
+            static const char UnivocalCallSign[] = "Tao::Univocal";
 
             template <typename T>
             class Univocal<T> :: Code : public Object
@@ -45,6 +48,7 @@ namespace Yttrium
                     size_t       np=0;
                     size_t       nn=0;
                     size_t       nz=0;
+                    SignType     first = __Zero__;
                     for(size_t i=dims;i>0;--i)
                     {
                         T &coord = v[i];
@@ -54,6 +58,7 @@ namespace Yttrium
                                 assert(coord<tzero);
                                 ++nn;
                                 coord /= den;
+                                first = Negative;
                                 break;
 
                             case __Zero__:
@@ -63,8 +68,17 @@ namespace Yttrium
                             case Positive: assert(coord>tzero);
                                 ++np;
                                 coord /= den;
+                                first = Positive;
                                 break;
                         }
+                    }
+
+                    
+                    switch(first)
+                    {
+                        case __Zero__: throw Specific::Exception(UnivocalCallSign,"unexpected zero first sign");
+                        case Positive: break;
+                        case Negative: break;
                     }
 
 

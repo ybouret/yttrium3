@@ -23,7 +23,7 @@ namespace Yttrium
                 virtual ~Univocal() noexcept;
 
                 bool operator()( Writable<T> &v );
-                
+
 
 
             private:
