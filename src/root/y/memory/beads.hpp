@@ -8,7 +8,7 @@
 #include "y/type/proxy.hpp"
 #include "y/ability/collectable.hpp"
 #include "y/ability/recyclable.hpp"
-
+#include "y/object/counted.hpp"
 namespace Yttrium
 {
     namespace Hashing { class Digest; }
@@ -25,6 +25,7 @@ namespace Yttrium
         //
         //______________________________________________________________________
         class Beads :
+        public CountedObject,
         public Proxy<const Bead::List>,
         public Recyclable,
         public Collectable
@@ -75,14 +76,14 @@ namespace Yttrium
             const unsigned blockShift; //!< for each (new) bead
 
         private:
+            Bead::List     list;       //!< current   list
+            Bead *         reading;    //!< current   reading
+            Bead::Pool     pool;       //!< available pool
+
             Y_Disable_Copy_And_Assign(Beads); //!< discarded
             Y_Proxy_Decl();                   //!< helper
             Bead *  pushed();                 //!< newly pushed, from pool or new
             Bead *  tail();                   //!< check writable tail
-
-            Bead::List list;     //!< current   list
-            Bead *     reading;  //!< current   reading
-            Bead::Pool pool;     //!< available pool
         };
 
     }

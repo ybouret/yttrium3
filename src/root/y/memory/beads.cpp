@@ -16,6 +16,10 @@ namespace Yttrium
         }
 
         Beads:: Beads(const unsigned beadBlockShift)  :
+        CountedObject(),
+        Proxy<const Bead::List>(),
+        Recyclable(),
+        Collectable(),
         blockShift( Clamp(Bead::MinBlockShift,beadBlockShift,Bead::MaxBlockShift) ),
         list(),
         reading( list.pushTail( new Bead(blockShift)) ),
