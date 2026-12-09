@@ -35,6 +35,7 @@ namespace Yttrium
                 typedef Norm<T>  NormType;
                 typedef typename NormType::ScalarType ScalarType;
                 typedef typename NormType::SAddition  SAddition;
+                class Code;
 
                 //______________________________________________________________
                 //
@@ -43,14 +44,12 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
-                //! setup \param shbits shared bits for inner gaussian generator
-                inline explicit Hypersphere(const Random::SharedBits &shbits) :
-                gran(shbits),
-                sadd()
-                {}
+                //! setup with shared bits for inner gaussian generator
+                explicit Hypersphere(const Random::SharedBits &);
+
 
                 //! cleanup
-                inline virtual ~Hypersphere() noexcept {}
+                virtual ~Hypersphere() noexcept;
 
                 //______________________________________________________________
                 //
@@ -63,27 +62,13 @@ namespace Yttrium
                 /**
                  \param u output unit vector in R^u.size()
                  */
-                inline void operator()(Writable<T> &u)
-                {
-                    assert(u.size()>0);
-                    const size_t dims = u.size();
-                    for(size_t i=dims;i>0;--i) u[i] = gran();
-                    const ScalarType           den  = NormType::Slow(sadd,u);
-                    for(size_t i=dims;i>0;--i) u[i] /= den;
-                }
+                void operator()(Writable<T> &u);
 
-                //______________________________________________________________
-                //
-                //
-                // Members
-                //
-                //______________________________________________________________
-                Random::Gaussian<T> gran; //!< gaussian generator
-                SAddition           sadd; //!< scaling for norm
+
 
             private:
                 Y_Disable_Copy_And_Assign(Hypersphere); //!< discarded
-
+                Code * const code; //!< inner code
             };
         }
 
