@@ -2,6 +2,7 @@
 
 #include "y/mkl/tao/univocal.hpp"
 #include "y/mkl/tao/orthogonal.hpp"
+#include "y/mkl/tao/norm.hpp"
 
 #include "y/utest/run.hpp"
 #include "y/random/type-gen.hpp"
@@ -15,21 +16,37 @@ using namespace MKL;
 namespace
 {
     template <typename T> static inline
-    void testUnivocal(Core::Rand &ran)
+    void testOrthogonal(Core::Rand &ran)
     {
-        Tao::Univocal<T> univocal;
-        std::cerr << "testUnivocal" << RTTI::CXX<T>() << std::endl;
+        //Tao::Univocal<T>   univocal;
+        Tao::Orthogonal<T>               orthogonal;
+        typename Tao::Norm<T>::SAddition sadd;
+        typedef typename Tao::Norm<T>::ScalarType S;
+        const S s0 = 0;
+
+        std::cerr << "testOrthogonal" << RTTI::CXX<T>() << std::endl;
 
         for(size_t dims=1;dims<=4;++dims)
         {
             CxxArray<T> u(dims);
-            for(size_t i=dims;i>0;--i)
-                u[i] = Random::Gen<T>::Get(ran);
+        GEN:
+            const S u2 = Tao::Norm<T>::L2(sadd,Random::Generate::Array(ran,u));
+            if(u2<=s0) goto GEN;
+            std::cerr << "u  = " << u  << std::endl;
 
-            std::cerr << "v=" << u << std::endl;
-            univocal(u);
-            std::cerr << "u=" << u << std::endl;
-            std::cerr << std::endl;
+            CxxArray<T> v(dims);
+            Random::Generate::Array(ran,v);
+            std::cerr << "v  = " << v << std::endl;
+
+            if( orthogonal.kept(v,u,u2) )
+            {
+                std::cerr << "w = " << v << std::endl;
+            }
+            else
+            {
+                std::cerr << "colinear..." << std::endl;
+            }
+            
         }
 
     }
@@ -41,7 +58,7 @@ namespace
 Y_UTEST(tao_orthogonal)
 {
     Core::Rand ran;
-    testUnivocal<float>(ran);
+    testOrthogonal<float>(ran);
 }
 Y_UDONE()
 

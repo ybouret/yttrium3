@@ -154,12 +154,13 @@ namespace Yttrium
         struct Generate
         {
             template <typename ARRAY> static inline
-            void Array(Random::CoinFlip &coin, ARRAY &arr)
+            ARRAY &Array(Random::CoinFlip &coin, ARRAY &arr)
             {
                 for(size_t i=arr.size();i>0;--i)
                 {
                     arr[i] = Gen< typename ARRAY::Type >::Get(coin);
                 }
+                return arr;
             }
 
             template <typename MATRIX> static inline
