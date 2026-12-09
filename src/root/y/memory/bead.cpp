@@ -42,7 +42,7 @@ namespace Yttrium
         void Bead:: free() noexcept
         {
             rptr = wptr = base;
-            memset(base,0,last-base);
+            memset(base,0,(size_t)(last-base));
         }
 
         void Bead:: restart() noexcept
@@ -78,7 +78,7 @@ namespace Yttrium
         {
             assert( !(0==entry && bytes>0) );
             assert( sanity() );
-            const size_t available = last-wptr;
+            const size_t available = (size_t)(last-wptr);
             if(available>=bytes)
             {
                 memmove(wptr,entry,bytes);
@@ -122,19 +122,19 @@ namespace Yttrium
         size_t Bead:: written()  const noexcept
         {
             assert( sanity() );
-            return wptr - base;
+            return (size_t)(wptr - base);
         }
 
         size_t Bead:: readable() const noexcept
         {
             assert( sanity() );
-            return wptr-rptr;
+            return (size_t)(wptr-rptr);
         }
 
         size_t Bead:: writable() const noexcept
         {
             assert( sanity() );
-            return last-wptr;
+            return (size_t)(last-wptr);
         }
         
         bool Bead:: pickup(char &C) noexcept
@@ -154,7 +154,7 @@ namespace Yttrium
         {
             assert( sanity() );
             assert( !(0==entry && bytes>0) );
-            const size_t available = wptr-rptr;
+            const size_t available = (size_t)(wptr-rptr);
             if(available>=bytes)
             {
                 memmove(entry,rptr,bytes);
@@ -197,7 +197,7 @@ namespace Yttrium
 
         void Bead:: update(Hashing::Function &H)  const noexcept
         {
-            H.run(base,wptr-base);
+            H.run(base,(size_t)(wptr-base));
         }
 
 
