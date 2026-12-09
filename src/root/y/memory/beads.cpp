@@ -4,6 +4,11 @@
 #include "y/core/list/to-pool.hpp"
 #include "y/core/pool/to-list.hpp"
 
+#include "y/exception.hpp"
+#include "y/ascii/printable.hpp"
+#include "y/memory/buffer/ro.hpp"
+
+#include <cstring>
 
 namespace Yttrium
 {
@@ -134,6 +139,19 @@ namespace Yttrium
             return true;
         }
 
+        void  Beads:: unread(const char C)
+        {
+            assert(reading);
+            assert(list.owns(reading));
+            while( !reading->unread(C) )
+            {
+                Bead * const prev = reading->prev;
+                if(!prev)
+                    throw Specific::Exception("Memory::Beads","unable to unread '%s'", ASCII::Printable::Text(C));
+                reading = prev;
+            }
+        }
+
 
         size_t Beads:: pickup(void * const entry, const size_t bytes) noexcept
         {
@@ -188,6 +206,36 @@ namespace Yttrium
                 t += b->written();
             return t;
         }
+
+        void Beads:: append(const char * const text)
+        {
+            if(text) append(text,strlen(text));
+        }
+
+        void Beads:: append(const ReadOnlyBuffer &buff)
+        {
+            append( buff.ro(), buff.length() );
+        }
+
+        Beads & Beads:: operator<<(const char C)
+        {
+            append(C);
+            return *this;
+        }
+
+        Beads & Beads:: operator<<(const char * const text)
+        {
+            append(text);
+            return *this;
+        }
+
+        Beads & Beads:: operator<<(const ReadOnlyBuffer &buff)
+        {
+            append(buff);
+            return *this;
+        }
+
+
 
     }
 

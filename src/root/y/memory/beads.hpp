@@ -15,6 +15,7 @@ namespace Yttrium
 
     namespace Memory
     {
+        class ReadOnlyBuffer;
 
         //______________________________________________________________________
         //
@@ -62,10 +63,18 @@ namespace Yttrium
             void   append(const void * const, const size_t);     //!< append block
             bool   pickup(char &) noexcept;                      //!< \return true iff a char was picked up
             size_t pickup(void * const, const size_t) noexcept;  //!< \return picked up bytes
+            void   unread(const char);                           //!< unread char, exception upon failure
             void   update(Hashing::Function &)  const noexcept;  //!< update hashing function
             size_t written()                    const noexcept;  //!< \return total written bytes
             Hashing::Digest md(Hashing::Function &)      const;  //!< \return exact hashing digest
 
+            void append(const char * const);
+            void append(const ReadOnlyBuffer &);
+
+            Beads & operator<<(const char);
+            Beads & operator<<(const char * const);
+            Beads & operator<<(const ReadOnlyBuffer &);
+            
 
             //__________________________________________________________________
             //

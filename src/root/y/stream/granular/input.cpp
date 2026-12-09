@@ -21,7 +21,7 @@ namespace Yttrium
 
     void GranularInput:: store(const char C)
     {
-
+        (*this)->unread(C);
     }
 
 }

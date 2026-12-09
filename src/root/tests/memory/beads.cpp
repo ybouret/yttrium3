@@ -30,11 +30,9 @@ namespace
         }
 
 
-        Hashing::SHA1 H;
-        Memory::Beads beads(4);
-        uint8_t       chunk[50];
-        Random::Fill(ran,chunk,sizeof(chunk));
-
+        Hashing::SHA1         H;
+        Memory::Beads         beads(4);
+        uint8_t               chunk[50]; Random::Fill(ran,chunk,sizeof(chunk));
         const Hashing::Digest hash_org = Hashing::MD::Of(H,chunk,sizeof(chunk));
         Hexadecimal::Display(std::cerr,chunk,sizeof(chunk)) << std::endl;
 
@@ -47,6 +45,27 @@ namespace
             Y_CHECK(beads.pickup(C));
             Y_CHECK( 'y' == C );
             beads.free();
+        }
+
+        {
+            beads << "Hello, World!" << " Lorem Ipsum";
+            Y_PRINTV(beads->size);
+            Y_PRINTV(beads.written());
+
+            const size_t count = beads.written();
+            for(size_t i=0;i<count;++i)
+            {
+                char C = 0;
+                Y_ASSERT( beads.pickup(C) );
+            }
+
+            for(size_t i=0;i<count;++i)
+            {
+                char C = 0;
+                Random::Fill(ran,&C,1,'A','Z');
+                beads.unread(C);
+            }
+
         }
 
 
