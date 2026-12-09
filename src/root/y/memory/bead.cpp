@@ -169,6 +169,21 @@ namespace Yttrium
             }
         }
 
+
+        bool   Bead:: unread(const char C) noexcept
+        {
+            assert(sanity());
+            if(rptr>base)
+            {
+                Coerce(*(--rptr)) = C;
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
     }
 
 }

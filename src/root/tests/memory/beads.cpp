@@ -17,6 +17,19 @@ namespace
     static inline
     void testBasic(Core::Rand &ran)
     {
+
+
+        {
+            Memory::Bead bead(4);
+            Y_CHECK(bead.append('y'));
+            char C = 0;
+            Y_CHECK(bead.pickup(C));
+            Y_CHECK(bead.unread('b'));
+            Y_CHECK(bead.pickup(C));
+            Y_CHECK('b' == C);
+        }
+
+
         Hashing::SHA1 H;
         Memory::Beads beads(4);
         uint8_t       chunk[50];
@@ -72,12 +85,12 @@ namespace
         Hashing::SHA1 H;
         for(unsigned bs=Memory::Bead::MinBlockShift;bs<=10;++bs)
         {
-            std::cerr << "blockShift=" << std::setw(3) << bs << " : ";
+            std::cerr << "blockShift = " << std::setw(3) << bs << " : ";
             Memory::Beads beads(bs);
             size_t        count = 0;
             for(size_t blen = Delta(ran); blen <= 10000; blen += Delta(ran) )
             {
-                if(0 == (count++%5)) (std::cerr << '.').flush();
+                if(0 == (count++%10)) (std::cerr << '.').flush();
 
                 // create data
                 CxxArray<uint8_t> source(blen); Y_ASSERT(source.size()==blen);

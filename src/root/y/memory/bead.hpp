@@ -69,8 +69,9 @@ namespace Yttrium
             size_t append(const void * const, const size_t) noexcept; //!< \return number of appended bytes
             bool   pickup(char &)                           noexcept; //!< \return true iff a char was picked up
             size_t pickup(void * const, const size_t)       noexcept; //!< \return picked up bytes
+            bool   unread(const char)                       noexcept; //!< \return true iff character was stored at rptr
             void   update(Hashing::Function &)        const noexcept; //!< run on written data
-            
+
             //__________________________________________________________________
             //
             //
