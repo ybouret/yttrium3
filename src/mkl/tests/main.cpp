@@ -13,7 +13,6 @@ Y_UTEST_DECL(5)
     Y_UTEST(algebra_svd);
     Y_UTEST(algebra_xgj);
     Y_UTEST(algebra_jacobi);
-    Y_UTEST(algebra_univocal);
 
     Y_UTEST(chem);
 
@@ -31,6 +30,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(tao3);
     Y_UTEST(tao_norm);
     Y_UTEST(tao_hypersphere);
+    Y_UTEST(tao_univocal);
 
     Y_UTEST(interpolation_continuous);
 
