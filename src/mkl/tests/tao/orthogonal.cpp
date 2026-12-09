@@ -18,8 +18,8 @@ namespace
     template <typename T> static inline
     void testOrthogonal(Core::Rand &ran)
     {
-        //Tao::Univocal<T>   univocal;
-        Tao::Orthogonal<T>               orthogonal;
+        Tao::Univocal<T>   univocal;
+        Tao::Orthogonal<T> orthogonal;
         typename Tao::Norm<T>::SAddition sadd;
         typedef typename Tao::Norm<T>::ScalarType S;
         const S s0 = 0;
@@ -34,19 +34,36 @@ namespace
             if(u2<=s0) goto GEN;
             std::cerr << "u  = " << u  << std::endl;
 
-            CxxArray<T> v(dims);
-            Random::Generate::Array(ran,v);
-            std::cerr << "v  = " << v << std::endl;
+            CxxArray<T> U(CopyOf,u);
+            univocal(U);
 
-            if( orthogonal.kept(v,u,u2) )
+            CxxArray<T> v(dims); Random::Generate::Array(ran,v);
+            CxxArray<T> V(CopyOf,v);
+
+            const bool onFull = orthogonal.kept(v,u,u2);
+            const bool onUnit = orthogonal.kept(V,U);
+
+            if(onFull)
             {
-                std::cerr << "w = " << v << std::endl;
+                std::cerr << "w=" << v << std::endl;
             }
             else
             {
-                std::cerr << "colinear..." << std::endl;
+                std::cerr << "(-) colinear" << std::endl;
             }
-            
+
+
+            if(onUnit)
+            {
+                std::cerr << "W=" << V << std::endl;
+            }
+            else
+            {
+                std::cerr << "(-) Colinear" << std::endl;
+            }
+
+
+
         }
 
     }

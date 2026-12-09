@@ -20,8 +20,8 @@ namespace
         for(size_t dims=1;dims<=4;++dims)
         {
             CxxArray<T> u(dims);
-            for(size_t i=dims;i>0;--i)
-                u[i] = Random::Gen<T>::Get(ran);
+            Random::Generate::Array(ran,u);
+            
 
             std::cerr << "v=" << u << std::endl;
             univocal(u);

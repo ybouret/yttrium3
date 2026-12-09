@@ -42,9 +42,30 @@ namespace Yttrium
                     for(size_t i=v.size();i>0;--i)
                         InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i])/u2 ) );
 
-                    // check not zero: got orthogonal part
+                    // check not zero => got orthogonal part
                     return (am>s0);
                 }
+
+                // TODO: use dimension 1
+                inline bool kept(Writable<Type>       &v,
+                                 const Readable<Type> &u)
+                {
+                    // sanity check
+                    assert( v.size() > 0);
+                    assert( u.size() > 0);
+                    assert( u.size() == v.size() );
+
+                    // remove projection
+                    const Type uv = xadd.dot(u,v);
+                    ScalarType am = s0;
+                    for(size_t i=v.size();i>0;--i)
+                        InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i]) ) );
+
+                    // check not zero => got orthogonal part
+                    return (am>s0);
+                }
+
+
 
                 XAddition        xadd;
                 const ScalarType s0;
