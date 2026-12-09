@@ -47,7 +47,6 @@ namespace Yttrium
                     const size_t dims = v.size();
                     size_t       np=0;
                     size_t       nn=0;
-                    size_t       nz=0;
                     SignType     first = __Zero__;
                     for(size_t i=dims;i>0;--i)
                     {
@@ -62,7 +61,6 @@ namespace Yttrium
                                 break;
 
                             case __Zero__:
-                                ++nz;
                                 break;
 
                             case Positive: assert(coord>tzero);
@@ -74,15 +72,36 @@ namespace Yttrium
                     }
 
                     
-                    switch(first)
+                    if(__Zero__==first) throw Specific::Exception(UnivocalCallSign,"unexpected zero first sign");
+                    assert(Negative==first||Positive==first);
+
+                    bool makeOpposite = false;
+                    switch( Sign::Of(np,nn) )
                     {
-                        case __Zero__: throw Specific::Exception(UnivocalCallSign,"unexpected zero first sign");
-                        case Positive: break;
-                        case Negative: break;
+                        case Negative:
+                            assert(np<nn);
+                            makeOpposite = true;
+                            break;
+
+                        case __Zero__:
+                            assert(np==nn);
+                            makeOpposite = (Negative==first);
+                            break;
+
+                        case Positive:
+                            assert(np>nn);
+                            break;
                     }
 
 
-
+                    if(makeOpposite)
+                    {
+                        for(size_t i=dims;i>0;--i)
+                        {
+                            T &coord = v[i];
+                            coord = -coord;
+                        }
+                    }
 
 
                     return true;

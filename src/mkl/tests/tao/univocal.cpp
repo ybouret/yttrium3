@@ -26,6 +26,7 @@ namespace
             std::cerr << "v=" << u << std::endl;
             univocal(u);
             std::cerr << "u=" << u << std::endl;
+            std::cerr << std::endl;
         }
 
     }
