@@ -31,6 +31,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(tao_norm);
     Y_UTEST(tao_hypersphere);
     Y_UTEST(tao_univocal);
+    Y_UTEST(tao_orthogonal);
 
     Y_UTEST(interpolation_continuous);
 

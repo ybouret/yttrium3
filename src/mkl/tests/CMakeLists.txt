@@ -43,6 +43,7 @@ Y_UTEST(tao3)
 Y_UTEST(tao:norm)
 Y_UTEST(tao:hypersphere)
 Y_UTEST(tao:univocal)
+Y_UTEST(tao:orthogonal)
 
 Y_UTEST(interpolation:continuous)
 
