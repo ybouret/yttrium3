@@ -71,6 +71,7 @@ y/stream/memory
 y/stream/proc
 y/stream/gz
 y/stream/bz2
+y/stream/granular
 y/object
 y/object/light
 y/string
