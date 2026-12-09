@@ -85,7 +85,7 @@ namespace
             {
                 char C = 0;
                 Y_ASSERT(beads.pickup(C));
-                const uint8_t source = C;
+                const uint8_t source = (uint8_t)C;
                 const uint8_t target = chunk[i];
                 Y_ASSERT(source==target);
             }
