@@ -58,16 +58,22 @@ Y_UTEST(tao_hypersphere)
         apn                denom = 0;
         memset(hist,0,sizeof(hist));
 
-        // collect binary data
-        for(size_t i=0;i<iter;++i)
         {
-            sphere(u);
-            const uint8_t * const p = Hide::Cast<uint8_t>( u() );
-            //Hexadecimal::Display(std::cerr,p,ulen) << std::endl;
-            for(size_t j=0;j<ulen;++j)
+            const String fileName = Formatted::Get("sphere%u.bin",dims);
+            OutputFile   fp(fileName);
+
+            // collect binary data
+            for(size_t i=0;i<iter;++i)
             {
-                hist[ p[j] ]++;
-                ++denom;
+                sphere(u);
+                const uint8_t * const p = Hide::Cast<uint8_t>( u() );
+                //Hexadecimal::Display(std::cerr,p,ulen) << std::endl;
+                for(size_t j=0;j<ulen;++j)
+                {
+                    hist[ p[j] ]++;
+                    ++denom;
+                }
+                fp.write(p,ulen);
             }
         }
 
