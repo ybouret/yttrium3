@@ -6,7 +6,7 @@ message( STATUS "Preparing Command Line Interface utilities:")
 macro(Y_CLI progname)
 	message( STATUS "[+] <${progname}>")
 	add_executable(${progname} "${progname}.cpp")
-	Y_LinkLibraries(${progname} "${ARGN}")
+	Y_LinkLibraries(${progname} y "${ARGN}")
 endmacro()
 
 Y_CLI(y_trunc)

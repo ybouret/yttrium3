@@ -1,6 +1,6 @@
 Y_CreateTest(json)
 
-Y_LinkLibraries(test-json y-json)
+Y_LinkLibraries(test-json y-json y)
 
 set( HERE ${CMAKE_CURRENT_SOURCE_DIR} )
 set( VDIR "${HERE}/../../../var")

@@ -1,6 +1,6 @@
 Y_CreateTest(lua++)
 
-Y_LinkLibraries(test-lua++ y-lua++ y-lua)
+Y_LinkLibraries(test-lua++ y-lua++ y-lua y)
 
 set( HERE ${CMAKE_CURRENT_SOURCE_DIR} )
 
