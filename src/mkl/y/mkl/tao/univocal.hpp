@@ -4,6 +4,7 @@
 #define Y_MKL_Tao_Univocal_Included 1
 
 #include "y/container/writable.hpp"
+#include "y/mkl/api/scalar-for.hpp"
 
 namespace Yttrium
 {
@@ -25,7 +26,14 @@ namespace Yttrium
             class Univocal
             {
             public:
+                //______________________________________________________________
+                //
+                //
+                // Definitions
+                //
+                //______________________________________________________________
                 class Code;
+                typedef typename ScalarFor<T>::Type ScalarType;
 
                 //______________________________________________________________
                 //
@@ -52,6 +60,10 @@ namespace Yttrium
                  \return true if v was not nil and is now univocal
                  */
                 bool operator()( Writable<T> &v );
+
+                ScalarType L2(const Readable<T> &v); //!< \param v vector \return |v^2|
+                ScalarType Ls(const Readable<T> &v); //!< \param v vector \return |v|
+
 
             private:
                 Y_Disable_Copy_And_Assign(Univocal); //!< discarded

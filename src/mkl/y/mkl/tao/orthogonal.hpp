@@ -23,7 +23,7 @@ namespace Yttrium
             //
             //__________________________________________________________________
             template <typename T>
-            class Orthogonal
+            class Orthogonal : public Cameo::Addition<T>
             {
             public:
                 //______________________________________________________________
@@ -34,7 +34,6 @@ namespace Yttrium
                 //______________________________________________________________
                 Y_Args_Expose(T,Type);                             //!< aliases
                 typedef typename ScalarFor<Type>::Type ScalarType; //!< alias
-                typedef Cameo::Addition<Type>          XAddition;  //!< alias
 
                 //______________________________________________________________
                 //
@@ -42,7 +41,7 @@ namespace Yttrium
                 // C++
                 //
                 //______________________________________________________________
-                inline explicit Orthogonal() : xadd(), s0(0) {} //!< setup
+                inline explicit Orthogonal() : s0(0)  {} //!< setup
                 inline virtual ~Orthogonal() noexcept {}        //!< cleanup
 
                 //______________________________________________________________
@@ -64,7 +63,7 @@ namespace Yttrium
                     assert(u2>s0);
 
                     // remove projection
-                    const Type uv = xadd.dot(u,v);
+                    const Type uv = this->dot(u,v);
                     ScalarType am = s0;
                     for(size_t i=v.size();i>0;--i)
                         InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i])/u2 ) );
@@ -83,7 +82,7 @@ namespace Yttrium
                     assert( u.size() == v.size() );
 
                     // remove projection
-                    const Type uv = xadd.dot(u,v);
+                    const Type uv = this->dot(u,v);
                     ScalarType am = s0;
                     for(size_t i=v.size();i>0;--i)
                         InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i]) ) );
@@ -94,7 +93,6 @@ namespace Yttrium
 
 
 
-                XAddition        xadd; //!< inner additions
                 const ScalarType s0;   //!< pre-computed zero scalar
 
 
