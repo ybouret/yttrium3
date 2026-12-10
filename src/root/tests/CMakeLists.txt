@@ -30,7 +30,7 @@ random
 field
 )
 
-Y_LinkLibraries(test-root zlibstatic y-bz2)
+Y_LinkLibraries(test-root y zlibstatic y-bz2)
 #target_link_libraries(test-root zlibstatic y-bz2)
 
 add_library(cmodule MODULE cmodule.c)

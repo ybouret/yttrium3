@@ -11,7 +11,7 @@ ${canvas_SOURCES}
 ${matte_SOURCES}
 )
 
-Y_LinkLibraries( test-fltk y-fltk)
+Y_LinkLibraries( test-fltk y-fltk y)
 TARGET_LINK_FLTK( test-fltk )
 
 #INSTALL( TARGETS test-fltk RUNTIME DESTINATION var/y )
