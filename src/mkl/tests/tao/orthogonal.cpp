@@ -18,11 +18,11 @@ namespace
     template <typename T> static inline
     void testOrthogonal(Core::Rand &ran)
     {
-        Tao::Univocal<T>   univocal;
-        Tao::Orthogonal<T> orthogonal;
-        typename Tao::Norm<T>::SAddition sadd;
         typedef typename Tao::Norm<T>::ScalarType S;
-        const S s0 = 0;
+        typename Tao::Norm<T>::SAddition sadd;
+        Tao::Univocal<T>                 univocal;
+        Tao::Orthogonal<T>               orthogonal;
+        const S                          s0 = 0;
 
         std::cerr << "testOrthogonal" << RTTI::CXX<T>() << std::endl;
 

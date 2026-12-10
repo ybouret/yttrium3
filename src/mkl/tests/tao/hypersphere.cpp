@@ -9,6 +9,8 @@
 #include "y/stream/libc/output.hpp"
 #include "y/apex/rational.hpp"
 #include "y/string/env/convert.hpp"
+#include "y/stream/gz/output.hpp"
+#include <cstring>
 
 using namespace Yttrium;
 using namespace MKL;
@@ -35,9 +37,9 @@ Y_UTEST(tao_hypersphere)
     Tao::Hypersphere<double> sphere(sharedBits);
     const size_t             iter = EnvironmentConvert::To<size_t>("ITER",10);
 
-    for(unsigned dims=1;dims<=3;++dims)
+    for(unsigned dims=2;dims<=3;++dims)
     {
-        const String fileName = Formatted::Get("sphere%u.txt",dims);
+        const String fileName = Formatted::Get("hypersphere%u.txt",dims);
         OutputFile   fp(fileName);
 
         CxxArray<double> u(dims);
@@ -60,7 +62,9 @@ Y_UTEST(tao_hypersphere)
 
         {
             const String fileName = Formatted::Get("sphere%u.bin",dims);
+            const String compName = Formatted::Get("sphere%u.gz",dims);
             OutputFile   fp(fileName);
+            GZ::Output   gz(compName,9);
 
             // collect binary data
             for(size_t i=0;i<iter;++i)
@@ -74,6 +78,7 @@ Y_UTEST(tao_hypersphere)
                     ++denom;
                 }
                 fp.write(p,ulen);
+                gz.write(p,ulen);
             }
         }
 
