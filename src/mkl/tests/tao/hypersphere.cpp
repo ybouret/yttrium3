@@ -77,6 +77,7 @@ Y_UTEST(tao_hypersphere)
             }
         }
 
+        if(false)
         {
             const String fileName = Formatted::Get("hist%u.txt",dims);
             OutputFile   fp(fileName);
