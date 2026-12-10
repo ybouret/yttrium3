@@ -314,6 +314,7 @@ function(Y_LinkLibraries THE_EXE)
                 list( APPEND THE_LIBS "dl" )
         endif()
 
+        message( STATUS "${THE_EXE} <- '${THE_LIBS}'")
         target_link_libraries(${THE_EXE} ${THE_LIBS})
 endfunction()
 
