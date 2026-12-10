@@ -64,7 +64,8 @@ namespace
         inline explicit BVectors(const size_t dims)   :
         CxxListOf<BVec>(),
         dimensions(dims),
-        orthogonal()
+        orthogonal(),
+        univocal()
         {
             Y_ASSERT(dimensions>=2);
         }

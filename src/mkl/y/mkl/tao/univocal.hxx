@@ -36,3 +36,10 @@ typename Univocal<real_t>::ScalarType Univocal<real_t>:: Ls(const Readable<real_
     return Norm<real_t>::Slow(code->sadd,v);
 }
 
+template <>
+typename Univocal<real_t>::ScalarType Univocal<real_t>:: Lf(const Readable<real_t> &v)
+{
+    assert(code);
+    return Norm<real_t>::Fast(code->sadd,v);
+}
+
