@@ -191,15 +191,15 @@ Y_UTEST(tao_orthobase)
     if(argc>1)
     {
         const size_t dims = ASCII::Convert::To<size_t>(argv[1],"dims",0);
-        size_t       vmax = dims;
-        if(argc>2)   vmax = ASCII::Convert::To<size_t>(argv[2],"vmax",0);
+        size_t       dmax = dims;
+        if(argc>2)   dmax = ASCII::Convert::To<size_t>(argv[2],"dmax",0);
 
-        testOrthoBase<double>(ran,dims,vmax);
+        testOrthoBase<double>(ran,dims,dmax);
 
     }
     else
     {
-        std::cerr << "need dims" << std::endl;
+        std::cerr << "need dims [dmax]" << std::endl;
     }
 
 }

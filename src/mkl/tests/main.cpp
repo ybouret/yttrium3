@@ -33,6 +33,7 @@ Y_UTEST_DECL(5)
     Y_UTEST(tao_univocal);
     Y_UTEST(tao_orthogonal);
     Y_UTEST(tao_orthobase);
+    Y_UTEST(tao_krylov);
 
     Y_UTEST(interpolation_continuous);
 

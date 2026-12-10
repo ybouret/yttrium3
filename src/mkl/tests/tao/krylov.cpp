@@ -1,0 +1,144 @@
+#include "y/container/matrix.hpp"
+#include "y/mkl/tao/orthogonal.hpp"
+#include "y/mkl/tao/univocal.hpp"
+
+#include "y/core/rand.hpp"
+#include "y/random/type-gen.hpp"
+
+#include "y/utest/run.hpp"
+#include "y/core/clamp.hpp"
+#include "y/stream/libc/output.hpp"
+#include "y/stream/gz/output.hpp"
+#include "y/format/decimal.hpp"
+#include "y/string/format.hpp"
+
+using namespace Yttrium;
+using namespace MKL;
+
+namespace
+{
+
+
+    template <typename T> static inline
+    void saveVec(OutputStream &fp, const Readable<T> &v)
+    {
+        fp.write( &v[1], v.size() * sizeof(T) );
+    }
+
+    template <typename T>
+    static inline void testKrylov(Core::Rand &ran,
+                                  const size_t dims,
+                                  size_t       dmax)
+    {
+
+        assert(dims>=2);
+        dmax= Clamp<size_t>(1,dmax,dims);
+
+        Tao::Orthogonal<T> orthogonal;
+        Tao::Univocal<T>   univocal;
+
+        // build matrix
+        Matrix<T> A(dims,dims);
+        for(size_t i=1;i<=dims;++i)
+        {
+            for(size_t j=i;j<=dims;++j)
+            {
+                A[i][j] = A[j][i] = Random::Gen<T>::Get(ran);
+            }
+        }
+
+        const String fpName = Formatted::Get("krylov%s.bin", Decimal(dims).c_str() );
+        const String gzName  = Formatted::Get("krylov%s.gz", Decimal(dims).c_str() );
+
+        OutputFile  fp(fpName);
+        GZ::Output  gz(gzName,9);
+
+        // Krylov space
+        Matrix<T> Kr(dmax,dims);
+
+        while( !univocal(Random::Generate::Array(ran,Kr[1])) )
+            ;
+
+        std::cerr << "-- initialized dimensions = " << dims << std::endl;
+        //std::cerr << "u[1] = " << Kr[1] << std::endl;
+
+        saveVec(fp,Kr[1]);
+        saveVec(gz,Kr[1]);
+
+
+        for(size_t i=2;i<=dmax;++i)
+        {
+            std::cerr << "-- computing " << i << " / " << dmax << std::endl;
+            const Readable<T> &u = Kr[i-1];
+            Writable<T>       &v = Kr[i];
+            A.mul(v,u);
+
+            bool ok = true;
+            for(size_t j=1;j<i;++j)
+            {
+                if( !orthogonal.kept(v,Kr[j]) )
+                {
+                    ok = false;
+                    break;
+                }
+            }
+
+            if(!ok)
+            {
+                std::cerr << "was not ok..." << std::endl;
+                break;
+            }
+            univocal(v);
+            saveVec(fp,v);
+            saveVec(gz,v);
+
+            if(false)
+            {
+                std::cerr << "u[" << i << "] = " << v << std::endl;
+                std::cerr << "\t" << univocal.Ls(v);
+                for(size_t j=1;j<i;++j)
+                    std::cerr << ":" << orthogonal.dot(Kr[j],v);
+                std::cerr << std::endl;
+            }
+
+
+        }
+
+
+
+
+
+
+
+
+    }
+
+}
+
+
+#include "y/ascii/convert.hpp"
+
+Y_UTEST(tao_krylov)
+{
+    Core::Rand ran;
+
+
+    if(argc>1)
+    {
+        const size_t dims = ASCII::Convert::To<size_t>(argv[1],"dims",0);
+        size_t       dmax = dims;
+        if(argc>2)   dmax = ASCII::Convert::To<size_t>(argv[2],"dmax",0);
+
+        testKrylov<float>(ran,dims,dmax);
+
+    }
+    else
+    {
+        std::cerr << "need dims [dmax]" << std::endl;
+    }
+
+}
+Y_UDONE()
+
+
+
