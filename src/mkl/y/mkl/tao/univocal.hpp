@@ -17,7 +17,7 @@ namespace Yttrium
             //
             //
             //
-            //! Univocal Unit vectors construction
+            //! Univocal/Unit Vectors construction
             //
             //
             //__________________________________________________________________
@@ -49,7 +49,7 @@ namespace Yttrium
                  - always more positive signs than negative signs
                  - first non zero coefficient is positive when same count of signs
                  \param v input/output vector
-                 \return true if v was not nil and now univocal
+                 \return true if v was not nil and is now univocal
                  */
                 bool operator()( Writable<T> &v );
 

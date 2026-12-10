@@ -103,7 +103,7 @@ namespace Yttrium
             return Hexadecimal(x);
         }
 
-
+        
         //! alias to display vector of hexadecimal values
         /**
          \param os output stream
