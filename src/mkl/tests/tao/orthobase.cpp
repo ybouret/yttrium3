@@ -171,7 +171,7 @@ namespace
 
         {
             const String fileName = Formatted::Get("base%s.gz", Decimal(dims).c_str());
-            GZ::Output   fp(fileName);
+            GZ::Output   fp(fileName,9);
             base.save(fp);
         }
 
