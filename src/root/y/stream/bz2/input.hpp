@@ -1,4 +1,3 @@
-
 //! \file
 
 #ifndef Y_BZ2_Input_Included

@@ -33,7 +33,7 @@ namespace Yttrium
                 //
                 //______________________________________________________________
                 class Code;
-                typedef typename ScalarFor<T>::Type ScalarType;
+                typedef typename ScalarFor<T>::Type ScalarType; //!< alias
 
                 //______________________________________________________________
                 //

@@ -194,6 +194,7 @@ Y_UTEST(stream:mem:out)
 Y_UTEST(stream:identifiers)
 Y_UTEST(stream:input:proc)
 Y_UTEST(stream:bz2:in)
+Y_UTEST(stream:bz2:out)
 Y_UTEST(stream:zpipe)
 Y_UTEST(stream:granular)
 
