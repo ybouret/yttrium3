@@ -10,7 +10,7 @@ apex
 fit
 )
 
-Y_LinkLibraries(test-mkl y-mkl zlibstatic y-bz2 y)
+Y_LinkLibraries(test-mkl y-mkl y-bz2 y zlibstatic)
 
 enable_testing()
 
