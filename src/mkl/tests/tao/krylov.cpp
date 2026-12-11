@@ -9,6 +9,8 @@
 #include "y/core/clamp.hpp"
 #include "y/stream/libc/output.hpp"
 #include "y/stream/gz/output.hpp"
+#include "y/stream/bz2/output.hpp"
+
 #include "y/format/decimal.hpp"
 #include "y/string/format.hpp"
 
@@ -47,11 +49,14 @@ namespace
             }
         }
 
-        const String fpName = Formatted::Get("krylov%s.bin", Decimal(dims).c_str() );
-        const String gzName  = Formatted::Get("krylov%s.gz", Decimal(dims).c_str() );
+        const Decimal label  = Decimal(dims);
+        const String  fpName = Formatted::Get("krylov%s.bin",     label.c_str() );
+        const String  gzName = Formatted::Get("krylov%s.bgz.gz",  label.c_str() );
+        const String  bzName = Formatted::Get("krylov%s.bbz.bz2", label.c_str() );
 
-        OutputFile  fp(fpName);
-        GZ::Output  gz(gzName,9);
+        OutputFile   fp(fpName);
+        GZ::Output   gz(gzName,9);
+        BZ2::Output  bz(bzName,9,0);
 
         // Krylov space
         Matrix<T> Kr(dmax,dims);
