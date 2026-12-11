@@ -56,7 +56,7 @@ namespace
 
         OutputFile   fp(fpName);
         GZ::Output   gz(gzName,9);
-        BZ2::Output  bz(bzName,9,0);
+        BZ2::Output  bz(bzName,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
 
         // Krylov space
         Matrix<T> Kr(dmax,dims);
@@ -69,6 +69,7 @@ namespace
 
         saveVec(fp,Kr[1]);
         saveVec(gz,Kr[1]);
+        saveVec(bz,Kr[1]);
 
 
         for(size_t i=2;i<=dmax;++i)
@@ -96,6 +97,7 @@ namespace
             univocal(v);
             saveVec(fp,v);
             saveVec(gz,v);
+            saveVec(bz,v);
 
             if(false)
             {
