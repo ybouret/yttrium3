@@ -28,7 +28,6 @@ namespace
                 Random::Generate::Array(ran,w);
                 Information::ByteShuffle::Encode(b,w);
                 const uint32_t    org32 = CRC32::Of(w(),blockSize);
-                //const uint32_t    enc32 = CRC32::Of(b(),blockSize);
                 w.ld(0);
                 Information::ByteShuffle::Decode(w,b);
                 const uint32_t    dec32 = CRC32::Of(w(),blockSize);
@@ -42,28 +41,24 @@ namespace
                                     Writable<T>             &source,
                                     const Readable<size_t>  &sched)
     {
-        Y_ASSERT( sizeof(T) == sched.size() );
-        Y_ASSERT( sizeof(T) * source.size() == target.size() );
 
+        Information::ByteShuffle::Encode(target,source,sched);
 
-
-        size_t indx = 0;
-        for(size_t j=1;j<=sched.size();++j)
-        {
-            const size_t k = j-1;
-            for(size_t i=1;i<=source.size();++i)
-            {
-                const uint8_t * const p = Hide::Cast<uint8_t>( &source[i] );
-                target[++indx] = p[k];
-            }
-        }
-
-        if(source.size())
+        const bool     exists = source.size()>0;
+        const uint32_t org32  = exists ? CRC32::Of( &source[1], target.size() ) : 0;
+        if(false)
         {
             Hexadecimal::Display(std::cerr, Hide::Cast<uint8_t>(&source[1]), target.size() ) << std::endl;
+            Hexadecimal::Display(std::cerr, &target[1], target.size()) << std::endl;
         }
-
-
+        source.ld(0);
+        Information::ByteShuffle::Decode(source,target,sched);
+        if(exists)
+        {
+            //Hexadecimal::Display(std::cerr, Hide::Cast<uint8_t>(&source[1]), target.size() ) << std::endl;
+            const uint32_t crc32  =  CRC32::Of( &source[1], target.size() );
+            Y_ASSERT(crc32==org32);
+        }
 
     }
 
@@ -79,16 +74,16 @@ namespace
         perm.boot();
         do
         {
-            std::cerr << perm << std::endl;
-            for(size_t n=0;n<=10;n += ran.in<size_t>(1,10) )
+            std::cerr << perm << " : ";
+            for(size_t n=0;n<=100; n += ran.in<size_t>(1,10) )
             {
+                (std::cerr << "/" << n).flush();
                 const size_t      bs = n * sizeof(T);
                 CxxArray<T>       source(n);
                 CxxArray<uint8_t> target(bs);
-
                 schedShuffle<T>(target, Random::Generate::Array(ran,source),perm);
-
             }
+            std::cerr << std::endl;
         } while(perm.next());
 
 

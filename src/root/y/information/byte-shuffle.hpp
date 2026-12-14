@@ -22,8 +22,56 @@ namespace Yttrium
                 for(size_t j=0;j<WordSize;++j)
                     for(size_t i=1;i<=dims;++i)
                         target[++indx] = *(Hide::Cast<uint8_t>(&source[i])+j);
+            }
+
+            template <typename T> static inline
+            void Encode(Writable<uint8_t>      &bytes,
+                        const Readable<T>      &block,
+                        const Readable<size_t> &sched)
+            {
+                const size_t WordSize = sizeof(T); assert( sched.size() == WordSize );
+                assert( block.size() * WordSize == bytes.size() );
+
+
+                size_t       indx = 0;
+                const size_t dims = block.size();
+                for(size_t j=1;j<=WordSize;++j)
+                {
+                    assert(sched[j]>=1);
+                    assert(sched[j]<=WordSize);
+                    const size_t k = sched[j]-1;
+                    for(size_t i=dims;i>0;--i)
+                        bytes[++indx] = *(Hide::Cast<uint8_t>( &block[i] ) + k);
+                }
 
             }
+
+
+            template <typename T> static inline
+            void Decode(Writable<T>             &block,
+                        const Readable<uint8_t> &bytes,
+                        const Readable<size_t>  &sched)
+            {
+                const size_t WordSize = sizeof(T); assert( sched.size() == WordSize );
+                assert( block.size() * WordSize == bytes.size() );
+
+
+                size_t       indx = 0;
+                const size_t dims = block.size();
+                for(size_t j=1;j<=WordSize;++j)
+                {
+                    assert(sched[j]>=1);
+                    assert(sched[j]<=WordSize);
+                    const size_t k = sched[j]-1;
+                    for(size_t i=dims;i>0;--i)
+                        *(Hide::Cast<uint8_t>( &block[i] ) + k) = bytes[++indx];
+                }
+
+            }
+
+
+
+
 
 
             template <typename T> static inline
@@ -36,7 +84,6 @@ namespace Yttrium
                 for(size_t j=0;j<WordSize;++j)
                     for(size_t i=1;i<=dims;++i)
                         *(Hide::Cast<uint8_t>(&target[i])+j) = source[++indx];
-                
             }
 
         };
