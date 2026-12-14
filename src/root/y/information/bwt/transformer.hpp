@@ -31,7 +31,7 @@ namespace Yttrium
             //
             //__________________________________________________________________
             explicit BWT_Transformer() noexcept; //!< setup
-            virtual ~BWT_Transformer() noexcept; //!< cleanu[
+            virtual ~BWT_Transformer() noexcept; //!< cleanup
 
             //__________________________________________________________________
             //
@@ -72,5 +72,5 @@ namespace Yttrium
 
 }
 
-#endif
+#endif // !Y_Information_BWT_Transformer_Included
 

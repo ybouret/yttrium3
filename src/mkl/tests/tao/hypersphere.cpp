@@ -10,6 +10,10 @@
 #include "y/apex/rational.hpp"
 #include "y/string/env/convert.hpp"
 #include "y/stream/gz/output.hpp"
+#include "y/stream/bz2/output.hpp"
+
+#include "y/information/bwt/transformer.hpp"
+
 #include <cstring>
 
 using namespace Yttrium;
@@ -52,26 +56,32 @@ Y_UTEST(tao_hypersphere)
 
     Y_PRINTV(iter);
 
-    uint64_t hist[256];
+    Information::BWT_Transformer bwt;
+    uint64_t                     hist[256];
+
     for(unsigned dims=2;dims<=4;++dims)
     {
         CxxArray<double>   u(dims);
         const size_t       ulen = dims * sizeof(double);
         apn                denom = 0;
         memset(hist,0,sizeof(hist));
+        CxxArray<uint8_t>  tr(ulen);
 
         {
-            const String fileName = Formatted::Get("sphere%u.bin",dims);
-            const String compName = Formatted::Get("sphere%u.gz",dims);
-            OutputFile   fp(fileName);
-            GZ::Output   gz(compName,9);
+            const String binName = Formatted::Get("sphere%u.bin",dims);
+            const String gzName  = Formatted::Get("sphere%u.bgz.gz",dims);
+            const String bz2Name = Formatted::Get("sphere%u.bbz.bz2",dims);
+
+            OutputFile   fp(binName);
+            GZ::Output   gz(gzName,9);
+            BZ2::Output  bz(bz2Name,9,250);
 
             // collect binary data
             for(size_t i=0;i<iter;++i)
             {
                 sphere(u);
                 const uint8_t * const p = Hide::Cast<uint8_t>( u() );
-                //Hexadecimal::Display(std::cerr,p,ulen) << std::endl;
+
                 for(size_t j=0;j<ulen;++j)
                 {
                     hist[ p[j] ]++;
@@ -79,6 +89,15 @@ Y_UTEST(tao_hypersphere)
                 }
                 fp.write(p,ulen);
                 gz.write(p,ulen);
+                bz.write(p,ulen);
+
+                if(0==i)
+                {
+                    Hexadecimal::Display(std::cerr,p,ulen) << std::endl;
+                    const size_t primary = bwt.encode(tr(),p,ulen);
+                    Hexadecimal::Display(std::cerr,tr(),ulen) << " / " << primary << std::endl;
+                }
+                
             }
         }
 
