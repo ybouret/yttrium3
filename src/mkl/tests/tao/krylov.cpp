@@ -14,6 +14,9 @@
 #include "y/format/decimal.hpp"
 #include "y/string/format.hpp"
 
+#include "y/information/byte-shuffle.hpp"
+#include "y/container/cxx/array.hpp"
+
 using namespace Yttrium;
 using namespace MKL;
 
@@ -26,6 +29,19 @@ namespace
     {
         fp.write( &v[1], v.size() * sizeof(T) );
     }
+
+    template <typename T> static inline
+    void saveVec(OutputStream      &fp,
+                 const Readable<T> &v,
+                 Writable<uint8_t> &b)
+    {
+
+        Y_ASSERT(b.size() == v.size() * sizeof(T) );
+        Information::ByteShuffle::Encode(b,v);
+        fp.write(&b[1],b.size());
+    }
+
+
 
     template <typename T>
     static inline void testKrylov(Core::Rand &ran,
@@ -55,9 +71,19 @@ namespace
         const String  gzName = Formatted::Get("krylov%s.bgz.gz",  label.c_str() );
         const String  bzName = Formatted::Get("krylov%s.bbz.bz2", label.c_str() );
 
+        const String  fpNameEnc = Formatted::Get("enc-krylov%s.bin",     label.c_str() );
+        const String  gzNameEnc = Formatted::Get("enc-krylov%s.bgz.gz",  label.c_str() );
+        const String  bzNameEnc = Formatted::Get("enc-krylov%s.bbz.bz2", label.c_str() );
+
         OutputFile   fp(fpName);
         GZ::Output   gz(gzName,9);
         BZ2::Output  bz(bzName,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
+
+        OutputFile   fpEnc(fpNameEnc);
+        GZ::Output   gzEnc(gzNameEnc,9);
+        BZ2::Output  bzEnc(bzNameEnc,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
+
+        CxxArray<uint8_t> tmp(dims*sizeof(T));
 
         // store Krylov space
         Matrix<T> Kr(dmax,dims);
@@ -71,11 +97,14 @@ namespace
         saveVec(gz,Kr[1]);
         saveVec(bz,Kr[1]);
 
+        saveVec(fpEnc,Kr[1],tmp);
+        saveVec(gzEnc,Kr[1],tmp);
+        saveVec(bzEnc,Kr[1],tmp);
 
         // iterate
         for(size_t i=2;i<=dmax;++i)
         {
-            std::cerr << "-- computing " << i << " / " << dmax << std::endl;
+            std::cerr << "-- computing " << std::setw(6) << i << " / " << std::setw(6) << dmax << std::endl;
             const Readable<T> &u = Kr[i-1];
             Writable<T>       &v = Kr[i];
             A.mul(v,u);
@@ -96,9 +125,14 @@ namespace
                 break;
             }
             univocal(v);
+
             saveVec(fp,v);
             saveVec(gz,v);
             saveVec(bz,v);
+
+            saveVec(fpEnc,v,tmp);
+            saveVec(gzEnc,v,tmp);
+            saveVec(bzEnc,v,tmp);
 
             if(false)
             {
@@ -111,7 +145,7 @@ namespace
         }
 
 
-        
+
 
 
 
