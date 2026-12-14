@@ -61,7 +61,7 @@ namespace Yttrium
                  */
                 bool operator()( Writable<T> &v );
 
-                ScalarType L2(const Readable<T> &v); //!< \param v vector \return |v^2|
+                ScalarType L2(const Readable<T> &v); //!< \param v vector \return      |v|^2
                 ScalarType Ls(const Readable<T> &v); //!< \param v vector \return slow |v|
                 ScalarType Lf(const Readable<T> &v); //!< \param v vector \return fast |v|
 

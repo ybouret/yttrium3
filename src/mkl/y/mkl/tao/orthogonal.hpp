@@ -51,43 +51,86 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
-                // TODO: use dimension 1
+                //! check what is kept from orthogonal part
+                /**
+                 \param v input/output vector
+                 \param u vector from basis
+                 \param u2 |u^2| >1
+                 \return true iff orthogonal component if not zero
+                 */
                 inline bool kept(Writable<Type>       &v,
                                  const Readable<Type> &u,
                                  const ScalarType     &u2)
                 {
+
+                    //----------------------------------------------------------
                     // sanity check
-                    assert( v.size() > 0);
-                    assert( u.size() > 0);
+                    //----------------------------------------------------------
                     assert( u.size() == v.size() );
-                    assert(u2>s0);
+                    const size_t dims = v.size();
 
+                    switch(dims)
+                    {
+                        case 0: return false;
+                        case 1: assert(u2>s0); return false;
+                        default:
+                            break;
+                    }
+
+                    //----------------------------------------------------------
                     // remove projection
-                    const Type uv = this->dot(u,v);
+                    //----------------------------------------------------------
                     ScalarType am = s0;
-                    for(size_t i=v.size();i>0;--i)
-                        InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i])/u2 ) );
+                    {
+                        const Type uv = this->dot(u,v);
+                        for(size_t i=dims;i>0;--i)
+                            InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i])/u2 ) );
+                    }
 
+                    //----------------------------------------------------------
                     // check not zero => got orthogonal part
+                    //----------------------------------------------------------
                     return (am>s0);
                 }
 
-                // TODO: use dimension 1
+                //! check what is kept from orthogonal part
+                /**
+                 \param v input/output vector
+                 \param u UNIT vector from basis
+                 \return true iff orthogonal component if not zero
+                 */
                 inline bool kept(Writable<Type>       &v,
                                  const Readable<Type> &u)
                 {
+
+
+                    //----------------------------------------------------------
                     // sanity check
-                    assert( v.size() > 0);
-                    assert( u.size() > 0);
+                    //----------------------------------------------------------
                     assert( u.size() == v.size() );
+                    const size_t dims = v.size();
 
+                    switch(dims)
+                    {
+                        case 0: return false;
+                        case 1: return false;
+                        default:
+                            break;
+                    }
+
+                    //----------------------------------------------------------
                     // remove projection
-                    const Type uv = this->dot(u,v);
+                    //----------------------------------------------------------
                     ScalarType am = s0;
-                    for(size_t i=v.size();i>0;--i)
-                        InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i]) ) );
+                    {
+                        const Type uv = this->dot(u,v);
+                        for(size_t i=dims;i>0;--i)
+                            InSituMax(am, Fabs<Type>( v[i] -= (uv*u[i]) ) );
+                    }
 
+                    //----------------------------------------------------------
                     // check not zero => got orthogonal part
+                    //----------------------------------------------------------
                     return (am>s0);
                 }
 
