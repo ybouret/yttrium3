@@ -21,6 +21,24 @@ using namespace MKL;
 
 namespace
 {
+
+    template <typename T>
+    static inline
+    void EncodeBytes(Writable<uint8_t> &target, const Readable<T> &source)
+    {
+        const size_t WordSize = sizeof(T);
+        assert(target.size() == WordSize * source.size() );
+        for(size_t i=source.size();i>0;--i)
+        {
+            const T       &       src = source[i];
+            const uint8_t * const s   = Hide::Cast<uint8_t>(&src);
+            for(size_t j=0;j<WordSize;++j)
+            {
+                target[1+(i-1)*WordSize+j] = s[j];
+            }
+        }
+    }
+
     template <typename T>
     static inline
     void savePoint(OutputStream &fp, const Readable<T> &u)
@@ -94,8 +112,11 @@ Y_UTEST(tao_hypersphere)
                 if(0==i)
                 {
                     Hexadecimal::Display(std::cerr,p,ulen) << std::endl;
-                    const size_t primary = bwt.encode(tr(),p,ulen);
-                    Hexadecimal::Display(std::cerr,tr(),ulen) << " / " << primary << std::endl;
+                    //const size_t primary = bwt.encode(tr(),p,ulen);
+                    //Hexadecimal::Display(std::cerr,tr(),ulen) << " / " << primary << std::endl;
+                    EncodeBytes(tr,u);
+                    Hexadecimal::Display(std::cerr,tr(),ulen) << std::endl;
+
                 }
                 
             }

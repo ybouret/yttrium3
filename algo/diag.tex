@@ -28,16 +28,20 @@ We compute the trial vector:
 	\bm M \vec u = \vec w = \alpha_1 \lambda_1 \vec v_1 + \alpha_2 \lambda_2 \vec v_2
 \end{equation}
 
-The collinear part is:
+The guest eigenvalue is:
 \begin{equation}
-	\vec w ^\parallel = (\vec w \cdot \vec u) \vec u = (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2) \vec u 
-	= (\alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2)( \alpha_1 \vec v_1 + \alpha_2 \vec v_2)
+	\mu = \vec u \cdot \vec w = \alpha_1^2 \lambda_1 + \alpha_2^2 \lambda_2
 \end{equation}
 
-The orthogonal part is:
+The collinear part is:
 \begin{equation}
-	\vec w ^\perp = \vec w - \vec w ^\parallel = 
-	(\alpha_1 \lambda_1 \vec v_1 + \alpha_2 \lambda_2 \vec v_2) - \vec w ^\parallel
+	\vec w ^\parallel = \mu \vec u = \mu \alpha_1 \vec v_1 + \mu  \alpha_2 \vec v_2 
+\end{equation}
+
+The orthogonal (error) part is:
+
+\begin{equation}
+	\vec w ^\perp = \vec w - \mu \vec u = \alpha_1(\lambda_1 - \mu) \vec v_1 + \alpha_2 (\lambda_2 - \mu) \vec v_2
 \end{equation}
 
 \end{document}
