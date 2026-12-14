@@ -12,7 +12,33 @@ using namespace Yttrium;
 
 namespace
 {
-    
+
+    template <typename T>
+    static inline void testShuffle(Core::Rand & ran)
+    {
+
+        for(size_t n=0; n <= 1000; n += ran.in(1,100) )
+        {
+
+            CxxArray<T>       source(n);
+            CxxArray<uint8_t> target(n*sizeof(T));
+
+            Random::Generate::Array(ran,source);
+
+            Information::ByteShuffle::Encode(target,source);
+            const bool     exists = source.size()>0;
+            const uint32_t org32  = exists ? CRC32::Of( &source[1], target.size() ) : 0;
+            source.ld(0);
+            Information::ByteShuffle::Decode(source,target);
+            if(exists)
+            {
+                const uint32_t crc32  =  CRC32::Of( &source[1], target.size() );
+                Y_ASSERT(crc32==org32);
+            }
+        }
+
+    }
+
     template <typename T>
     static inline void schedShuffle(Writable<uint8_t>       &target,
                                     Writable<T>             &source,
@@ -63,8 +89,6 @@ namespace
             std::cerr << std::endl;
         } while(perm.next());
 
-
-
     }
 
 
@@ -75,9 +99,10 @@ Y_UTEST(info_shuffle)
 
     Core::Rand ran;
 
+    testShuffle<float>(ran);
 
-
-    testSchedShuffle<float>(ran);
+    if(false)
+        testSchedShuffle<float>(ran);
     //testSchedShuffle<double>(ran);
 
 }

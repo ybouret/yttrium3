@@ -18,6 +18,7 @@
 #include "y/container/cxx/array.hpp"
 #include "y/counting/permutation.hpp"
 #include "y/vfs/local/fs.hpp"
+#include "y/system/rtti.hpp"
 
 using namespace Yttrium;
 using namespace MKL;
@@ -69,8 +70,8 @@ namespace
         std::cerr << "-- initialized" << std::endl;
         for(size_t i=2;i<=dmax;++i)
         {
+            (std::cerr << "-- compute  " << std::setw(6) << i << " / " << std::setw(6) << dmax << "  \r").flush();
 
-            std::cerr << "-- compute  " << std::setw(6) << i << " / " << std::setw(6) << dmax << std::endl;
             // compute new vector
             Writable<T> &v = Kr[i];
 
@@ -91,7 +92,7 @@ namespace
             univocal(v);
             kdim = i;
         }
-
+        std::cerr << std::endl;
         std::cerr << "-- computed " << std::setw(6) << kdim << std::endl;
 
         const size_t        nobjs = kdim * dims;
@@ -102,7 +103,8 @@ namespace
         VFS & fs = LocalFS::Instance();
         const String outDir = "./krylov/";
         fs.createSubDirs(outDir);
-        const String root = outDir + "d" + Decimal(dims).c_str();
+        const String &tid = RTTI::Name<T>();
+        const String root = outDir + tid + Decimal(dims).c_str();
         Permutation  perm( sizeof(T) );
 
         {
@@ -111,8 +113,16 @@ namespace
             fp.write( &block[1], ndata );
         }
 
+        {
+            const String fn = root + ".bin.gz";
+            GZ::Output   fp(fn,9);
+            fp.write( &block[1], ndata );
+        }
+
+
         do
         {
+            std::cerr << perm << std::endl;
             Information::ByteShuffle::Encode(bytes,block,perm);
             const String baseName = root + '_' + perm.str() + ".bin";
             {
@@ -127,7 +137,6 @@ namespace
                 BZ2::Output   fp(fn,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
                 fp.write( &bytes[1], ndata);
             }
-
 
         }
         while( perm.next() );
@@ -152,6 +161,7 @@ Y_UTEST(tao_krylov)
         if(argc>2)   dmax = ASCII::Convert::To<size_t>(argv[2],"dmax",0);
 
         testKrylov<float>(ran,dims,dmax);
+        //testKrylov<double>(ran,dims,dmax);
 
     }
     else
