@@ -174,6 +174,22 @@ namespace Yttrium
                     }
                 }
             }
+
+            template <typename MATRIX> static inline
+            void Symmetric(Random::CoinFlip &coin, MATRIX &a)
+            {
+                for(size_t i=a.rows;i>0;--i)
+                {
+                    for(size_t j=a.cols;j>=i;--j)
+                    {
+                        a[i][j] = a[j][i] = Gen< typename MATRIX::Type >::Get(coin);
+                    }
+                }
+            }
+
+
+
+
         };
 #endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
 
