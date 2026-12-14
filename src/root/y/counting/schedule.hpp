@@ -4,6 +4,7 @@
 
 #include "y/counting/counting.hpp"
 #include "y/container/contiguous/readable.hpp"
+#include "y/string/fwd.hpp"
 
 namespace Yttrium
 {
@@ -22,7 +23,8 @@ namespace Yttrium
         explicit Schedule(const Cardinality) noexcept; //!< setup with cardinality
     public:
         virtual ~Schedule() noexcept;                  //!< cleanup
-        
+
+        Core::String<char> str() const;
     private:
         Y_Disable_Copy_And_Assign(Schedule); //!< discarding
     };

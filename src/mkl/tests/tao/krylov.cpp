@@ -16,6 +16,8 @@
 
 #include "y/information/byte-shuffle.hpp"
 #include "y/container/cxx/array.hpp"
+#include "y/counting/permutation.hpp"
+#include "y/vfs/local/fs.hpp"
 
 using namespace Yttrium;
 using namespace MKL;
@@ -30,16 +32,7 @@ namespace
         fp.write( &v[1], v.size() * sizeof(T) );
     }
 
-    template <typename T> static inline
-    void saveVec(OutputStream      &fp,
-                 const Readable<T> &v,
-                 Writable<uint8_t> &b)
-    {
 
-        Y_ASSERT(b.size() == v.size() * sizeof(T) );
-        Information::ByteShuffle::Encode(b,v);
-        fp.write(&b[1],b.size());
-    }
 
 
 
@@ -49,108 +42,95 @@ namespace
                                   size_t       dmax)
     {
 
+        //----------------------------------------------------------------------
+        //
         // prepare resources
+        //
+        //----------------------------------------------------------------------
         assert(dims>=2);
         dmax= Clamp<size_t>(1,dmax,dims);
 
         Tao::Orthogonal<T> orthogonal;
         Tao::Univocal<T>   univocal;
 
+        //----------------------------------------------------------------------
+        //
         // build random symmetric matrix
+        //
+        //----------------------------------------------------------------------
         Matrix<T> A(dims,dims);
-        for(size_t i=1;i<=dims;++i)
-        {
-            for(size_t j=i;j<=dims;++j)
-            {
-                A[i][j] = A[j][i] = Random::Gen<T>::Get(ran);
-            }
-        }
+        Random::Generate::Symmetric(ran,A);
 
-        const Decimal label  = Decimal(dims);
-        const String  fpName = Formatted::Get("krylov%s.bin",     label.c_str() );
-        const String  gzName = Formatted::Get("krylov%s.bgz.gz",  label.c_str() );
-        const String  bzName = Formatted::Get("krylov%s.bbz.bz2", label.c_str() );
-
-        const String  fpNameEnc = Formatted::Get("enc-krylov%s.bin",     label.c_str() );
-        const String  gzNameEnc = Formatted::Get("enc-krylov%s.bgz.gz",  label.c_str() );
-        const String  bzNameEnc = Formatted::Get("enc-krylov%s.bbz.bz2", label.c_str() );
-
-        OutputFile   fp(fpName);
-        GZ::Output   gz(gzName,9);
-        BZ2::Output  bz(bzName,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
-
-        OutputFile   fpEnc(fpNameEnc);
-        GZ::Output   gzEnc(gzNameEnc,9);
-        BZ2::Output  bzEnc(bzNameEnc,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
-
-        CxxArray<uint8_t> tmp(dims*sizeof(T));
-
-        // store Krylov space
         Matrix<T> Kr(dmax,dims);
-
-        // generate first vector
-        while( !univocal(Random::Generate::Array(ran,Kr[1])) )
+        size_t    kdim = 1;
+        while( !univocal( Random::Generate::Array(ran,Kr[kdim]) ) )
             ;
 
-        std::cerr << "-- initialized dimensions = " << dims << std::endl;
-        saveVec(fp,Kr[1]);
-        saveVec(gz,Kr[1]);
-        saveVec(bz,Kr[1]);
-
-        saveVec(fpEnc,Kr[1],tmp);
-        saveVec(gzEnc,Kr[1],tmp);
-        saveVec(bzEnc,Kr[1],tmp);
-
-        // iterate
+        std::cerr << "-- initialized" << std::endl;
         for(size_t i=2;i<=dmax;++i)
         {
-            std::cerr << "-- computing " << std::setw(6) << i << " / " << std::setw(6) << dmax << std::endl;
-            const Readable<T> &u = Kr[i-1];
-            Writable<T>       &v = Kr[i];
-            A.mul(v,u);
 
-            bool ok = true;
+            std::cerr << "-- compute  " << std::setw(6) << i << " / " << std::setw(6) << dmax << std::endl;
+            // compute new vector
+            Writable<T> &v = Kr[i];
+
+            // try insert into Krylov space
+            A.mul(v,Kr[i-1]);
+            bool done = false;
             for(size_t j=1;j<i;++j)
             {
                 if( !orthogonal.kept(v,Kr[j]) )
                 {
-                    ok = false;
+                    done = true;
                     break;
                 }
             }
+            if(done) break;
 
-            if(!ok)
-            {
-                std::cerr << "was not ok..." << std::endl;
-                break;
-            }
+            // polish
             univocal(v);
+            kdim = i;
+        }
 
-            saveVec(fp,v);
-            saveVec(gz,v);
-            saveVec(bz,v);
+        std::cerr << "-- computed " << std::setw(6) << kdim << std::endl;
 
-            saveVec(fpEnc,v,tmp);
-            saveVec(gzEnc,v,tmp);
-            saveVec(bzEnc,v,tmp);
+        const size_t        nobjs = kdim * dims;
+        const size_t        ndata = nobjs * sizeof(T);
+        const LightArray<T> block( &Kr[1][1], nobjs );
+        CxxArray<uint8_t>   bytes( ndata );
+
+        VFS & fs = LocalFS::Instance();
+        const String outDir = "./krylov/";
+        fs.createSubDirs(outDir);
+        const String root = outDir + "d" + Decimal(dims).c_str();
+        Permutation  perm( sizeof(T) );
+
+        {
+            const String fn = root + ".bin";
+            OutputFile   fp(fn);
+            fp.write( &block[1], ndata );
+        }
+
+        do
+        {
+            Information::ByteShuffle::Encode(bytes,block,perm);
+            const String baseName = root + '_' + perm.str() + ".bin";
+            {
+                const String fn = baseName + ".gz";
+                GZ::Output   fp(fn,9);
+                fp.write( &bytes[1], ndata);
+            }
 
             if(false)
             {
-                std::cerr << "u[" << i << "] = " << v << std::endl;
-                std::cerr << "\t" << univocal.Ls(v);
-                for(size_t j=1;j<i;++j)
-                    std::cerr << ":" << orthogonal.dot(Kr[j],v);
-                std::cerr << std::endl;
+                const String fn = baseName + ".bz2";
+                BZ2::Output   fp(fn,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
+                fp.write( &bytes[1], ndata);
             }
+
+
         }
-
-
-
-
-
-
-
-
+        while( perm.next() );
 
 
     }
@@ -176,7 +156,7 @@ Y_UTEST(tao_krylov)
     }
     else
     {
-        std::cerr << "need dims [dmax]" << std::endl;
+        std::cerr << test << " dims [dmax]" << std::endl;
     }
 
 }

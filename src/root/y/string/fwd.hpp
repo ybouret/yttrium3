@@ -10,6 +10,7 @@ namespace Yttrium
     {
         template <typename> class String;
     }
+    
 }
 #endif // !Y_String_Fwd_Included
 
