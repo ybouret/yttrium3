@@ -270,6 +270,7 @@ Y_UTEST(cameo:sum3)
 Y_UTEST(info:bwt)
 Y_UTEST(info:xbwt)
 Y_UTEST(info:sc)
+Y_UTEST(info:shuffle)
 
 Y_UTEST(random:type_gen)
 Y_UTEST(random:seed64)

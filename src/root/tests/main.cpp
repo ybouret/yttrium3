@@ -235,6 +235,7 @@ Y_UTEST_DECL(8)
     Y_UTEST(info_bwt);
     Y_UTEST(info_xbwt);
     Y_UTEST(info_sc);
+    Y_UTEST(info_shuffle);
 
     Y_UTEST(random_type_gen);
     Y_UTEST(random_seed64);

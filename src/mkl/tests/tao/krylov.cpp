@@ -33,13 +33,14 @@ namespace
                                   size_t       dmax)
     {
 
+        // prepare resources
         assert(dims>=2);
         dmax= Clamp<size_t>(1,dmax,dims);
 
         Tao::Orthogonal<T> orthogonal;
         Tao::Univocal<T>   univocal;
 
-        // build matrix
+        // build random symmetric matrix
         Matrix<T> A(dims,dims);
         for(size_t i=1;i<=dims;++i)
         {
@@ -58,20 +59,20 @@ namespace
         GZ::Output   gz(gzName,9);
         BZ2::Output  bz(bzName,BZ2::Output::maxBlockSize100k,BZ2::Output::maxWorkFactor);
 
-        // Krylov space
+        // store Krylov space
         Matrix<T> Kr(dmax,dims);
 
+        // generate first vector
         while( !univocal(Random::Generate::Array(ran,Kr[1])) )
             ;
 
         std::cerr << "-- initialized dimensions = " << dims << std::endl;
-        //std::cerr << "u[1] = " << Kr[1] << std::endl;
-
         saveVec(fp,Kr[1]);
         saveVec(gz,Kr[1]);
         saveVec(bz,Kr[1]);
 
 
+        // iterate
         for(size_t i=2;i<=dmax;++i)
         {
             std::cerr << "-- computing " << i << " / " << dmax << std::endl;
@@ -107,10 +108,10 @@ namespace
                     std::cerr << ":" << orthogonal.dot(Kr[j],v);
                 std::cerr << std::endl;
             }
-
-
         }
 
+
+        
 
 
 
