@@ -1,18 +1,11 @@
 #include "y/concurrent/subdivisions.hpp"
-#include "y/memory/allocator/archon.hpp"
-#include "y/calculus/alignment.hpp"
-#include "y/swap.hpp"
 
 namespace Yttrium
 {
     namespace Concurrent
     {
 
-        namespace
-        {
-            typedef Memory::Archon MemMgr;
 
-        }
 
         Subdivisions:: Subdivisions(const size_t n) :
         Splitting::Scheme(n)
@@ -75,7 +68,8 @@ namespace Yttrium
 #endif // !defined(NDEBUG)
         }
 
-        
+
+
     }
 
 }

@@ -59,8 +59,9 @@ namespace Yttrium
             }
             
 
-            void borrowFrom(Memory::ReadWriteBuffer &) noexcept; //!< set entry and bytes from partial buffer
-            void clearCache()                          noexcept; //!< clear entry and bytes
+            void           borrowFrom(Memory::ReadWriteBuffer &) noexcept; //!< set entry and bytes from partial buffer
+            void           clearCache()                          noexcept; //!< clear entry and bytes
+            std::ostream & displayContent(std::ostream &)           const; //!< display content to stream \return stream
 
             //__________________________________________________________________
             //

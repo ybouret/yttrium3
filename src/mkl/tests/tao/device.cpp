@@ -1,19 +1,57 @@
 #include "y/mkl/tao/device.hpp"
 #include "y/utest/run.hpp"
+#include "y/format/hexadecimal.hpp"
 
 using namespace Yttrium;
+using namespace MKL;
 
 Y_UTEST(tao_device)
 {
     Concurrent::Engine seqEngine = Concurrent::SIMD::Sequential();
     Concurrent::Engine parEngine = Concurrent::SIMD::InParallel(0);
 
-    MKL::Tao::Device seq(seqEngine);
-    MKL::Tao::Device par(parEngine);
+    Tao::Device seq(seqEngine);
+    Tao::Device par(parEngine);
 
     
-    Y_SIZEOF(MKL::Tao::Device);
-    
+    Y_SIZEOF(Tao::Device);
+
+    Cameo::Addenda<double> addenda;
+    par.tiles1d.attach(addenda);
+    par.tiles2d.link(addenda->head);
+    par.udts.link(addenda->head);
+
+
+    std::cerr << "Nodes:" << std::endl;
+    for(const Cameo::Addition<double> *a = addenda->head; a; a=a->next)
+    {
+        std::cerr << "\tnode @" << (void*)a << std::endl;
+    }
+    std::cerr << std::endl;
+
+    std::cerr << "in 1D:" << std::endl;
+    par.tiles1d.displayContent(std::cerr,4);
+
+    std::cerr << "in 2D:" << std::endl;
+    par.tiles2d.displayContent(std::cerr,4);
+    std::cerr << std::endl;
+
+    std::cerr << "in UDT::" << std::endl;
+    par.udts.displayContent(std::cerr,4);
+    std::cerr << std::endl;
+
+    std::cerr << "remap 1D:" << std::endl;
+    par.remapT1D(10);
+    par.tiles1d.displayContent(std::cerr,4);
+
+    std::cerr << "remap 2D:" << std::endl;
+    par.remapT2D( MatrixMetrics(5,8) );
+    par.tiles2d.displayContent(std::cerr,4);
+
+    std::cerr << "remap UDT:" << std::endl;
+    par.remapUDT( 6 );
+    par.udts.displayContent(std::cerr,4);
+
 
 }
 Y_UDONE()

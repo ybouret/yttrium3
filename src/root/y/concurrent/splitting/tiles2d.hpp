@@ -10,6 +10,7 @@
 #include "y/memory/troop.hpp"
 #include "y/type/destroy.hpp"
 #include "y/object.hpp"
+#include "y/core/indent.hpp"
 
 namespace Yttrium
 {
@@ -132,7 +133,16 @@ namespace Yttrium
                     setup(lk); // metrics has changed
                 }
 
-                
+
+                inline void displayContent(std::ostream &os, const size_t indent=0) const
+                {
+                    for(size_t i=1;i<=parallelism;++i)
+                    {
+                        const Tile &t = ask(i);
+                        t.displayContent( Core::Indent(os,indent) << t << ": ") << std::endl;
+                    }
+                }
+
             private:
                 Y_Disable_Copy_And_Assign(Tiles2D); //!< discarded
                 Code * const code;                  //!< inner code

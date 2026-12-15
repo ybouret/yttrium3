@@ -28,6 +28,10 @@ namespace Yttrium
             typedef Concurrent::Splitting::Tiles2D<size_t>    Tiles2D; //!< alias
             typedef Concurrent::Splitting::UpperDiagonalTiles UDTS;    //!< alias
 
+            typedef Tiles1D::Tile Tile1D;
+            typedef Tiles2D::Tile Tile2D;
+            typedef UDTS::Tile    UDT;
+
             //__________________________________________________________________
             //
             //

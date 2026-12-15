@@ -85,6 +85,9 @@ namespace Yttrium
                  */
                 void remap(const size_t extent, Lockable &access) noexcept;
 
+                void displayContent(std::ostream &os, const size_t indent=0) const;
+
+
 
 #if !defined(DOXYGEN_SHOULD_SKIP_THIS)
             private:

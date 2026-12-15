@@ -3,6 +3,7 @@
 #include "y/object.hpp"
 #include "y/memory/allocator/archon.hpp"
 #include "y/type/destroy.hpp"
+#include "y/core/indent.hpp"
 
 namespace Yttrium
 {
@@ -105,7 +106,13 @@ namespace Yttrium
                 return code->cxx[i];
             }
 
-
+            void UpperDiagonalTiles:: displayContent(std::ostream &os, const size_t indent) const
+            {
+                for(size_t i=1;i<=parallelism;++i) {
+                    const Tile &t = ask(i);
+                    t.displayContent( Core::Indent(os,indent) << t << ": ") << std::endl;
+                }
+            }
         }
 
     }

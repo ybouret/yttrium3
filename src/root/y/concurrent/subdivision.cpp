@@ -1,4 +1,5 @@
 #include "y/concurrent/subdivision.hpp"
+#include "y/format/hexadecimal.hpp"
 
 namespace Yttrium
 {
@@ -48,6 +49,12 @@ namespace Yttrium
         {
             Coerce(entry) = 0;
             Coerce(bytes) = 0;
+        }
+
+        std::ostream & Subdivision:: displayContent(std::ostream &os) const
+        {
+            os << "@" << entry << "[" << bytes << "]=";
+            return Hexadecimal::Display(os,(const uint8_t *)entry,bytes);
         }
 
     }
