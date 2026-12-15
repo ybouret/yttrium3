@@ -10,16 +10,16 @@ namespace Yttrium
     {
         static const char sep = '/';
         Vector<String> dirs;
-        Tokenizer::AppendTo(dirs, dirPath,sep); std::cerr << "dirs=" << dirs << std::endl;
+        Tokenizer::AppendTo(dirs, dirPath,sep); //std::cerr << "dirs=" << dirs << std::endl;
         const size_t ndir = dirs.size();
         String       dirName;
         for(size_t i=1;i<=ndir;++i)
         {
             if(i>1) dirName += sep;
             dirName += dirs[i];
-            std::cerr << "mkdir(" << dirName << ")" << std::endl;
+            //std::cerr << "mkdir(" << dirName << ")" << std::endl;
             const Entry ep(*this,dirName);
-            std::cerr << "    |_" << ep << std::endl;
+            //std::cerr << "    |_" << ep << std::endl;
             switch(ep.type)
             {
                 case IsDir: continue;

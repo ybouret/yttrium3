@@ -19,6 +19,8 @@
 #include "y/counting/permutation.hpp"
 #include "y/vfs/local/fs.hpp"
 #include "y/system/rtti.hpp"
+#include "y/format/percent.hpp"
+
 
 using namespace Yttrium;
 using namespace MKL;
@@ -35,7 +37,22 @@ namespace
 
 
 
+    static inline String Gain(const apn& ini, const apn& end)
+    {
+        if (end > ini)
+        {
+            const apn    inc    = end - ini;
+            const String res = Percent::Get(inc, ini);
+            return "+ " + res;
+        }
+        else
+        {
+            const apn dec = ini - end;
+            const String res = Percent::Get(dec, ini);
+            return "- " + res;
 
+        }
+    }
 
     template <typename T>
     static inline void testKrylov(Core::Rand &ran,
@@ -107,25 +124,42 @@ namespace
         const String root = outDir + tid + Decimal(dims).c_str();
         Permutation  perm( sizeof(T) );
 
+        const apn fullSize = ndata;
         {
             const String fn = root + ".bin";
             OutputFile   fp(fn);
             fp.write( &block[1], ndata );
         }
 
+        apn gzipSize;
         {
             const String fn = root + ".bin.gz";
-            GZ::Output   fp(fn,9);
-            fp.write( &block[1], ndata );
+            {
+                GZ::Output   fp(fn, 9);
+                fp.write(&block[1], ndata);
+            }
+            gzipSize = fs.getFileSize(fn);
         }
 
+        apn gzipShuffleSize;
         {
             // binary byte shuffle
             const String fn = root + ".bbs.gz";
-            GZ::Output   fp(fn,9);
-            Information::ByteShuffle::Encode(bytes,block);
-            fp.write( &bytes[1], ndata );
+            {
+                GZ::Output   fp(fn, 9);
+                Information::ByteShuffle::Encode(bytes, block);
+                fp.write(&bytes[1], ndata);
+            }
+            gzipShuffleSize = fs.getFileSize(fn);
         }
+
+        Y_PRINTV(fullSize);
+        Y_PRINTV(gzipSize);
+        Y_PRINTV(gzipShuffleSize);
+        Y_PRINTV(Gain(fullSize, gzipSize));
+        Y_PRINTV(Gain(fullSize, gzipShuffleSize));
+
+
 #if 0
         do
         {
