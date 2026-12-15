@@ -90,6 +90,8 @@ namespace Yttrium
                 return MatrixCoord(r,c);
             }
 
+
+
             void UpperDiagonalTile:: setup() noexcept
             {
                 Coerce(cxx) = static_cast<Segment *>( Y_BZero(wksp) )-1;
@@ -171,6 +173,23 @@ namespace Yttrium
                 assert(get);
                 return (*this.*get)(i);
             }
+
+            std::ostream & operator<<(std::ostream &os, const UpperDiagonalTile &self)
+            {
+                const LegacyString &uid = self;
+                os << uid << ':';
+                if(self.isEmpty())
+                {
+                    os << self.Empty;
+                }
+                else
+                {
+                    os << '|' << self.coord(self.kOffset) << "->" << self.coord(self.kUtmost) << '|';
+                    os << '=' << self.kLength;
+                }
+                return os;
+            }
+
         }
     }
 }

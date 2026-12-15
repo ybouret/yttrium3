@@ -87,6 +87,8 @@ namespace Yttrium
                 //! display
                 inline friend std::ostream & operator<<(std::ostream &os, const Tile1D &self)
                 {
+                    const LegacyString &uid = self;
+                    os << uid << ':';
                     if(self.length<=0)
                         return os << Empty;
                     else

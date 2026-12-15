@@ -92,6 +92,7 @@ namespace Yttrium
                                            const size_t extent) noexcept;
 
                 virtual ~UpperDiagonalTile() noexcept; //!< cleanup
+                Y_OSTREAM_PROTO(UpperDiagonalTile);    //!< display
 
                 //______________________________________________________________
                 //
@@ -107,9 +108,9 @@ namespace Yttrium
                 // Methods
                 //
                 //______________________________________________________________
-                size_t      getRow(const size_t k)                 const noexcept; //!< \param k k < kNumber \return row index
-                size_t      getCol(const size_t k, const size_t r) const noexcept; //!< \param k k < kNumber \param r row \return col index
-                MatrixCoord coord(const size_t k)                  const noexcept; //!< \param k k < kNumber \return matching coordinate
+                size_t      getRow(const size_t k)                 const noexcept; //!< \param k k in [1:kNumber] \return row index
+                size_t      getCol(const size_t k, const size_t r) const noexcept; //!< \param k k in [1:kNumber] \param r row \return col index
+                MatrixCoord coord(const size_t k)                  const noexcept; //!< \param k k in [1:kNumber] \return matching coordinate
                 Segment     operator[](const size_t)               const noexcept; //!< \return segment in [1:span]
 
                 //______________________________________________________________

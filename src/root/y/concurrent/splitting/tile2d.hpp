@@ -178,6 +178,8 @@ wksp()
                 //! display
                 inline friend std::ostream & operator<<(std::ostream &os, const Tile2D &self)
                 {
+                    const LegacyString &uid = self;
+                    os << uid << ':';
                     if(self.length<=0)
                         return os << Member::Empty;
                     else
