@@ -19,12 +19,25 @@ namespace Yttrium
     //__________________________________________________________________________
     class Schedule : public Counting, public ContiguousReadable<size_t>
     {
+        //______________________________________________________________________
+        //
+        //
+        // C++
+        //
+        //______________________________________________________________________
     protected:
         explicit Schedule(const Cardinality) noexcept; //!< setup with cardinality
     public:
         virtual ~Schedule() noexcept;                  //!< cleanup
 
-        Core::String<char> str() const;
+        //______________________________________________________________________
+        //
+        //
+        // Methods
+        //
+        //______________________________________________________________________
+        Core::String<char> str() const; //!< \return human readable string of schedule
+
     private:
         Y_Disable_Copy_And_Assign(Schedule); //!< discarding
     };

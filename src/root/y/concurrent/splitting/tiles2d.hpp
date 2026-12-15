@@ -133,7 +133,7 @@ namespace Yttrium
                     setup(lk); // metrics has changed
                 }
 
-
+                //! display cache content \param os output stream \param indent optional indentation
                 inline void displayContent(std::ostream &os, const size_t indent=0) const
                 {
                     for(size_t i=1;i<=parallelism;++i)

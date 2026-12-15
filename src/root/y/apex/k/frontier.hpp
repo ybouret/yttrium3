@@ -10,15 +10,17 @@ namespace Yttrium
     namespace Apex
     {
 
-
+        //! default bytes to switch from long to dft multiplication
 #define Y_Apex_Frontier_MulBytes 512
+
+        //! default bytes to switch from long to dft square
 #define Y_Apex_Frontier_SqrBytes 512
 
-
+        //! name parameters to choose multiplication method
         struct Frontier
         {
-            static size_t MulBytes;
-            static size_t SqrBytes;
+            static size_t MulBytes; //!< switch bytes to change method
+            static size_t SqrBytes; //!< switch bytes to change method
         };
 
     }

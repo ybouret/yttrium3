@@ -5,6 +5,18 @@
 using namespace Yttrium;
 using namespace MKL;
 
+namespace
+{
+    static inline
+    void Func1(Concurrent::Context &ctx,
+               Tao::Device         &dev)
+    {
+        const Tao::Tile1D &t = dev.tiles1d[ctx.indx];
+        Y_Lock(ctx.sync);
+        (t.displayContent(std::cerr << "Func1 on " << t ) << std::endl).flush();
+    }
+}
+
 Y_UTEST(tao_device)
 {
     Concurrent::Engine seqEngine = Concurrent::SIMD::Sequential();
@@ -51,6 +63,14 @@ Y_UTEST(tao_device)
     std::cerr << "remap UDT:" << std::endl;
     par.remapUDT( 6 );
     par.udts.displayContent(std::cerr,4);
+
+    Concurrent::SIMD &simd = *par;
+    Tao::Device      &args = par;
+    simd(Func1,args);
+
+
+
+
 
 
 }

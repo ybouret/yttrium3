@@ -10,10 +10,27 @@ namespace Yttrium
 {
     namespace Information
     {
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! Shuffling Bytes
+        //
+        //
+        //______________________________________________________________________
         struct ByteShuffle
         {
 
+            //__________________________________________________________________
+            //
+            //
             //! Default Shuffle Encoding
+            /**
+             [B0 B1 B2...][[B0 B1 B2...]... -> [B0...][B1...][B2...]
+             \param bytes output bytes
+             \param block input  block
+             */
+            //__________________________________________________________________
             template <typename T> static inline
             void Encode(Writable<uint8_t>      &bytes,
                         const Readable<T>      &block)
@@ -31,7 +48,16 @@ namespace Yttrium
 
             }
 
+            //__________________________________________________________________
+            //
+            //
             //! Default Shuffle Decoding
+            /**
+             \param block output block
+             \param bytes input  bytes
+
+             */
+            //__________________________________________________________________
             template <typename T> static inline
             void Decode(Writable<T>             &block,
                         const Readable<uint8_t> &bytes)
@@ -80,7 +106,12 @@ namespace Yttrium
 
             }
 
-
+            //__________________________________________________________________
+            //
+            //
+            //! Advanced Shuffle with permutation
+            //
+            //__________________________________________________________________
             template <typename T> static inline
             void Decode(Writable<T>             &block,
                         const Readable<uint8_t> &bytes,

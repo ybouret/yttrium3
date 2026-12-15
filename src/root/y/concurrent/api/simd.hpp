@@ -126,9 +126,7 @@ namespace Yttrium
             // Methods to invoke methods
             //
             //__________________________________________________________________
-
-
-
+            
             //! invoke object.method(context) \param object host \param method to invoke
             template <typename OBJECT,typename METHOD> inline
             void operator()(OBJECT &object, METHOD method)

@@ -85,6 +85,7 @@ namespace Yttrium
                  */
                 void remap(const size_t extent, Lockable &access) noexcept;
 
+                //! display cache content \param os output stream \param indent optional indentation
                 void displayContent(std::ostream &os, const size_t indent=0) const;
 
 
