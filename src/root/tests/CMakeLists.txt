@@ -242,6 +242,7 @@ Y_UTEST(jive:weasel)
 Y_UTEST(graphviz)
 
 Y_UTEST(vfs:scan)
+Y_UTEST(vfs:file_size)
 
 Y_UTEST(hashing:tests)
 Y_UTEST(hashing:key:dumper)

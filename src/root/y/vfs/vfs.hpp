@@ -278,6 +278,7 @@ namespace Yttrium
         virtual String    getCWD()                                                  = 0; //!< \return current working directory
         virtual void      setCWD(const String &)                                    = 0; //!< set current working directory
         virtual void      moveFile(const String &oldPath, const String &newPath)    = 0; //!< rename file \param oldPath old path \param newPath newPath
+        virtual uint64_t  getFileSize(const String &path) const                     = 0; //!< \param path file path \return file size in bytes
 
         //______________________________________________________________________
         //
@@ -293,6 +294,8 @@ namespace Yttrium
         void         createSubDirs(const String &);                    //!< create all requested dirs
         void         createSubDirs(const char * const);                //!< alias
         void         setCWD(const char * const);                       //!< alias
+        uint64_t     getFileSize(const char * const) const;            //!< alias \return file size in bytes
+
 
         //! Add Mode to quickly load entries from a directory
         enum AddMode

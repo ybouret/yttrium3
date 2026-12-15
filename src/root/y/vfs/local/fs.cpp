@@ -1,6 +1,7 @@
 
 #include "y/vfs/local/fs.hpp"
 #include "y/system/exception.hpp"
+#include <cstring>
 
 #if defined(Y_WIN)
 #define WIN32_LEAN_AND_MEAN
@@ -9,6 +10,7 @@
 
 #if defined(Y_BSD)
 #include <unistd.h>
+#include <sys/stat.h>
 #endif
 
 namespace Yttrium
@@ -162,6 +164,18 @@ namespace Yttrium
         return IsUnk;
     }
 
+    uint64_t  LocalFS:: getFileSize(const String &path) const
+    {
+        struct stat st;
+        memset(&st,0,sizeof(st));
+        const char * const fn = path.c_str();
+        Y_Giant_Lock();
+        if( 0 != stat(fn,&st) )
+            throw Libc::Exception(errno,"stat('%s')", fn);
+        return st.st_size;
+    }
+
+
 }
 
 #endif // defined(Y_BSD)
@@ -244,6 +258,12 @@ namespace Yttrium
 			return IsReg;
 
         return IsUnk;
+    }
+
+
+    uint64_t LocalFS:: getFileSize(const String &path) const
+    {
+        
     }
 
 }

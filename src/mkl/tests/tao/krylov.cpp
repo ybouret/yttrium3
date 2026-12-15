@@ -119,7 +119,14 @@ namespace
             fp.write( &block[1], ndata );
         }
 
-
+        {
+            // binary byte shuffle
+            const String fn = root + ".bbs.gz";
+            GZ::Output   fp(fn,9);
+            Information::ByteShuffle::Encode(bytes,block);
+            fp.write( &bytes[1], ndata );
+        }
+#if 0
         do
         {
             std::cerr << perm << std::endl;
@@ -140,7 +147,7 @@ namespace
 
         }
         while( perm.next() );
-
+#endif
 
     }
 
@@ -161,7 +168,7 @@ Y_UTEST(tao_krylov)
         if(argc>2)   dmax = ASCII::Convert::To<size_t>(argv[2],"dmax",0);
 
         testKrylov<float>(ran,dims,dmax);
-        //testKrylov<double>(ran,dims,dmax);
+        testKrylov<double>(ran,dims,dmax);
 
     }
     else

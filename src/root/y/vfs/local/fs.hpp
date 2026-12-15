@@ -46,6 +46,7 @@ namespace Yttrium
         virtual String    getCWD();
         virtual void      setCWD(const String &dirName);
         virtual void      moveFile(const String &oldPath, const String &newPath);
+        virtual uint64_t  getFileSize(const String &path) const;
 
         //______________________________________________________________________
         //

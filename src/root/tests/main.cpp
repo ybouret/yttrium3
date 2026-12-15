@@ -207,6 +207,8 @@ Y_UTEST_DECL(8)
     Y_UTEST(graphviz);
 
     Y_UTEST(vfs_scan);
+    Y_UTEST(vfs_file_size);
+
 
     Y_UTEST(hashing_tests);
     Y_UTEST(hashing_key_dumper);

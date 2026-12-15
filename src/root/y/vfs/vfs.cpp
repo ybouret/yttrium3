@@ -267,6 +267,12 @@ namespace Yttrium
         setCWD(_);
     }
 
+
+    uint64_t VFS:: getFileSize(const char * const path) const
+    {
+        const String _(path);
+        return getFileSize(_);
+    }
 }
 
 
