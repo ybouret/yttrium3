@@ -52,14 +52,13 @@ namespace
     {
         const T ten = 10;
         const T den = Random::Gen<T>::Get(ran) + ten;
-        std::cerr << "den=" << den << std::endl;
         seq += DivBy(    Random::Generate::Array(ran,arr), den);
         par += DivBy(dev,Random::Generate::Array(ran,arr), den);
         return apn::Ratio<double>(seq,par);
     }
 
     static const size_t WarmUp = 100;
-    static double       errMax = 1e-3;
+    static double       errMax = 1e-4;
 
     template <typename T>
     static inline
@@ -91,6 +90,7 @@ namespace
                 std::cerr << std::endl;
                 return rho;
             }
+            oldRho = rho;
          }
 
 
