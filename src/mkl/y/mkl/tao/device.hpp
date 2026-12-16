@@ -41,7 +41,7 @@ namespace Yttrium
             typedef Tiles1D::Tile   Tile1D;  //!< alias
             typedef Tiles2D::Tile   Tile2D;  //!< alias
             typedef UDTS::Tile      UDT;     //!< alias
-            
+
 
             //__________________________________________________________________
             //
@@ -70,6 +70,53 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
+                //! remap 1D tiles (preserved cache) \param numRows output number of rows \return tiles1d
+                Tiles1D & remapT1D(const size_t numRows)         noexcept;
+
+                //! remap 2D tiles (preserved cache) \param metrics output metrics \return tiles2d
+                Tiles2D & remapT2D(const MatrixMetrics &metrics) noexcept;
+
+                //! remap UDTS (preserved cache) \param n dimension of the square matrix \return udts
+                UDTS    &  remapUDT(const size_t n) noexcept;
+
+
+                //______________________________________________________________
+                //
+                //
+                // Wrappers
+                //
+                //______________________________________________________________
+
+                template <typename ARG1>
+                struct T1DWrapper
+                {
+                    typedef void (*Proc)(Tile1D&,ARG1&);
+                    struct         Args
+                    {
+                        Proc  proc;
+                        ARG1 *arg1;
+                    };
+
+                    static inline void Call(Concurrent::Context &ctx,
+                                            Tao::Device         &dev,
+                                            Args                &usr)
+                    {
+                        Tao::Tile1D &t    = dev.tiles1d[ctx.indx];
+                        ARG1        &arg1 = *usr.arg1;
+                        usr.proc(t,arg1);
+                    }
+                };
+
+
+
+                template <typename ARG1>
+                inline void t1d( void (*proc)(Tile1D &, ARG1 &), ARG1 &arg1)
+                {
+                    Concurrent::SIMD &simd = **this;
+                    Tao::Device      &dev  = *this;
+                    typename  T1DWrapper<ARG1>::Args args = { proc, &arg1 };
+                    simd(T1DWrapper<ARG1>::Call,dev,args);
+                }
 
                 //______________________________________________________________
                 //
@@ -87,14 +134,6 @@ namespace Yttrium
                 Tiles2D tiles2d; //!< for matrix/matrix ops
                 UDTS    udts;    //!< for upper diagonal ops
 
-                //! remap 1D tiles \param numRows output number of rows \return tiles1d
-                Tiles1D & remapT1D(const size_t numRows)         noexcept;
-
-                //! remap 2D tiles \param metrics output metrics \return tiles2d
-                Tiles2D & remapT2D(const MatrixMetrics &metrics) noexcept;
-
-                //! remap UDTS \param n dimension of the square matrix \return udts
-                UDTS    &  remapUDT(const size_t n) noexcept;
 
 
             private:

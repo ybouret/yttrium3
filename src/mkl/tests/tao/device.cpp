@@ -1,6 +1,7 @@
 #include "y/mkl/tao/device.hpp"
 #include "y/utest/run.hpp"
-#include "y/format/hexadecimal.hpp"
+
+#include "y/container/cxx/array.hpp"
 
 using namespace Yttrium;
 using namespace MKL;
@@ -14,6 +15,14 @@ namespace
         const Tao::Tile1D &t = dev.tiles1d[ctx.indx];
         Y_Lock(ctx.sync);
         (t.displayContent(std::cerr << "Func1 on " << t ) << std::endl).flush();
+    }
+
+    static inline
+    void Proc1(Tao::Tile1D &tile, CxxArray<size_t> &data)
+    {
+        data[tile.indx] = tile.indx;
+        Y_Lock(tile.sync);
+        std::cerr << tile << "/Proc1" << std::endl;
     }
 }
 
@@ -68,8 +77,10 @@ Y_UTEST(tao_device)
     Tao::Device      &args = par;
     simd(Func1,args);
 
-
-
+    CxxArray<size_t> data(par->size());
+    std::cerr << "data=" << data << std::endl;
+    par.t1d(Proc1,data);
+    std::cerr << "data=" << data << std::endl;
 
 
 
