@@ -58,18 +58,15 @@ namespace
     }
 
     static const size_t WarmUp = 100;
-    static double       errMax = 1e-4;
+    static double       errMax = 1e-5;
 
     template <typename T>
     static inline
     double compute(const size_t dim, Core::Rand &ran, Tao::Device &dev)
     {
-
-        std::cerr << "computing dim=" << dim << std::endl;
         CxxArray<T> arr(dim);
         apn seq, par;
 
-        std::cerr << "warmUp=" << WarmUp << std::endl;
         double oldRho = 0;
         for(size_t i=0;i<WarmUp;++i)
         {
@@ -77,9 +74,6 @@ namespace
             (std::cerr << std::setw(15) << oldRho << "    \r").flush();
         }
 
-        std::cerr << std::endl;
-
-        std::cerr << "finish..." << std::endl;
         while(true)
         {
             const double rho = collect(seq,par,ran,dev,arr);
