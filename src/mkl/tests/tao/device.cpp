@@ -34,6 +34,25 @@ namespace
         std::cerr << tile << "/ProcU" << std::endl;
     }
 
+    template <typename TILE>
+    static inline
+    void ProcWith2(TILE &tile, CxxArray<size_t> &data, size_t &offset)
+    {
+        data[tile.indx] = tile.indx+offset;
+        Y_Lock(tile.sync);
+        std::cerr << tile << "/ProcWith2" << std::endl;
+    }
+
+    template <typename TILE>
+    static inline
+    void ProcWith3(TILE &tile, CxxArray<size_t> &data, size_t &offset, int &info)
+    {
+        data[tile.indx] = tile.indx+offset;
+        Y_Lock(tile.sync);
+        std::cerr << tile << "/ProcWith3(info=" << info << ")" << std::endl;
+    }
+
+
 
 }
 
@@ -109,6 +128,17 @@ Y_UTEST(tao_device)
     par(ProcU,data);
     std::cerr << "\tdata=" << data << std::endl;
     std::cerr << std::endl;
+
+    size_t offset = 1;
+    par(ProcWith2<Tao::Tile1D>,data,offset);
+    par(ProcWith2<Tao::Tile2D>,data,offset);
+    par(ProcWith2<Tao::UDT>,   data,offset);
+    std::cerr << std::endl;
+
+    int    info = 7;
+    par(ProcWith3<Tao::Tile1D>,data,offset,info);
+    par(ProcWith3<Tao::Tile2D>,data,offset,info);
+    par(ProcWith3<Tao::UDT>,   data,offset,info);
 
 }
 Y_UDONE()
