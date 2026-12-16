@@ -77,7 +77,12 @@ namespace Yttrium
                 // Members
                 //
                 //______________________________________________________________
-                Scheme  scheme;  //!< holds local memory
+                //! holds SHARED local memory
+                /**
+                 attaching resources to some tiles automatically attachs
+                 them to the other tiles
+                 */
+                Scheme  scheme;
                 Tiles1D tiles1d; //!< for vector/vector, matrix/vector ops
                 Tiles2D tiles2d; //!< for matrix/matrix ops
                 UDTS    udts;    //!< for upper diagonal ops
@@ -88,7 +93,7 @@ namespace Yttrium
                 //! remap 2D tiles \param metrics output metrics \return tiles2d
                 Tiles2D & remapT2D(const MatrixMetrics &metrics) noexcept;
 
-                //! remad UDTS \param n dimension of the square matrix \return udts
+                //! remap UDTS \param n dimension of the square matrix \return udts
                 UDTS    &  remapUDT(const size_t n) noexcept;
 
 

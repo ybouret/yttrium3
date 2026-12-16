@@ -30,8 +30,8 @@ Y_UTEST(tao_device)
 
     Cameo::Addenda<double> addenda;
     par.tiles1d.attach(addenda);
-    par.tiles2d.link(addenda->head);
-    par.udts.link(addenda->head);
+    //par.tiles2d.link(addenda->head);
+    //par.udts.link(addenda->head);
 
 
     std::cerr << "Nodes:" << std::endl;
