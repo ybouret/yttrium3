@@ -8,15 +8,7 @@ using namespace MKL;
 
 namespace
 {
-    static inline
-    void Func1(Concurrent::Context &ctx,
-               Tao::Device         &dev)
-    {
-        const Tao::Tile1D &t = dev.tiles1d[ctx.indx];
-        Y_Lock(ctx.sync);
-        (t.displayContent(std::cerr << "Func1 on " << t ) << std::endl).flush();
-    }
-
+    
     static inline
     void Proc1(Tao::Tile1D &tile, CxxArray<size_t> &data)
     {
@@ -24,6 +16,16 @@ namespace
         Y_Lock(tile.sync);
         std::cerr << tile << "/Proc1" << std::endl;
     }
+
+    static inline
+    void Proc2(Tao::Tile2D &tile, CxxArray<size_t> &data)
+    {
+        data[tile.indx] = tile.indx;
+        Y_Lock(tile.sync);
+        std::cerr << tile << "/Proc2" << std::endl;
+    }
+
+
 }
 
 Y_UTEST(tao_device)
@@ -73,15 +75,22 @@ Y_UTEST(tao_device)
     par.remapUDT( 6 );
     par.udts.displayContent(std::cerr,4);
 
-    Concurrent::SIMD &simd = *par;
-    Tao::Device      &args = par;
-    simd(Func1,args);
+
+    std::cerr << std::endl;
 
     CxxArray<size_t> data(par->size());
-    std::cerr << "data=" << data << std::endl;
-    par.t1d(Proc1,data);
-    std::cerr << "data=" << data << std::endl;
 
+    std::cerr << "in1D" << std::endl;
+    data.ld(0);
+    std::cerr << "\tdata=" << data << std::endl;
+    par(Proc1,data);
+    std::cerr << "\tdata=" << data << std::endl;
+
+    std::cerr << "in2D" << std::endl;
+    data.ld(0);
+    std::cerr << "\tdata=" << data << std::endl;
+    par(Proc2,data);
+    std::cerr << "\tdata=" << data << std::endl;
 
 
 }

@@ -87,16 +87,10 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
-
-
-
-
-
-
-                template <typename ARG1>
-                inline void t1d( void (*proc)(Tile1D &, ARG1 &), ARG1 &arg1)
+                template <typename TILE, typename ARG1>
+                inline void operator()( void (*proc)(TILE &, ARG1 &), ARG1 &arg1)
                 {
-                    typedef Wrapper1<Tile1D,ARG1> Wrap;
+                    typedef Wrapper1<TILE,ARG1> Wrap;
                     Tao::Device      &   self = *this;
                     Concurrent::SIMD &   core = *self;
                     typename  Wrap::Args args = { proc, &arg1 };
