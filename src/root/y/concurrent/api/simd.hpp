@@ -110,7 +110,6 @@ namespace Yttrium
             template <typename ARG1, typename ARG2> inline
             void operator()(void (*func)(Context &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2)
             {
-                std::cerr << "Call func+2 args" << std::endl;
                 assert(!procedure);
                 assert(!arguments);
                 assert(0!=func);
@@ -218,16 +217,18 @@ namespace Yttrium
             template <typename ARG1> static
             void Call1(Context &ctx, Arguments &args)
             {
-                typedef void (*LocalProc)(Context &, ARG1 &);
-                VaArgs ap(args);
-                ap.func<LocalProc>()(ctx,ap.as<ARG1>());
+                typedef void (*LocalFunc)(Context &, ARG1 &);
+                VaArgs           ap(args);
+                LocalFunc const  func = ap.func<LocalFunc>();
+                ARG1           & arg1 = ap.as<ARG1>();
+                func(ctx,arg1);
             }
 
             template <typename ARG1, typename ARG2> static
             void Call2(Context &ctx, Arguments &args)
             {
                 typedef void (*LocalFunc)(Context &, ARG1 &, ARG2 &);
-                VaArgs ap(args);
+                VaArgs          ap(args);
                 LocalFunc const func = ap.func<LocalFunc>();
                 ARG1 &          arg1 = ap.as<ARG1>();
                 ARG2 &          arg2 = ap.as<ARG2>();
@@ -237,9 +238,13 @@ namespace Yttrium
             template <typename ARG1, typename ARG2, typename ARG3> static
             void Call3(Context &ctx, Arguments &args)
             {
-                typedef void (*LocalProc)(Context &, ARG1 &, ARG2 &, ARG3 &);
-                VaArgs ap(args);
-                ap.func<LocalProc>()(ctx,ap.as<ARG1>(),ap.as<ARG2>(),ap.as<ARG3>());
+                typedef void (*LocalFunc)(Context &, ARG1 &, ARG2 &, ARG3 &);
+                VaArgs          ap(args);
+                LocalFunc const func = ap.func<LocalFunc>();
+                ARG1 &          arg1 = ap.as<ARG1>();
+                ARG2 &          arg2 = ap.as<ARG2>();
+                ARG3 &          arg3 = ap.as<ARG3>();
+                func(ctx,arg1,arg2,arg3);
             }
 
 

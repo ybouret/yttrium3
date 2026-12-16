@@ -12,7 +12,7 @@ namespace
     static inline
     void Proc1(Tao::Tile1D &tile, CxxArray<size_t> &data)
     {
-        //data[tile.indx] = tile.indx;
+        data[tile.indx] = tile.indx;
         Y_Lock(tile.sync);
         std::cerr << tile << "/Proc1" << std::endl;
     }
@@ -116,7 +116,6 @@ Y_UTEST(tao_device)
     par(Proc1,data);
     std::cerr << "\tdata=" << data << std::endl;
     std::cerr << std::endl;
-    return 0;
 
 
     std::cerr << "in2D" << std::endl;

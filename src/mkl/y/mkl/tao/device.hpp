@@ -95,14 +95,10 @@ namespace Yttrium
                 template <typename TILE, typename ARG1>
                 inline void operator()(void (*proc)(TILE &, ARG1 &), ARG1 &arg1)
                 {
-                    std::cerr << "Call With 1 argument" << std::endl;
                     typedef Wrapper1<TILE,ARG1> Wrap;
                     Device           &   self = *this;
                     Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1 };
-                    std::cerr << "self.para=" << self.scheme.parallelism << std::endl;
-                    std::cerr << "core.size=" << core.size() << std::endl;
-
                     core(Wrap::Call,self,args);
                 }
 
@@ -178,7 +174,6 @@ namespace Yttrium
                                             Device              &dev,
                                             Args                &usr)
                     {
-                        std::cerr << "Call1: ctx=" << ctx << ", dev=" << dev.scheme.parallelism << std::endl;
                         assert(usr.proc); assert(usr.arg1);
                         TILE &tile = Choose<TILE>::Get(ctx,dev);
                         ARG1 &arg1 = *usr.arg1;
@@ -245,8 +240,6 @@ namespace Yttrium
                 static inline Tile1D & Get(Concurrent::Context &ctx,
                                            Device              &dev) noexcept
                 {
-                    std::cerr << "parallel=" << dev.scheme.parallelism << std::endl;
-                    std::cerr << "ctx.indx=" << ctx.indx << std::endl;
                     return dev.tiles1d[ctx.indx];
                 }
             };
