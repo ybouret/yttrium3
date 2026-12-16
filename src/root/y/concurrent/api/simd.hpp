@@ -104,8 +104,8 @@ namespace Yttrium
             //! execute func(ctx,arg1,arg2) for each context
             /**
              \param func function
-             \param arg1 first argument
-             \param arg2 first argument
+             \param arg1 first  argument
+             \param arg2 second argument
              */
             template <typename ARG1, typename ARG2> inline
             void operator()( void (*func)(Context &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2 )
@@ -116,6 +116,25 @@ namespace Yttrium
                 Arguments                    args(func); args << arg1 << arg2;
                 const Temporary<Arguments *> tmpArgs(arguments,&args);
                 const Temporary<Procedure>   tmpProc(procedure,Call2<ARG1,ARG2>);
+                run();
+            }
+
+            //! execute func(ctx,arg1,arg2,arg3) for each context
+            /**
+             \param func function
+             \param arg1 first  argument
+             \param arg2 second argument
+             \param arg3 third  argument
+             */
+            template <typename ARG1, typename ARG2, typename ARG3> inline
+            void operator()( void (*func)(Context &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2, ARG3 &arg3)
+            {
+                assert(!procedure);
+                assert(!arguments);
+                assert(func);
+                Arguments                    args(func); args << arg1 << arg2 << arg3;
+                const Temporary<Arguments *> tmpArgs(arguments,&args);
+                const Temporary<Procedure>   tmpProc(procedure,Call3<ARG1,ARG2,ARG3>);
                 run();
             }
 
@@ -210,6 +229,15 @@ namespace Yttrium
                 VaArgs ap(args);
                 ap.func<LocalProc>()(ctx,ap.as<ARG1>(),ap.as<ARG2>());
             }
+
+            template <typename ARG1, typename ARG2, typename ARG3> static
+            void Call3(Context &ctx, Arguments &args)
+            {
+                typedef void (*LocalProc)(Context &, ARG1 &, ARG2 &, ARG3 &);
+                VaArgs ap(args);
+                ap.func<LocalProc>()(ctx,ap.as<ARG1>(),ap.as<ARG2>(),ap.as<ARG3>());
+            }
+
 
             template <typename OBJECT, typename METHOD> static inline
             void Invoke0(Context &ctx, Arguments &args)
