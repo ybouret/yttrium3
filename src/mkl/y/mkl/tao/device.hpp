@@ -87,6 +87,29 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
+                template <typename> struct Choose;
+
+                template <typename TILE,typename ARG1>
+                struct Wrapper
+                {
+                    typedef void (*Proc)(TILE&,ARG1&);
+                    struct         Args {
+                        Proc   proc;
+                        ARG1 * arg1;
+                    };
+
+                    static inline void Call(Concurrent::Context &ctx,
+                                            Device              &dev,
+                                            Args                &usr)
+                    {
+                        assert(usr.proc); assert(usr.arg1);
+                        TILE &tile = Choose<TILE>::Get(ctx,dev);
+                        ARG1 &arg1 = *usr.arg1;
+                        usr.proc(tile,arg1);
+                    }
+                };
+
+
                 template <typename ARG1>
                 struct T1DWrapper
                 {
@@ -98,7 +121,7 @@ namespace Yttrium
                     };
 
                     static inline void Call(Concurrent::Context &ctx,
-                                            Tao::Device         &dev,
+                                            Device              &dev,
                                             Args                &usr)
                     {
                         Tao::Tile1D &t    = dev.tiles1d[ctx.indx];
@@ -141,6 +164,35 @@ namespace Yttrium
 
 
             };
+
+            template <> struct Device:: Choose<Tile1D>
+            {
+                static inline Tile1D & Get(Concurrent::Context &ctx,
+                                           Device              &dev) noexcept
+                {
+                    return dev.tiles1d[ctx.indx];
+                }
+            };
+
+            template <> struct Device:: Choose<Tile2D>
+            {
+                static inline Tile2D & Get(Concurrent::Context &ctx,
+                                           Device              &dev) noexcept
+                {
+                    return dev.tiles2d[ctx.indx];
+                }
+            };
+
+            template <> struct Device:: Choose<UDT>
+            {
+                static inline UDT & Get(Concurrent::Context &ctx,
+                                        Device              &dev) noexcept
+                {
+                    return dev.udts[ctx.indx];
+                }
+            };
+
+
         }
     }
 }
