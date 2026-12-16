@@ -97,7 +97,7 @@ namespace Yttrium
                 {
                     typedef Wrapper1<TILE,ARG1> Wrap;
                     Tao::Device      &   self = *this;
-                    Concurrent::SIMD &   core = *self;
+                    Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1 };
                     core(Wrap::Call,self,args);
                 }
@@ -113,7 +113,7 @@ namespace Yttrium
                 {
                     typedef Wrapper2<TILE,ARG1,ARG2> Wrap;
                     Tao::Device      &   self = *this;
-                    Concurrent::SIMD &   core = *self;
+                    Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1, &arg2 };
                     core(Wrap::Call,self,args);
                 }
@@ -130,7 +130,7 @@ namespace Yttrium
                 {
                     typedef Wrapper3<TILE,ARG1,ARG2,ARG3> Wrap;
                     Tao::Device      &   self = *this;
-                    Concurrent::SIMD &   core = *self;
+                    Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1, &arg2, &arg3 };
                     core(Wrap::Call,self,args);
                 }

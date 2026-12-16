@@ -1,7 +1,7 @@
 #include "y/utest/driver.hpp"
 
 
-Y_UTEST_DECL(5)
+Y_UTEST_DECL(6)
 {
     Y_UTEST(algebra_rank);
     Y_UTEST(algebra_mmul);
@@ -25,7 +25,8 @@ Y_UTEST_DECL(5)
     Y_UTEST(ode_rk4);
     Y_UTEST(ode_expl);
 
-    Y_UTEST(tao_device);	
+    Y_UTEST(tao_device);
+    Y_UTEST(tao1);
     Y_UTEST(tao2);
     Y_UTEST(tao3);
     Y_UTEST(tao_norm);

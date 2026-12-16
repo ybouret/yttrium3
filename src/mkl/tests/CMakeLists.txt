@@ -37,6 +37,7 @@ Y_UTEST(ode:rk4)
 Y_UTEST(ode:expl)
 
 Y_UTEST(tao:device)
+Y_UTEST(tao1)
 Y_UTEST(tao2)
 Y_UTEST(tao3)
 Y_UTEST(tao:norm)

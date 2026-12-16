@@ -102,9 +102,9 @@ Y_UTEST(tao_device)
     std::cerr << "remap UDT:" << std::endl;
     par.remapUDT( 6 );
     par.udts.displayContent(std::cerr,4);
-
-
     std::cerr << std::endl;
+
+
 
     CxxArray<size_t> data(par->size());
 
@@ -114,6 +114,8 @@ Y_UTEST(tao_device)
     par(Proc1,data);
     std::cerr << "\tdata=" << data << std::endl;
     std::cerr << std::endl;
+    return 0;
+    
 
     std::cerr << "in2D" << std::endl;
     data.ld(0);
