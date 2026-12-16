@@ -87,58 +87,20 @@ namespace Yttrium
                 //
                 //______________________________________________________________
 
-                template <typename> struct Choose;
-
-                template <typename TILE,typename ARG1>
-                struct Wrapper
-                {
-                    typedef void (*Proc)(TILE&,ARG1&);
-                    struct         Args {
-                        Proc   proc;
-                        ARG1 * arg1;
-                    };
-
-                    static inline void Call(Concurrent::Context &ctx,
-                                            Device              &dev,
-                                            Args                &usr)
-                    {
-                        assert(usr.proc); assert(usr.arg1);
-                        TILE &tile = Choose<TILE>::Get(ctx,dev);
-                        ARG1 &arg1 = *usr.arg1;
-                        usr.proc(tile,arg1);
-                    }
-                };
 
 
-                template <typename ARG1>
-                struct T1DWrapper
-                {
-                    typedef void (*Proc)(Tile1D&,ARG1&);
-                    struct         Args
-                    {
-                        Proc  proc;
-                        ARG1 *arg1;
-                    };
 
-                    static inline void Call(Concurrent::Context &ctx,
-                                            Device              &dev,
-                                            Args                &usr)
-                    {
-                        Tao::Tile1D &t    = dev.tiles1d[ctx.indx];
-                        ARG1        &arg1 = *usr.arg1;
-                        usr.proc(t,arg1);
-                    }
-                };
 
 
 
                 template <typename ARG1>
                 inline void t1d( void (*proc)(Tile1D &, ARG1 &), ARG1 &arg1)
                 {
-                    Concurrent::SIMD &simd = **this;
-                    Tao::Device      &dev  = *this;
-                    typename  T1DWrapper<ARG1>::Args args = { proc, &arg1 };
-                    simd(T1DWrapper<ARG1>::Call,dev,args);
+                    typedef Wrapper1<Tile1D,ARG1> Wrap;
+                    Tao::Device      &   self = *this;
+                    Concurrent::SIMD &   core = *self;
+                    typename  Wrap::Args args = { proc, &arg1 };
+                    core(Wrap::Call,self,args);
                 }
 
                 //______________________________________________________________
@@ -161,6 +123,29 @@ namespace Yttrium
 
             private:
                 Y_Disable_Copy_And_Assign(Device); //!< discarded
+                template <typename> struct Choose;
+
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
+                template <typename TILE,typename ARG1>
+                struct Wrapper1
+                {
+                    typedef void (*Proc)(TILE&,ARG1&);
+                    struct         Args {
+                        Proc   proc;
+                        ARG1 * arg1;
+                    };
+
+                    static inline void Call(Concurrent::Context &ctx,
+                                            Device              &dev,
+                                            Args                &usr)
+                    {
+                        assert(usr.proc); assert(usr.arg1);
+                        TILE &tile = Choose<TILE>::Get(ctx,dev);
+                        ARG1 &arg1 = *usr.arg1;
+                        usr.proc(tile,arg1);
+                    }
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
+                };
 
 
             };
