@@ -108,11 +108,12 @@ namespace Yttrium
              \param arg2 second argument
              */
             template <typename ARG1, typename ARG2> inline
-            void operator()( void (*func)(Context &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2 )
+            void operator()(void (*func)(Context &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2)
             {
+                std::cerr << "Call func+2 args" << std::endl;
                 assert(!procedure);
                 assert(!arguments);
-                assert(func);
+                assert(0!=func);
                 Arguments                    args(func); args << arg1 << arg2;
                 const Temporary<Arguments *> tmpArgs(arguments,&args);
                 const Temporary<Procedure>   tmpProc(procedure,Call2<ARG1,ARG2>);
@@ -225,9 +226,12 @@ namespace Yttrium
             template <typename ARG1, typename ARG2> static
             void Call2(Context &ctx, Arguments &args)
             {
-                typedef void (*LocalProc)(Context &, ARG1 &, ARG2 &);
+                typedef void (*LocalFunc)(Context &, ARG1 &, ARG2 &);
                 VaArgs ap(args);
-                ap.func<LocalProc>()(ctx,ap.as<ARG1>(),ap.as<ARG2>());
+                LocalFunc const func = ap.func<LocalFunc>();
+                ARG1 &          arg1 = ap.as<ARG1>();
+                ARG2 &          arg2 = ap.as<ARG2>();
+                func(ctx,arg1,arg2);
             }
 
             template <typename ARG1, typename ARG2, typename ARG3> static

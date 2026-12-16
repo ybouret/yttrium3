@@ -12,7 +12,7 @@ namespace
     static inline
     void Proc1(Tao::Tile1D &tile, CxxArray<size_t> &data)
     {
-        data[tile.indx] = tile.indx;
+        //data[tile.indx] = tile.indx;
         Y_Lock(tile.sync);
         std::cerr << tile << "/Proc1" << std::endl;
     }
@@ -69,8 +69,8 @@ Y_UTEST(tao_device)
 
     Cameo::Addenda<double> addenda;
     par.tiles1d.attach(addenda);
-    //par.tiles2d.link(addenda->head);
-    //par.udts.link(addenda->head);
+    // same than    par.tiles2d.link(addenda->head);
+    // or same than par.udts.link(addenda->head);
 
 
     std::cerr << "Nodes:" << std::endl;
@@ -104,7 +104,9 @@ Y_UTEST(tao_device)
     par.udts.displayContent(std::cerr,4);
     std::cerr << std::endl;
 
-
+    Y_PRINTV(par.scheme.parallelism);
+    Y_PRINTV(parEngine->size());
+    
 
     CxxArray<size_t> data(par->size());
 
@@ -115,7 +117,7 @@ Y_UTEST(tao_device)
     std::cerr << "\tdata=" << data << std::endl;
     std::cerr << std::endl;
     return 0;
-    
+
 
     std::cerr << "in2D" << std::endl;
     data.ld(0);
