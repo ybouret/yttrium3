@@ -29,7 +29,7 @@ namespace
     uint64_t DivBy(Tao::Device &dev, Writable<T> &array, const T &den)
     {
         const uint64_t mark = System::WallTime::Ticks();
-        dev.remapT1D(array.size());
+        dev.remap1D(array.size());
         dev(DivByProc<T>,array,den);
         return System::WallTime::Ticks() - mark;
     }

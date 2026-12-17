@@ -27,7 +27,7 @@ namespace
 
 
     static inline
-    void ProcU(Tao::UDT &tile, CxxArray<size_t> &data)
+    void ProcU(Tao::UDTile &tile, CxxArray<size_t> &data)
     {
         data[tile.indx] = tile.indx;
         Y_Lock(tile.sync);
@@ -90,20 +90,20 @@ Y_UTEST(tao_device)
     std::cerr << std::endl;
 
     std::cerr << "in UDT::" << std::endl;
-    par.udts.displayContent(std::cerr,4);
+    par.udtiles.displayContent(std::cerr,4);
     std::cerr << std::endl;
 
     std::cerr << "remap 1D:" << std::endl;
-    par.remapT1D(10);
+    par.remap1D(10);
     par.tiles1d.displayContent(std::cerr,4);
 
     std::cerr << "remap 2D:" << std::endl;
-    par.remapT2D( MatrixMetrics(5,8) );
+    par.remap2D( MatrixMetrics(5,8) );
     par.tiles2d.displayContent(std::cerr,4);
 
     std::cerr << "remap UDT:" << std::endl;
-    par.remapUDT( 6 );
-    par.udts.displayContent(std::cerr,4);
+    par.remapUD( 6 );
+    par.udtiles.displayContent(std::cerr,4);
     std::cerr << std::endl;
 
     Y_PRINTV(par.scheme.parallelism);
@@ -137,13 +137,13 @@ Y_UTEST(tao_device)
     size_t offset = 1;
     par(ProcWith2<Tao::Tile1D>,data,offset);
     par(ProcWith2<Tao::Tile2D>,data,offset);
-    par(ProcWith2<Tao::UDT>,   data,offset);
+    par(ProcWith2<Tao::UDTile>,data,offset);
     std::cerr << std::endl;
 
     int    info = 7;
     par(ProcWith3<Tao::Tile1D>,data,offset,info);
     par(ProcWith3<Tao::Tile2D>,data,offset,info);
-    par(ProcWith3<Tao::UDT>,   data,offset,info);
+    par(ProcWith3<Tao::UDTile>,data,offset,info);
 
 }
 Y_UDONE()

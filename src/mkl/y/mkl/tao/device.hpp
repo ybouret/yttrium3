@@ -26,11 +26,9 @@ namespace Yttrium
             //__________________________________________________________________
             typedef Concurrent::Splitting::Tiles1D<size_t>    Tiles1D; //!< alias
             typedef Concurrent::Splitting::Tiles2D<size_t>    Tiles2D; //!< alias
-            typedef Concurrent::Splitting::UpperDiagonalTiles UDTS;    //!< alias
+            typedef Concurrent::Splitting::UpperDiagonalTiles UDTiles; //!< alias
 
-            typedef Tiles1D::Tile Tile1D;
-            typedef Tiles2D::Tile Tile2D;
-            typedef UDTS::Tile    UDT;
+
 
             //__________________________________________________________________
             //
@@ -40,7 +38,7 @@ namespace Yttrium
             //__________________________________________________________________
             typedef Tiles1D::Tile   Tile1D;  //!< alias
             typedef Tiles2D::Tile   Tile2D;  //!< alias
-            typedef UDTS::Tile      UDT;     //!< alias
+            typedef UDTiles::Tile   UDTile;  //!< alias
 
 
             //__________________________________________________________________
@@ -71,13 +69,13 @@ namespace Yttrium
                 //______________________________________________________________
 
                 //! remap 1D tiles (preserved cache) \param numRows output number of rows \return tiles1d
-                Tiles1D & remapT1D(const size_t numRows)         noexcept;
+                Tiles1D & remap1D(const size_t numRows)         noexcept;
 
                 //! remap 2D tiles (preserved cache) \param metrics output metrics \return tiles2d
-                Tiles2D & remapT2D(const MatrixMetrics &metrics) noexcept;
+                Tiles2D & remap2D(const MatrixMetrics &metrics) noexcept;
 
-                //! remap UDTS (preserved cache) \param n dimension of the square matrix \return udts
-                UDTS    &  remapUDT(const size_t n) noexcept;
+                //! remap UDTiles (preserved cache) \param n dimension of the square matrix \return udtiles
+                UDTiles & remapUD(const size_t n) noexcept;
 
 
                 //______________________________________________________________
@@ -143,7 +141,7 @@ namespace Yttrium
                 //______________________________________________________________
 
                 //! host.method(tile)
-                template <typename TILE, typename OBJECT, typename METHOD>
+                template <typename TILE,typename OBJECT, typename METHOD>
                 inline void invoke(OBJECT &host, METHOD &meth)
                 {
                     typedef Invoke0<TILE,OBJECT,METHOD> Wrap;
@@ -151,6 +149,24 @@ namespace Yttrium
                     Concurrent::SIMD &   core = **this;
                     Wrap                 wrap = { &self, &host, meth };
                     core(wrap, & Wrap::call);
+                }
+
+                template <typename OBJECT,typename METHOD>
+                inline void invoke1D(OBJECT &host, METHOD &meth)
+                {
+                    invoke<Tile1D,OBJECT,METHOD>(host,meth);
+                }
+
+                template <typename OBJECT,typename METHOD>
+                inline void invoke2D(OBJECT &host, METHOD &meth)
+                {
+                    invoke<Tile2D,OBJECT,METHOD>(host,meth);
+                }
+
+                template <typename OBJECT,typename METHOD>
+                inline void invokeUD(OBJECT &host, METHOD &meth)
+                {
+                    invoke<UDTile,OBJECT,METHOD>(host,meth);
                 }
 
 
@@ -168,7 +184,7 @@ namespace Yttrium
                 Scheme  scheme;
                 Tiles1D tiles1d; //!< for vector/vector, matrix/vector ops
                 Tiles2D tiles2d; //!< for matrix/matrix ops
-                UDTS    udts;    //!< for upper diagonal ops
+                UDTiles udtiles; //!< for upper diagonal ops
 
 
 

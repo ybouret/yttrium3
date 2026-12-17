@@ -16,11 +16,11 @@ template <> struct Device:: Choose<Tile2D>
     }
 };
 
-template <> struct Device:: Choose<UDT>
+template <> struct Device:: Choose<UDTile>
 {
-    static inline UDT & Get(Concurrent::Context &ctx,
-                            Device              &dev) noexcept
+    static inline UDTile & Get(Concurrent::Context &ctx,
+                               Device              &dev) noexcept
     {
-        return dev.udts[ctx.indx];
+        return dev.udtiles[ctx.indx];
     }
 };

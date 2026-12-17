@@ -103,7 +103,7 @@ namespace Yttrium
                 // prepare tiles
                 //
                 //--------------------------------------------------------------
-                device.remapT2D(target).attach(addenda,lhs.cols);
+                device.remap2D(target).attach(addenda,lhs.cols);
 
                 //--------------------------------------------------------------
                 //
@@ -139,19 +139,19 @@ namespace Yttrium
 
                     Matrix<T>       * target; //!< target squared matrix
                     const Matrix<U> * source; //!< source matrix
-                    UDTS            * udts;   //!< tiles
+                    UDTiles         * udts;   //!< tiles
 
                     //! source*source' on given tile \param ctx contex to fetch tile
                     inline void run(Concurrent::Context &ctx)
                     {
                         assert(target); assert(source); assert(udts);
 
-                        const UDT &udt  = (*udts)[ctx.indx];
-                        XAdd      &xadd = *udt.as<XAdd *>();
+                        const UDTile & udt  = (*udts)[ctx.indx];
+                        XAdd         & xadd = *udt.as<XAdd *>();
                         for(size_t i=1;i<=udt.span;++i)
                         {
 
-                            const UDT::Segment s = udt[i];
+                            const UDTile::Segment s = udt[i];
                             MatrixCoord        p = s.start;
                             Writable<T>       &Ai = (*target)[p.r];
                             for(size_t jj=s.width;jj>0;--jj,++p.c)
@@ -189,10 +189,10 @@ namespace Yttrium
                 assert(target.isSquare());
                 assert(source.rows == target.rows);
 
-                device.remapUDT(target.rows).attach(addenda,source.cols);
+                device.remapUD(target.rows).attach(addenda,source.cols);
 
                 typedef Pith::GramOps<T,U,V> GramOps;
-                GramOps ops = { & target, & source, & device.udts };
+                GramOps ops = { & target, & source, & device.udtiles };
                 (*device)( ops, & GramOps:: run );
             }
         }
