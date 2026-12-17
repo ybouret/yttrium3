@@ -141,11 +141,16 @@ namespace Yttrium
                 // Wrappers to invoke methods
                 //
                 //______________________________________________________________
+
+                //! host.method(tile)
                 template <typename TILE, typename OBJECT, typename METHOD>
-                inline void operator()(OBJECT &host, METHOD &meth)
+                inline void invoke(OBJECT &host, METHOD &meth)
                 {
+                    typedef Invoke0<TILE,OBJECT,METHOD> Wrap;
                     Device           &   self = *this;
                     Concurrent::SIMD &   core = **this;
+                    Wrap                 wrap = { &self, &host, meth };
+                    core(wrap, & Wrap::call);
                 }
 
 
