@@ -78,7 +78,7 @@ namespace
         {
             const double rho = collect(seq,par,ran,dev,arr);
             const double err = fabs(rho-oldRho)/rho;
-            (std::cerr << std::setw(8) << dim << " : " << std::setw(15) << rho << " \\pm " << std::setw(15) << (err*100.0) << "%    \r").flush();
+            (std::cerr << std::setw(8) << dim << " : " << std::setw(15) << rho << " \\pm " << std::setw(15) << (err*1e6) << "ppm    \r").flush();
             if(err<=errMax)
             {
                 std::cerr << std::endl;
@@ -108,10 +108,11 @@ Y_UTEST(tao1)
     Tao::Device        dev(eng);
 
     {
-        const size_t numCores = eng->size();
-        const String fileName = Formatted::Get("score%s.txt", Decimal(numCores).c_str() );
+        const unsigned pmax   = (argc>1) ? ASCII::Convert::To<unsigned>(argv[1],"pmax",0) : 20;
+        const size_t   numCores = eng->size();
+        const String   fileName = Formatted::Get("score%s.txt", Decimal(numCores).c_str() );
         OutputFile::Overwrite(fileName);
-        for(unsigned p=3;p<=20;++p)
+        for(unsigned p=3;p<=pmax;++p)
         {
             const size_t dim = one << p;
             const double rho = compute<double>(dim,ran,dev);
@@ -120,13 +121,7 @@ Y_UTEST(tao1)
         }
     }
 
-#if 0
-    const size_t       dim = argc>1 ? ASCII::Convert::To<size_t>(argv[1],"dim",0) : 1000;
-    Y_PRINTV(dim);
-    errMax                 = argc>2 ? ASCII::Convert::To<double>(argv[2],"err",0) : errMax;
-    Y_PRINTV(errMax);
-    compute<double>(dim,ran,dev);
-#endif
+
 
 }
 Y_UDONE()
