@@ -11,6 +11,7 @@ y/mkl/minimize/quadratic
 y/mkl/ode
 y/mkl/ode/explicit
 y/mkl/tao
+y/mkl/tao/device
 y/mkl/fit
 y/mkl/fit/variable
 y/mkl/fit/sample

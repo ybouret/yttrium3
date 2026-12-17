@@ -83,7 +83,7 @@ namespace Yttrium
                 //______________________________________________________________
                 //
                 //
-                // Wrappers
+                // Wrappers to summon functions
                 //
                 //______________________________________________________________
 
@@ -95,7 +95,7 @@ namespace Yttrium
                 template <typename TILE, typename ARG1>
                 inline void operator()(void (*proc)(TILE &, ARG1 &), ARG1 &arg1)
                 {
-                    typedef Wrapper1<TILE,ARG1> Wrap;
+                    typedef Summon1<TILE,ARG1> Wrap;
                     Device           &   self = *this;
                     Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1 };
@@ -111,7 +111,7 @@ namespace Yttrium
                 template <typename TILE, typename ARG1, typename ARG2>
                 inline void operator()( void (*proc)(TILE &, ARG1 &, ARG2 &), ARG1 &arg1, ARG2 &arg2)
                 {
-                    typedef Wrapper2<TILE,ARG1,ARG2> Wrap;
+                    typedef Summon2<TILE,ARG1,ARG2> Wrap;
                     Device           &   self = *this;
                     Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1, &arg2 };
@@ -128,13 +128,25 @@ namespace Yttrium
                 template <typename TILE, typename ARG1, typename ARG2, typename ARG3>
                 inline void operator()( void (*proc)(TILE &, ARG1 &, ARG2 &, ARG3 &), ARG1 &arg1, ARG2 &arg2, ARG3 &arg3)
                 {
-                    typedef Wrapper3<TILE,ARG1,ARG2,ARG3> Wrap;
+                    typedef Summon3<TILE,ARG1,ARG2,ARG3> Wrap;
                     Device           &   self = *this;
                     Concurrent::SIMD &   core = **this;
                     typename  Wrap::Args args = { proc, &arg1, &arg2, &arg3 };
                     core(Wrap::Call,self,args);
                 }
 
+                //______________________________________________________________
+                //
+                //
+                // Wrappers to invoke methods
+                //
+                //______________________________________________________________
+                template <typename TILE, typename OBJECT, typename METHOD>
+                inline void operator()(OBJECT &host, METHOD &meth)
+                {
+                    Device           &   self = *this;
+                    Concurrent::SIMD &   core = **this;
+                }
 
 
                 //______________________________________________________________
@@ -157,111 +169,14 @@ namespace Yttrium
 
             private:
                 Y_Disable_Copy_And_Assign(Device); //!< discarded
-
-#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
                 template <typename> struct Choose;
-
-                template <typename TILE,typename ARG1>
-                struct Wrapper1
-                {
-                    typedef void (*Proc)(TILE&,ARG1&);
-                    struct         Args {
-                        Proc   proc;
-                        ARG1 * arg1;
-                    };
-
-                    static inline void Call(Concurrent::Context &ctx,
-                                            Device              &dev,
-                                            Args                &usr)
-                    {
-                        assert(usr.proc); assert(usr.arg1);
-                        TILE &tile = Choose<TILE>::Get(ctx,dev);
-                        ARG1 &arg1 = *usr.arg1;
-                        usr.proc(tile,arg1);
-                    }
-                };
-
-                template <typename TILE,typename ARG1,typename ARG2>
-                struct Wrapper2
-                {
-                    typedef void (*Proc)(TILE&,ARG1&,ARG2&);
-                    struct         Args {
-                        Proc   proc;
-                        ARG1 * arg1;
-                        ARG2 * arg2;
-                    };
-
-                    static inline void Call(Concurrent::Context &ctx,
-                                            Device              &dev,
-                                            Args                &usr)
-                    {
-                        assert(usr.proc); assert(usr.arg1); assert(usr.arg2);
-                        TILE &tile = Choose<TILE>::Get(ctx,dev);
-                        ARG1 &arg1 = *usr.arg1;
-                        ARG2 &arg2 = *usr.arg2;
-                        usr.proc(tile,arg1,arg2);
-                    }
-                };
-
-                template <typename TILE,typename ARG1,typename ARG2,typename ARG3>
-                struct Wrapper3
-                {
-                    typedef void (*Proc)(TILE&,ARG1&,ARG2&,ARG3&);
-                    struct         Args {
-                        Proc   proc;
-                        ARG1 * arg1;
-                        ARG2 * arg2;
-                        ARG3 * arg3;
-                    };
-
-                    static inline void Call(Concurrent::Context &ctx,
-                                            Device              &dev,
-                                            Args                &usr)
-                    {
-                        assert(usr.proc); assert(usr.arg1); assert(usr.arg2); assert(usr.arg3);
-                        TILE &tile = Choose<TILE>::Get(ctx,dev);
-                        ARG1 &arg1 = *usr.arg1;
-                        ARG2 &arg2 = *usr.arg2;
-                        ARG3 &arg3 = *usr.arg3;
-                        usr.proc(tile,arg1,arg2,arg3);
-                    }
-                };
-
-
-
-#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
-
+#include        "y/mkl/tao/device/summon.hxx"
+#include        "y/mkl/tao/device/invoke.hxx"
 
             };
 
-#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
-            template <> struct Device:: Choose<Tile1D>
-            {
-                static inline Tile1D & Get(Concurrent::Context &ctx,
-                                           Device              &dev) noexcept
-                {
-                    return dev.tiles1d[ctx.indx];
-                }
-            };
-
-            template <> struct Device:: Choose<Tile2D>
-            {
-                static inline Tile2D & Get(Concurrent::Context &ctx,
-                                           Device              &dev) noexcept
-                {
-                    return dev.tiles2d[ctx.indx];
-                }
-            };
-
-            template <> struct Device:: Choose<UDT>
-            {
-                static inline UDT & Get(Concurrent::Context &ctx,
-                                        Device              &dev) noexcept
-                {
-                    return dev.udts[ctx.indx];
-                }
-            };
-#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
+            
+#include "y/mkl/tao/device/choose.hxx"
 
         }
     }
