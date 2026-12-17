@@ -52,6 +52,27 @@ namespace Yttrium
                     return sadd();
                 }
 
+                //! L2 norm
+                /**
+                 \param sadd inner scalar additions
+                 \param u    first source vector
+                 \param v    second source vector
+                 \return sum(|u-v|^2)
+                 */
+                static inline
+                ScalarType L2(SAddition &sadd, const Readable<T> &u, const Readable<T> &v)
+                {
+                    sadd.ldz();
+                    for(size_t i=v.size();i>0;--i)
+                    {
+                        const T delta = u[i] - v[i];
+                        sadd << Mod2<T>(delta);
+                    }
+                    return sadd();
+                }
+
+
+
                 //! L1 norm
                 /**
                  \param sadd inner scalar additions
@@ -64,6 +85,25 @@ namespace Yttrium
                     sadd.ldz();
                     for(size_t i=v.size();i>0;--i)
                         sadd << Fabs<T>(v[i]);
+                    return sadd();
+                }
+
+                //! L1 norm
+                /**
+                 \param sadd inner scalar additions
+                 \param u    first source vector
+                 \param v    second source vector
+                 \return sum(|u-v|)
+                 */
+                static inline
+                ScalarType L1(SAddition &sadd, const Readable<T> &u, const Readable<T> &v)
+                {
+                    sadd.ldz();
+                    for(size_t i=v.size();i>0;--i)
+                    {
+                        const T delta = u[i] - v[i];
+                        sadd << Fabs<T>(delta);
+                    }
                     return sadd();
                 }
 

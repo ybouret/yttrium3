@@ -14,8 +14,10 @@ namespace Yttrium
         namespace Tao
         {
 
-            namespace Pith
+
+            namespace Gist
             {
+
                 //______________________________________________________________
                 //
                 //
@@ -31,81 +33,92 @@ namespace Yttrium
                 typename U>
                 struct MulOps
                 {
+                    //__________________________________________________________
+                    //
+                    //
+                    // Definitions
+                    //
+                    //__________________________________________________________
                     typedef Cameo::Addition<U> XAdd;    //!< alias
-                    
+
+                    //__________________________________________________________
+                    //
+                    //
+                    // Members
+                    //
+                    //__________________________________________________________
                     TARGET                   * target;  //!< target vector address
                     const Matrix<T>          * matrix;  //!< matrix address
                     SOURCE                   * source;  //!< source vector address
-                    Tiles1D                  * tiles1d; //!< device tiles1d address
 
-                    //! target = matrix*source \param ctx context to fetch tile1d
-                    inline void set(Concurrent::Context &ctx)
+
+                    //__________________________________________________________
+                    //
+                    //
+                    // Methods
+                    //
+                    //__________________________________________________________
+
+                    //! perform partial matrix multiplication \param tile vector tile
+                    inline void set(Tile1D &tile)
                     {
                         assert(target);
                         assert(matrix);
                         assert(source);
-                        assert(tiles1d);
 
-                        const Tile1D &tile = (*tiles1d)[ctx.indx];
-                        XAdd &       xadd  = *tile.as<XAdd *>();
-
+                        XAdd &     xadd = *tile.as<XAdd *>();
                         for(size_t irow=tile.offset,count=tile.length;count>0;--count,++irow)
                             (*target)[irow] = matrix->mul_(irow,xadd,*source);
+                    }
 
+
+                    //! target = matrix*source + rhs \param ctx context to fetch tile1d \param rhs to add
+                    template <typename RHS>
+                    inline void add(Tile1D &tile, RHS &rhs)
+                    {
+                        assert(target);
+                        assert(matrix);
+                        assert(source);
+
+                        XAdd &       xadd  = *tile.as<XAdd *>();
+                        for(size_t irow=tile.offset,count=tile.length;count>0;--count,++irow)
+                            (*target)[irow] = matrix->muladd_(irow,xadd,*source,rhs);
                     }
 
                     //! target = matrix*source + rhs \param ctx context to fetch tile1d \param rhs to add
                     template <typename RHS>
-                    inline void add(Concurrent::Context &ctx, RHS &rhs)
+                    inline void sub(Tile1D &tile, RHS &rhs)
                     {
                         assert(target);
                         assert(matrix);
                         assert(source);
-                        assert(tiles1d);
 
-                        const Tile1D &tile = (*tiles1d)[ctx.indx];
-                        XAdd &       xadd  = *tile.as<XAdd *>();
-                        for(size_t irow=tile.offset,count=tile.length;count>0;--count,++irow)
-                            (*target)[irow] = matrix->muladd_(irow,xadd,*source,rhs);
-
-                    }
-
-                    //! target = matrix*source-rhs \param ctx context to fetch tile1d \param rhs to sub
-                    template <typename RHS>
-                    inline void sub(Concurrent::Context &ctx, RHS &rhs)
-                    {
-                        assert(target);
-                        assert(matrix);
-                        assert(source);
-                        assert(tiles1d);
-
-                        const Tile1D &tile = (*tiles1d)[ctx.indx];
                         XAdd &       xadd  = *tile.as<XAdd *>();
                         for(size_t irow=tile.offset,count=tile.length;count>0;--count,++irow)
                             (*target)[irow] = matrix->mulsub_(irow,xadd,*source,rhs);
-
                     }
 
                 };
-
-
             }
 
+            //__________________________________________________________________
+            //
             //! helper code to prepare tiles for MulOps
-#define Y_MKL_TAO2_SETUP( CODE )                        \
+            //__________________________________________________________________
+#define Y_MKL_TAO2_GIST( CODE )                         \
 /**/    assert(target.size() == matrix.rows);           \
 /**/    assert(source.size() == matrix.cols);           \
 /*      ** get metric                                */ \
 /**/    const size_t nr = matrix.rows;                  \
 /**/    const size_t nc = matrix.cols;                  \
 /*      **  prepare device                           */ \
-/**/    device.remap1D(nr).attach(addenda,nc);         \
+/**/    device.remap1D(nr).attach(addenda,nc);          \
 /*      ** prepare ops                               */ \
-/**/    typedef Pith::MulOps<TARGET,T,SOURCE,U> MulOps; \
+/**/    typedef Gist::MulOps<TARGET,T,SOURCE,U> MulOps; \
 /**/    MulOps ops =  {                                 \
-/**/        &target, &matrix, &source, &device.tiles1d  \
+/**/        &target, &matrix, &source                   \
 /**/    };                                              \
-/**/    (*device) CODE
+/**/    device.invoke1D CODE
 
 
             //__________________________________________________________________
@@ -133,7 +146,7 @@ namespace Yttrium
                             SOURCE            & source,
                             Cameo::Addenda<U> & addenda)
             {
-                Y_MKL_TAO2_SETUP( (ops, & MulOps::set) );
+                Y_MKL_TAO2_GIST( (ops, & MulOps::set) );
             }
 
 
@@ -165,7 +178,7 @@ namespace Yttrium
                                RHS               & rhs,
                                Cameo::Addenda<U> & addenda)
             {
-                Y_MKL_TAO2_SETUP(( ops, & MulOps :: template add<RHS>, rhs) );
+                Y_MKL_TAO2_GIST(( ops, & MulOps :: template add<RHS>, rhs) );
             }
 
             //__________________________________________________________________
@@ -196,10 +209,10 @@ namespace Yttrium
                                RHS               & rhs,
                                Cameo::Addenda<U> & addenda)
             {
-                Y_MKL_TAO2_SETUP(( ops, & MulOps :: template sub<RHS>, rhs) );
+                Y_MKL_TAO2_GIST(( ops, & MulOps :: template sub<RHS>, rhs) );
             }
 
-
+            
 
         }
 

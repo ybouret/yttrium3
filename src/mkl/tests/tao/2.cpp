@@ -6,7 +6,10 @@
 #include "y/core/rand.hpp"
 #include "y/random/type-gen.hpp"
 
+#include "y/mkl/tao/norm.hpp"
+
 using namespace Yttrium;
+using namespace MKL;
 
 Y_UTEST(tao2)
 {
@@ -36,8 +39,13 @@ Y_UTEST(tao2)
     lhs.ld(0); A.mul(lhs,rhs);
     std::cerr << "lhs   =" << lhs << std::endl;
 
-    lhsSeq.ld(0); MKL::Tao::Mul(seq,lhsSeq,A,rhs,addenda); std::cerr << "lhsSeq=" << lhsSeq << std::endl;
-    lhsPar.ld(0); MKL::Tao::Mul(par,lhsPar,A,rhs,addenda); std::cerr << "lhsPar=" << lhsPar << std::endl;
+    lhsSeq.ld(0); Tao::Mul(seq,lhsSeq,A,rhs,addenda); std::cerr << "lhsSeq=" << lhsSeq << std::endl;
+    lhsPar.ld(0); Tao::Mul(par,lhsPar,A,rhs,addenda); std::cerr << "lhsPar=" << lhsPar << std::endl;
+
+    const double d2Seq = Tao::Norm<double>::L2(*addenda.make(1),lhs,lhsSeq);
+    const double d2Par = Tao::Norm<double>::L2(*addenda.make(1),lhs,lhsPar);
+    Y_PRINTV(d2Seq);
+    Y_PRINTV(d2Par);
 
 
 }
