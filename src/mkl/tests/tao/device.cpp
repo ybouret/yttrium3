@@ -52,7 +52,45 @@ namespace
         std::cerr << tile << "/ProcWith3(info=" << info << ")" << std::endl;
     }
 
-    
+    template <typename TILE>
+    class OPS
+    {
+    public:
+        inline explicit OPS()
+        {
+
+        }
+
+        inline virtual ~OPS() noexcept
+        {
+
+        }
+
+        inline void call0(TILE &tile)
+        {
+            Y_Lock(tile.sync);
+            std::cerr << "call0 @" << tile << std::endl;
+        }
+
+        inline void call1(TILE &tile, CxxArray<size_t> &data)
+        {
+            data[tile.indx] = tile.indx;
+            Y_Lock(tile.sync);
+            std::cerr << "call1 @" << tile << std::endl;
+        }
+
+        inline void call2(TILE &tile, CxxArray<size_t> &data, size_t &offset)
+        {
+            data[tile.indx] = tile.indx+offset;
+            Y_Lock(tile.sync);
+            std::cerr << "call2 @" << tile << std::endl;
+        }
+
+
+
+    private:
+        Y_Disable_Copy_And_Assign(OPS);
+    };
 
 
 
@@ -144,6 +182,36 @@ Y_UTEST(tao_device)
     par(ProcWith3<Tao::Tile1D>,data,offset,info);
     par(ProcWith3<Tao::Tile2D>,data,offset,info);
     par(ProcWith3<Tao::UDTile>,data,offset,info);
+    std::cerr << std::endl;
+
+    {
+        OPS<Tao::Tile1D> ops;
+        par.invoke1D(ops, & OPS<Tao::Tile1D>::call0 );
+        par.invoke1D(ops, & OPS<Tao::Tile1D>::call1, data );
+        par.invoke1D(ops, & OPS<Tao::Tile1D>::call2, data, offset);
+        std::cerr << std::endl;
+    }
+
+
+
+    {
+        OPS<Tao::Tile2D> ops;
+        par.invoke2D(ops, & OPS<Tao::Tile2D>::call0 );
+        par.invoke2D(ops, & OPS<Tao::Tile2D>::call1, data );
+        par.invoke2D(ops, & OPS<Tao::Tile2D>::call2, data, offset);
+        std::cerr << std::endl;
+    }
+
+
+    {
+        OPS<Tao::UDTile> ops;
+        par.invokeUD(ops, & OPS<Tao::UDTile>::call0 );
+        par.invokeUD(ops, & OPS<Tao::UDTile>::call1, data );
+        par.invokeUD(ops, & OPS<Tao::UDTile>::call2, data, offset);
+        std::cerr << std::endl;
+    }
+
+
 
 }
 Y_UDONE()
