@@ -139,9 +139,6 @@ namespace Yttrium
                 // Wrappers to invoke methods
                 //
                 //______________________________________________________________
-
-               
-
                 template <typename OBJECT,typename METHOD>
                 inline void invoke1D(OBJECT &host, METHOD meth)
                 {
