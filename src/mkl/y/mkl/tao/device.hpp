@@ -139,18 +139,22 @@ namespace Yttrium
                 // Wrappers to invoke methods
                 //
                 //______________________________________________________________
+
+                //! invoke host.method(tile1d)
                 template <typename OBJECT,typename METHOD>
                 inline void invoke1D(OBJECT &host, METHOD meth)
                 {
                     invoke<Tile1D,OBJECT,METHOD>(host,meth);
                 }
 
+                //! invoke host.method(tile2d)
                 template <typename OBJECT,typename METHOD>
                 inline void invoke2D(OBJECT &host, METHOD meth)
                 {
                     invoke<Tile2D,OBJECT,METHOD>(host,meth);
                 }
 
+                //! invoke host.method(udtile)
                 template <typename OBJECT,typename METHOD>
                 inline void invokeUD(OBJECT &host, METHOD meth)
                 {
@@ -158,12 +162,14 @@ namespace Yttrium
                 }
 
 
+                //! invoke host.method(tile1d,arg1)
                 template <typename OBJECT,typename METHOD, typename ARG1>
                 inline void invoke1D(OBJECT &host, METHOD meth, ARG1 &arg1)
                 {
                     invoke<Tile1D,OBJECT,METHOD>(host,meth,arg1);
                 }
 
+                //! invoke host.method(tile2d,arg1)
                 template <typename OBJECT,typename METHOD, typename ARG1>
                 inline void invoke2D(OBJECT &host, METHOD meth, ARG1 &arg1)
                 {
@@ -171,25 +177,28 @@ namespace Yttrium
                 }
 
 
+                //! invoke host.method(udtile,arg1)
                 template <typename OBJECT,typename METHOD, typename ARG1>
                 inline void invokeUD(OBJECT &host, METHOD meth, ARG1 &arg1)
                 {
                     invoke<UDTile,OBJECT,METHOD>(host,meth,arg1);
                 }
 
+                //! invoke host.method(tile1d,arg1,arg2)
                 template <typename OBJECT,typename METHOD, typename ARG1, typename ARG2>
                 inline void invoke1D(OBJECT &host, METHOD meth, ARG1 &arg1, ARG2 &arg2)
                 {
                     invoke<Tile1D,OBJECT,METHOD>(host,meth,arg1,arg2);
                 }
 
+                //! invoke host.method(tile2d,arg1,arg2)
                 template <typename OBJECT,typename METHOD, typename ARG1, typename ARG2>
                 inline void invoke2D(OBJECT &host, METHOD meth, ARG1 &arg1, ARG2 &arg2)
                 {
                     invoke<Tile2D,OBJECT,METHOD>(host,meth,arg1,arg2);
                 }
 
-
+                //! invoke host.method(udtile,arg1,arg2)
                 template <typename OBJECT,typename METHOD, typename ARG1, typename ARG2>
                 inline void invokeUD(OBJECT &host, METHOD meth, ARG1 &arg1, ARG2 &arg2)
                 {

@@ -72,7 +72,7 @@ namespace Yttrium
                     }
 
 
-                    //! target = matrix*source + rhs \param ctx context to fetch tile1d \param rhs to add
+                    //! target = matrix*source + rhs \param tile operating tile \param rhs to add
                     template <typename RHS>
                     inline void add(Tile1D &tile, RHS &rhs)
                     {
@@ -85,7 +85,7 @@ namespace Yttrium
                             (*target)[irow] = matrix->muladd_(irow,xadd,*source,rhs);
                     }
 
-                    //! target = matrix*source + rhs \param ctx context to fetch tile1d \param rhs to add
+                    //! target = matrix*source + rhs \param tile operating tile \param rhs to add
                     template <typename RHS>
                     inline void sub(Tile1D &tile, RHS &rhs)
                     {

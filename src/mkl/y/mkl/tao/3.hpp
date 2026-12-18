@@ -37,7 +37,7 @@ namespace Yttrium
                     LHS                      * lhs;     //!< lhs matrix
                     RHS                      * rhs;     //!< rhs matrix
 
-                    //! lhs*rhs on given tile \param ctx contex to fetch tile
+                    //! lhs*rhs on given tile \param tile operating tile
                     inline void straight(Tile2D &tile)
                     {
                         assert(target); assert(lhs); assert(rhs);
@@ -138,7 +138,7 @@ namespace Yttrium
                     Matrix<T>       * target; //!< target squared matrix
                     const Matrix<U> * source; //!< source matrix
 
-                    //! source*source' on given tile \param ctx contex to fetch tile
+                    //! source*source' on given tile \param udt operating tile
                     inline void run(UDTile &udt)
                     {
                         assert(target); assert(source);

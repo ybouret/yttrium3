@@ -74,6 +74,13 @@ namespace Yttrium
                     return sadd();
                 }
 
+                //! L2 norm
+                /**
+                 \param sadd inner scalar additions
+                 \param lhs  first matrix
+                 \param rhs  second matrix
+                 \return sum(|lhs-rhs|^2)
+                 */
                 static inline
                 ScalarType L2(SAddition &sadd, const Matrix<T> &lhs, const Matrix<T> &rhs)
                 {
@@ -117,6 +124,13 @@ namespace Yttrium
                     return sadd();
                 }
 
+                //! L1 norm
+                /**
+                 \param sadd inner scalar additions
+                 \param lhs  first matrix
+                 \param rhs  second matrix
+                 \return sum(|lhs-rhs|)
+                 */
                 static inline
                 ScalarType L1(SAddition &sadd, const Matrix<T> &lhs, const Matrix<T> &rhs)
                 {
