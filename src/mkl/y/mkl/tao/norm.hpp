@@ -8,6 +8,7 @@
 #include "y/mkl/api/sqrt.hpp"
 #include "y/mkl/api/mod2.hpp"
 #include "y/core/max.hpp"
+#include "y/container/matrix.hpp"
 
 namespace Yttrium
 {
@@ -52,6 +53,8 @@ namespace Yttrium
                     return sadd();
                 }
 
+
+
                 //! L2 norm
                 /**
                  \param sadd inner scalar additions
@@ -71,7 +74,14 @@ namespace Yttrium
                     return sadd();
                 }
 
-
+                static inline
+                ScalarType L2(SAddition &sadd, const Matrix<T> &lhs, const Matrix<T> &rhs)
+                {
+                    assert( lhs.gotSameMetricsThan(rhs) );
+                    const LightArray<T> l = Coerce(lhs).asArray();
+                    const LightArray<T> r = Coerce(rhs).asArray();
+                    return L2(sadd,l,r);
+                }
 
                 //! L1 norm
                 /**
@@ -105,6 +115,15 @@ namespace Yttrium
                         sadd << Fabs<T>(delta);
                     }
                     return sadd();
+                }
+
+                static inline
+                ScalarType L1(SAddition &sadd, const Matrix<T> &lhs, const Matrix<T> &rhs)
+                {
+                    assert( lhs.gotSameMetricsThan(rhs) );
+                    const LightArray<T> l = Coerce(lhs).asArray();
+                    const LightArray<T> r = Coerce(rhs).asArray();
+                    return L1(sadd,l,r);
                 }
 
 

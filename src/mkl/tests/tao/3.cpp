@@ -6,6 +6,8 @@
 #include "y/core/rand.hpp"
 #include "y/random/type-gen.hpp"
 
+#include "y/mkl/tao/norm.hpp"
+
 using namespace Yttrium;
 
 Y_UTEST(tao3)
@@ -25,8 +27,8 @@ Y_UTEST(tao3)
     Matrix<double>         Gs(nr,nr), Gp(nr,nr);
     for(size_t nx=1;nx<=8;++nx)
     {
-        Matrix<double> lhs(nr,nx);
-        Matrix<double> rhs(nx,nc);
+        Matrix<double>  lhs(nr,nx);
+        Matrix<double>  rhs(nx,nc);
         Random::Generate::Matrix(ran,lhs);
         Random::Generate::Matrix(ran,rhs);
 
@@ -38,6 +40,9 @@ Y_UTEST(tao3)
 
         MKL::Tao::MMul(par,B,lhs,rhs,addenda);
         std::cerr << "B=" << B << "-lhs*rhs" << std::endl;
+
+        const double d2 = MKL::Tao::Norm<double>::L2(*addenda.make(1),A,B);
+        std::cerr << "d2=" << d2 << std::endl;
 
         MKL::Tao::Gram(seq,Gs,lhs,addenda);
         MKL::Tao::Gram(par,Gp,lhs,addenda);
