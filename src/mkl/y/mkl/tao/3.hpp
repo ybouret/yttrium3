@@ -36,14 +36,12 @@ namespace Yttrium
                     Matrix<T>                * target;  //!< target matrix
                     LHS                      * lhs;     //!< lhs matrix
                     RHS                      * rhs;     //!< rhs matrix
-                    Tiles2D                  * tiles2d; //!< device tiles2d address
 
                     //! lhs*rhs on given tile \param ctx contex to fetch tile
-                    inline void straight(Concurrent::Context &ctx)
+                    inline void straight(Tile2D &tile)
                     {
-                        assert(target); assert(lhs); assert(rhs); assert(tiles2d);
+                        assert(target); assert(lhs); assert(rhs);
 
-                        const Tile2D &tile = (*tiles2d)[ctx.indx];
                         XAdd &       xadd  = *tile.as<XAdd *>();
                         const size_t nx    = lhs->cols;
                         for(size_t t=tile.span;t>0;--t)
@@ -111,8 +109,8 @@ namespace Yttrium
                 //
                 //--------------------------------------------------------------
                 typedef Pith::MMulOps<T, LHS, RHS, U> MulOps;
-                MulOps ops = { &target, &lhs, &rhs, & device.tiles2d };
-                (*device)( ops, & MulOps::straight );
+                MulOps ops = { &target, &lhs, &rhs };
+                device.invoke2D(ops, & MulOps::straight);
             }
 
         }
@@ -135,25 +133,23 @@ namespace Yttrium
                 typename U,
                 typename V> struct GramOps
                 {
-                    typedef Cameo::Addition<V> XAdd; //!< alis
+                    typedef Cameo::Addition<V> XAdd; //!< alias
 
                     Matrix<T>       * target; //!< target squared matrix
                     const Matrix<U> * source; //!< source matrix
-                    UDTiles         * udts;   //!< tiles
 
                     //! source*source' on given tile \param ctx contex to fetch tile
-                    inline void run(Concurrent::Context &ctx)
+                    inline void run(UDTile &udt)
                     {
-                        assert(target); assert(source); assert(udts);
+                        assert(target); assert(source);
 
-                        const UDTile & udt  = (*udts)[ctx.indx];
                         XAdd         & xadd = *udt.as<XAdd *>();
                         for(size_t i=1;i<=udt.span;++i)
                         {
 
-                            const UDTile::Segment s = udt[i];
-                            MatrixCoord        p = s.start;
-                            Writable<T>       &Ai = (*target)[p.r];
+                            const UDTile::Segment s  = udt[i];
+                            MatrixCoord           p  = s.start;
+                            Writable<T>       &   Ai = (*target)[p.r];
                             for(size_t jj=s.width;jj>0;--jj,++p.c)
                             {
                                 const T & Aij = (Ai[p.c] = xadd.dot((*source)[p.r],(*source)[p.c]));
@@ -188,12 +184,10 @@ namespace Yttrium
             {
                 assert(target.isSquare());
                 assert(source.rows == target.rows);
-
                 device.remapUD(target.rows).attach(addenda,source.cols);
-
                 typedef Pith::GramOps<T,U,V> GramOps;
-                GramOps ops = { & target, & source, & device.udtiles };
-                (*device)( ops, & GramOps:: run );
+                GramOps ops = { & target, & source  };
+                device.invokeUD(ops, & GramOps::run );
             }
         }
 
