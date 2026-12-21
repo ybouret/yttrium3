@@ -85,7 +85,7 @@ namespace Yttrium
                 {
                     Ops ops;
                     broker.ensureLocalCaches(Ops::Bytes);
-                    broker(source, ops, & Ops::collect<T,PIXEL_TO_BYTE>, proc);
+                    broker.invoke(source, ops, & Ops::collect<T,PIXEL_TO_BYTE>, proc);
                 }
                 Merge(H,broker);
             }

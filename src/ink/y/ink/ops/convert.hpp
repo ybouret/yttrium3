@@ -20,7 +20,7 @@ namespace Yttrium
                          ORIGIN  & origin)
             {
 
-                broker.apply(pixmap,ForEach<PIXMAP,CONVERT,ORIGIN>,convert,origin);
+                broker(pixmap,ForEach<PIXMAP,CONVERT,ORIGIN>,convert,origin);
             }
 
         }

@@ -92,7 +92,7 @@ namespace Yttrium
                 broker.ensureLocalCaches( sizeof(RangeType) );
 
                 // collect each tile
-                broker.apply(pixmap,MinMaxCB<PIXMAP>);
+                broker(pixmap,MinMaxCB<PIXMAP>);
 
 
                 // reduction

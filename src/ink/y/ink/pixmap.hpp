@@ -156,7 +156,7 @@ namespace Yttrium
             Pixmap<T> & copy(Broker &broker, const Pixmap<U> &pxm)
             {
                 assert(gotSameWxH(pxm));
-                broker(*this, *this, & Pixmap<T>::copyProc<U>, pxm);
+                broker.invoke(*this, *this, & Pixmap<T>::copyProc<U>, pxm);
                 return *this;
             }
 

@@ -50,19 +50,19 @@ Y_UTEST(broker)
 
     const Ink::Area area(6,5);
     std::cerr << seq->callSign() << std::endl;
-    seq(area, ops, & Ops::show);
+    seq.invoke(area, ops, & Ops::show);
     std::cerr << par->callSign() << std::endl;
-    par(area, ops, & Ops::show);
+    par.invoke(area, ops, & Ops::show);
     std::cerr << std::endl;
 
     {
         const String name = seq->callSign();
-        seq(area, ops, & Ops::show1, name);
+        seq.invoke(area, ops, & Ops::show1, name);
     }
 
     {
         const String name = par->callSign();
-        par(area, ops, & Ops::show1, name);
+        par.invoke(area, ops, & Ops::show1, name);
     }
 
 

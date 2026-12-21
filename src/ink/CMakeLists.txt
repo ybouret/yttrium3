@@ -5,6 +5,7 @@ y/ink
 y/ink/histogram
 y/ink/image
 y/ink/ops
+y/ink/broker
 )
 
 add_subdirectory(tests)
