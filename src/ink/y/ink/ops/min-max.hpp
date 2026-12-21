@@ -14,19 +14,37 @@ namespace Yttrium
         namespace Ops
         {
 
+            //__________________________________________________________________
+            //
+            //
+            //
+            //! helper to hold a pixel range
+            //
+            //
+            //__________________________________________________________________
             template <typename T>
             class PixelRange
             {
             public:
+                //______________________________________________________________
+                //
+                //
+                // C++
+                //
+                //______________________________________________________________
+
+                //! setup \param v initial same values
                 inline  PixelRange(const T &v) : vmin(v), vmax(v) { }
                 inline ~PixelRange() noexcept { }
 
+                //! duplicate \param p another range
                 inline PixelRange(const PixelRange &p) :
                 vmin(p.vmin),
                 vmax(p.vmax)
                 {
                 }
 
+                //! duplicate \param p another compatible range
                 template <typename U> inline
                 PixelRange(const CopyOf_ &, const PixelRange<U> &p) :
                 vmin(p.vmin),
@@ -34,7 +52,14 @@ namespace Yttrium
                 {
                 }
 
+                //______________________________________________________________
+                //
+                //
+                // Methods
+                //
+                //______________________________________________________________
 
+                //! update \param v value to insert
                 inline void operator()(const T &v)
                 {
                     assert(vmin<=vmax);
@@ -45,19 +70,24 @@ namespace Yttrium
                             vmin = v;
                 }
 
+                //! update \param p range to insert
                 inline void operator()(const PixelRange &p)
                 {
                     InSituMin(vmin,p.vmin);
                     InSituMax(vmax,p.vmax);
                 }
 
-
-
-                T vmin;
-                T vmax;
+                //______________________________________________________________
+                //
+                //
+                // Members
+                //
+                //______________________________________________________________
+                T vmin; //!< current minimum value
+                T vmax; //!< current maximum value
 
             private:
-                Y_Disable_Assign(PixelRange);
+                Y_Disable_Assign(PixelRange); //!< discard
 
             };
 
@@ -80,6 +110,13 @@ namespace Yttrium
                 }
             }
 
+
+            //! get MinMax
+            /**
+             \param broker broker
+             \param pixmap source pixmap
+             \return minmax of pixmap
+             */
             template <typename PIXMAP> inline
             PixelRange<typename PIXMAP::Type> MinMax(Broker  & broker,
                                                      PIXMAP  & pixmap)
