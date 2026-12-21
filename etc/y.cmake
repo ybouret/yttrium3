@@ -127,6 +127,13 @@ if(Y_Windows)
         endif()
 endif()
 
+if(Y_FreeBSD)
+        if("${Y_Machine}" STREQUAL "aarch64")
+                #for python
+                set(Y_Machine "arm64")
+        endif()
+endif()
+
 
 cmake_print_variables(Y_Machine)
 
