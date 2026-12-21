@@ -30,6 +30,11 @@ namespace Yttrium
                 }
             }
 
+            //! overall minimum value
+            /**
+             \param broker broker
+             \param pixmap source pixmap
+             */
             template <typename PIXMAP> inline
             typename PIXMAP::Type GetMin(Broker  & broker,
                                          PIXMAP  & pixmap)

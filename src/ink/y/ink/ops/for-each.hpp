@@ -13,7 +13,12 @@ namespace Yttrium
         namespace Ops
         {
 
-
+            //! apply to each pixel
+            /**
+             \param tile   working tile
+             \param pixmap source pixmap
+             \param apply  protocol to apply
+             */
             template <typename PIXMAP, typename APPLY>
             inline void ForEach(Tile &tile, PIXMAP &pixmap, APPLY &apply)
             {
@@ -27,6 +32,13 @@ namespace Yttrium
                 }
             }
 
+            //! convert to each pixel
+            /**
+             \param tile    working tile
+             \param pixmap  target pixmap
+             \param convert conversion protocol
+             \param origin  source pixmap
+             */
             template <typename PIXMAP, typename CONVERT, typename ORIGIN>
             inline void ForEach(Tile &tile, PIXMAP &pixmap, CONVERT &convert, ORIGIN &origin)
             {

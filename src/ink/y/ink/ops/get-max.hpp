@@ -29,20 +29,31 @@ namespace Yttrium
                 }
             }
 
+            //! overall maximum value
+            /**
+             \param broker broker
+             \param pixmap source pixmap
+             */
             template <typename PIXMAP> inline
             typename PIXMAP::Type GetMax(Broker  & broker,
                                          PIXMAP  & pixmap)
             {
                 typedef typename PIXMAP::MutableType Type;
 
-                // prepare
+                //--------------------------------------------------------------
+                // prepare tiles and local memory
+                //--------------------------------------------------------------
                 broker.map(pixmap);
                 broker.ensureLocalCaches( sizeof(Type) );
 
-                // collect each tile
+                //--------------------------------------------------------------
+                // collect each tile in local memory
+                //--------------------------------------------------------------
                 broker(pixmap,GetMaxCB<PIXMAP>);
 
+                //--------------------------------------------------------------
                 // reduction
+                //--------------------------------------------------------------
                 size_t i = broker.size();
                 Type   v = broker.sub(i).as<Type>();
                 for(--i;i>0;--i) InSituMax(v, broker.sub(i).as<Type>() );

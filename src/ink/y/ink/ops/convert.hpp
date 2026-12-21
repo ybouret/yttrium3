@@ -13,6 +13,13 @@ namespace Yttrium
         namespace Ops
         {
 
+            //! convert pixmap from origin
+            /**
+             \param broker broker
+             \param pixmap target pixmap
+             \param convert conversion protocol
+             \param origin source pixmap
+             */
             template <typename PIXMAP, typename CONVERT, typename ORIGIN> inline
             void Convert(Broker  & broker,
                          PIXMAP  & pixmap,

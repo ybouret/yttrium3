@@ -78,6 +78,12 @@ namespace Yttrium
 
 
 
+            //! function(tile,pixmap,extra1)
+            /**
+             \param pixmap   source pixmap
+             \param function function to apply on tile
+             \param extra1   extra argument
+             */
             template <
             typename PIXMAP,
             typename FUNCTION,
@@ -89,6 +95,13 @@ namespace Yttrium
                 simd(& Broker::summon_<PIXMAP,FUNCTION,EXTRA1>, args);
             }
 
+            //! function(tile,pixmap,extra1,extra1)
+            /**
+             \param pixmap   source pixmap
+             \param function function to apply on tile
+             \param extra1   first extra argument
+             \param extra2   second extra argument
+             */
             template <
             typename PIXMAP,
             typename FUNCTION,
