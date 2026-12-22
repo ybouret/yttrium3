@@ -55,12 +55,12 @@ namespace Yttrium
                                          PROC& proc,
                                          const ZoomType& zoom)
             {
-                for (size_t j = 0; j < image.h; ++j)
+                for (unit_t j = 0; j < image.h; ++j)
                 {
                     const Image::Row& line = image(j);
                     for (size_t ny = zoom.y; ny > 0; --ny)
                     {
-                        for (size_t i = 0; i < image.w; ++i)
+                        for (unit_t i = 0; i < image.w; ++i)
                         {
                             const RGBA& c = line(i);
                             for (size_t nx = zoom.x; nx > 0; --nx)
@@ -96,23 +96,23 @@ namespace Yttrium
 
                 Vector<String> args;
                 Tokenizer::AppendTo(args, *zoom, ',');
-                for (size_t i = args.size(); i > 0; --i) Algo::Crop(args[i], isspace);
+                for (size_t i = args.size(); i > 0; --i) Algorithm::Crop(args[i], isspace);
                 ZoomType res(1, 1);
                 switch (args.size())
                 {
                     case 1:
-                        res.x = res.y = ASCII::Convert::To<unsigned long>(args[1], "zoom.x");
+                        res.x = res.y = ASCII::Convert::To<unsigned long>(args[1],name, "x");
                         break;
 
                     case 2:
-                        res.x = ASCII::Convert::To<unsigned long>(args[1], "zoom.x");
-                        res.y = ASCII::Convert::To<unsigned long>(args[2], "zoom.y");
+                        res.x = ASCII::Convert::To<unsigned long>(args[1],name,"x");
+                        res.y = ASCII::Convert::To<unsigned long>(args[2],name,"y");
                         break;
 
                     default:
-                        throw Specific::Exception(FormatPNM::CallSign, "invalid 'zoom=%s'", zoom->c_str());
+                        throw Specific::Exception(FormatPNM::CallSign, "invalid '%s=%s'", name,zoom->c_str());
                 }
-                if (res.x <= 0 || res.y <= 0) throw Specific::Exception(FormatPNM::CallSign, "invalid zoom=%lu,%lu", res.x, res.y);
+                if (res.x <= 0 || res.y <= 0) throw Specific::Exception(FormatPNM::CallSign, "invalid %s=%lu,%lu", name, res.x, res.y);
                 return res;
             }
 

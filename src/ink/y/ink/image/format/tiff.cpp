@@ -17,6 +17,7 @@ namespace Yttrium
     }
 }
 
+#if 0
 
 #include "y/ink/image/format/tiff++.hpp"
 #include "y/system/exception.hpp"
@@ -83,3 +84,7 @@ namespace Yttrium
     }
 
 }
+
+
+#endif
+

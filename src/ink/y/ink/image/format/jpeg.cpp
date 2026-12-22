@@ -3,6 +3,8 @@
 #include "y/ink/image/format/jpeg.hpp"
 #include "y/container/cxx/array.hpp"
 
+#if 0
+
 #include "y/jpeg/jpeglib.h"
 
 #include <cstring>
@@ -484,4 +486,5 @@ namespace Yttrium
 
 }
 
+#endif
 

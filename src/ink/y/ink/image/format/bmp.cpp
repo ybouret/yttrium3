@@ -121,8 +121,8 @@ namespace Yttrium
                 BMP()
                 {
                     initialize( uint32_t(image.w), uint32_t(image.h) );
-                    fp.frame(bmpfileheader,FileHeaderSize);
-                    fp.frame(bmpinfoheader,InfoHeaderSize);
+                    fp.write(bmpfileheader,FileHeaderSize);
+                    fp.write(bmpinfoheader,InfoHeaderSize);
                 }
 
                 inline virtual ~OutputBMP() noexcept
@@ -132,7 +132,7 @@ namespace Yttrium
                 inline void fill(OutputStream &fp) const
                 {
                     static const unsigned char bmppad[4] = {0,0,0,0};
-                    fp.frame(bmppad,ppl);
+                    fp.write(bmppad,ppl);
                 }
 
 
@@ -167,7 +167,8 @@ namespace Yttrium
             for(size_t j=image.h;j>0;)
             {
                 const Image::Row  &row  = image(--j);
-                for(size_t i=0;i<image.w;++i)
+                const size_t       w    = (size_t) image.w;
+                for(size_t i=0;i<w;++i)
                 {
                     const RGBA c = row(i);
                     fp.write( (char) c.b);
@@ -184,6 +185,7 @@ namespace Yttrium
 
 #include "y/stream/libc/input.hpp"
 #include "y/vfs/vfs.hpp"
+#include "y/exception.hpp"
 
 namespace Yttrium
 {
@@ -195,8 +197,8 @@ namespace Yttrium
         public:
             inline explicit InputBMP(InputStream &fp) : BMP(), w(0), h(0)
             {
-                if( FileHeaderSize != fp.fetch(bmpfileheader,FileHeaderSize)) throw Specific::Exception(FormatBMP::CallSign,"corrupted file header");
-                if( InfoHeaderSize != fp.fetch(bmpinfoheader,InfoHeaderSize)) throw Specific::Exception(FormatBMP::CallSign,"corrupted info header");
+                if( FileHeaderSize != fp.query(bmpfileheader,FileHeaderSize)) throw Specific::Exception(FormatBMP::CallSign,"corrupted file header");
+                if( InfoHeaderSize != fp.query(bmpinfoheader,InfoHeaderSize)) throw Specific::Exception(FormatBMP::CallSign,"corrupted info header");
                 Coerce(w) = Read32(&bmpinfoheader[4]);
                 Coerce(h) = Read32(&bmpinfoheader[8]);
                 Coerce(ppl)             = GetPaddingPerLine(w);
@@ -213,7 +215,7 @@ namespace Yttrium
             inline void skip(InputStream &fp, const String &fn) const
             {
                 unsigned char bmppad[4] = { 0, 0, 0, 0 };
-                if( fp.fetch(bmppad,ppl) != ppl )
+                if( fp.query(bmppad,ppl) != ppl )
                 {
                     throw Specific::Exception(FormatBMP::CallSign,"missing padding in '%s'", fn.c_str());
                 }
@@ -241,12 +243,13 @@ namespace Yttrium
             for(size_t j=image.h;j>0;)
             {
                 Image::Row  &row  = image(--j);
-                for(size_t i=0;i<image.w;++i)
+                const size_t w    = (size_t)image.w;
+                for(size_t i=0;i<w;++i)
                 {
                     RGBA &c = row(i);
-                    c.b = fp.readCBR<uint8_t>(varName,Channel::Blue);
-                    c.g = fp.readCBR<uint8_t>(varName,Channel::Green);
-                    c.r = fp.readCBR<uint8_t>(varName,Channel::Red);
+                    c.b = fp.cbr<uint8_t>(varName,Channel::Blue);
+                    c.g = fp.cbr<uint8_t>(varName,Channel::Green);
+                    c.r = fp.cbr<uint8_t>(varName,Channel::Red);
 
                     //if(1!=fp.fetch(c.b)) throw Specific::Exception(CallSign,"missing blue  in '%s'", fileName.c_str());
                     //if(1!=fp.fetch(c.g)) throw Specific::Exception(CallSign,"missing green in '%s'", fileName.c_str());

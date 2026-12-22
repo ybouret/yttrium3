@@ -1,4 +1,5 @@
 #include "y/ink/image/format/tiff++.hpp"
+#include "y/hide.hpp"
 #include "y/exception.hpp"
 #include "tiffio.h"
 
@@ -117,7 +118,7 @@ namespace Yttrium
 
         bool itiff:: load(Pixmap<RGBA> &img)
         {
-            uint32_t * const raster = Memory::Stealth::Cast<uint32_t>( &img(0)(0) );
+            uint32_t * const raster = Hide::Cast<uint32_t>( &img(0)(0) );
             if( 1 == TIFFReadRGBAImage(static_cast<TIFF *>(handle), static_cast<uint32_t>(img.w), static_cast<uint32_t>(img.h), raster, 0))
             {
                 expand(img);

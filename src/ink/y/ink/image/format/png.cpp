@@ -1,5 +1,7 @@
 
 #include "y/ink/image/format/png.hpp"
+
+#if 0
 #include "y/stream/libc/input.hpp"
 #include "y/stream/libc/file/input.hpp"
 #include "y/stream/libc/output.hpp"
@@ -261,3 +263,6 @@ namespace Yttrium
 
     }
 }
+
+#endif
+

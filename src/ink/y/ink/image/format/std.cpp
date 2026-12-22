@@ -11,6 +11,7 @@ namespace Yttrium
     namespace Ink
     {
 
+#if 0
         template <typename FMT> static inline
         void ensureLoaded( Formats &db )
         {
@@ -33,6 +34,8 @@ namespace Yttrium
             db.loadBuiltIn();
             return db;
         }
+#endif
+
     }
 
 }

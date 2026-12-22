@@ -7,10 +7,7 @@ namespace Yttrium
     namespace Ink
     {
 
-     
-
-
-
+        
         const char * const FormatPNM:: CallSign  = "PNM";
         const char * const FormatPNM:: Extension = "p[bgp]m";
 
