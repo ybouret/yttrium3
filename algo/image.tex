@@ -1,0 +1,38 @@
+\documentclass[aps,12pt]{revtex4}
+\usepackage[a4paper]{geometry}
+\usepackage{graphicx}
+\usepackage{amssymb,amsfonts,amsmath,amsthm}
+\usepackage{bm}
+\usepackage{pslatex}
+\usepackage{chemarr}
+\usepackage{mathptmx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{bookman}    
+
+\begin{document}
+
+We assume:
+\begin{equation}
+	f(x,y) = f_0 + ax + by + cx^2 + dxy + fy^2
+\end{equation}
+with 6 parameters.
+
+We fit this on a chosen set of points:
+\begin{equation}
+	D^2 = \dfrac{1}{2} \sum_i w_i^2 {\underbrace{\left[f_i - f(x_i,y_i)\right]}_{\delta_i}}^2
+\end{equation}
+
+\begin{equation}
+\left\lbrace
+\begin{array}{rcl}
+\partial_{f_0} D^2 & = &  -\sum_i w_i^2        \delta_i\\
+\partial_{a} D^2   & = &  -\sum_i w_i^2 x_i    \delta_i\\
+\partial_{b} D^2   & = &  -\sum_i w_i^2 y_i    \delta_i\\
+\partial_{c} D^2   & = &  -\sum_i w_i^2 x_i^2  \delta_i\\
+\partial_{d} D^2   & = &  -\sum_i w_i^2 x_iy_i \delta_i\\
+\partial_{e} D^2   & = &  -\sum_i w_i^2 y_i^2  \delta_i\\
+\end{array}
+\right.
+\end{equation}
+
+\end{document}
