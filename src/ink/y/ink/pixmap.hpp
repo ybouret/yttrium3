@@ -64,6 +64,7 @@ namespace Yttrium
                 }
 
 
+
             private:
                 Y_Disable_Copy_And_Assign(Row); //!< discarded
                 Row() noexcept;                 //!< discarded
@@ -111,6 +112,7 @@ namespace Yttrium
             {
                 (void)copy(broker,pxm);
             }
+
 
             //__________________________________________________________________
             //
@@ -161,6 +163,23 @@ namespace Yttrium
             inline ConstType & operator()(const Vertex &p) const noexcept
             {
                 return (*this)(p.y)(p.x);
+            }
+
+            template <typename U> inline
+            bool isEqualTo(const Pixmap<U> &rhs) const
+            {
+                if(w!=rhs.w) return false;
+                if(h!=rhs.h) return false;
+
+                for(unit_t j=0;j<h;++j)
+                {
+                    const Row                     & L = row[j];
+                    const typename Pixmap<U>::Row & R = rhs(j);
+                    for(unit_t i=0;i<w;++i)
+                        if( L(i) != R(i) ) return false;
+                }
+
+                return true;
             }
 
 
@@ -231,10 +250,21 @@ namespace Yttrium
             }
 
 #endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
-
-
-
         };
+
+        template <typename T, typename U>
+        bool operator==(const Pixmap<T> &lhs, const Pixmap<U> &rhs)
+        {
+            return lhs.isEqualTo(rhs);
+        }
+
+        template <typename T, typename U>
+        bool operator!=(const Pixmap<T> &lhs, const Pixmap<U> &rhs)
+        {
+            return !lhs.isEqualTo(rhs);
+        }
+
+
     }
 
 }

@@ -18,8 +18,8 @@ Y_UTEST(format_bmp)
         img( ran.in<unit_t>(0,img.yt) )( ran.in<unit_t>(0,img.xt) ) = Color::X11::Get(ran);
     }
 
-    fdb.save(img,fileName,0);
-    Ink::Image tmp = fdb.load(fileName,0);
+    Ink::Image tmp = fdb.saveAndReload(img,fileName,0);
+    Y_CHECK(tmp==img);
 
 }
 Y_UDONE()

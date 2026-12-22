@@ -66,6 +66,15 @@ namespace Yttrium
             Image load( const String &,     const Options * const)               const; //!< \return load alias
             Image load( const char * const, const Options * const)               const; //!< \return load alias
 
+            template <typename FILENAME> inline
+            Image saveAndReload(const Image           & image,
+                                const FILENAME        & fileName,
+                                const Options * const   options) const
+            {
+                save(image,fileName,options);
+                return load(fileName,options);
+            }
+
             //! save with conversion
             /**
              \param broker   cpu broker
