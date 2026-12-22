@@ -10,5 +10,6 @@ Y_UTEST_DECL(8)
 
     Y_UTEST(format_bmp);
     Y_UTEST(format_png);
+    Y_UTEST(format_jpg);
 }
 Y_UTEST_EXEC()

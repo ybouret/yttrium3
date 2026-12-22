@@ -3,7 +3,6 @@
 #include "y/ink/image/format/jpeg.hpp"
 #include "y/container/cxx/array.hpp"
 
-#if 0
 
 #include "y/jpeg/jpeglib.h"
 
@@ -25,10 +24,10 @@ namespace Yttrium
     }
 }
 
-#include "y/stream/libc/output.hpp"
-#include "y/stream/libc/file/output.hpp"
+#include "y/libc/file/output.hpp"
 #include "y/exception.hpp"
 #include "y/ascii/convert.hpp"
+#include "y/core/clamp.hpp"
 
 namespace Yttrium
 {
@@ -111,8 +110,7 @@ namespace Yttrium
             const String * const ps = Options::Query(opt,quality_info);
             if(ps)
             {
-                quality = Clamp<int>(10,ASCII::Convert::To<int>( *ps,quality_info),100);
-                //std::cerr << "[quality=" << quality << "]" << std::endl;
+                quality = Clamp<int>(10,ASCII::Convert::To<int>( *ps,quality_info,0),100);
             }
             return quality;
         }
@@ -123,8 +121,8 @@ namespace Yttrium
         {
 
 
-            OutputFile      fp(fileName);
-            JPEG_RGB_Line   line(img.w);
+            Libc::OutputFile fp(fileName);
+            JPEG_RGB_Line    line(img.w);
 
             /* This struct contains the JPEG compression parameters and pointers to
              * working space (which is allocated as needed by the JPEG library).
@@ -179,7 +177,7 @@ namespace Yttrium
              * VERY IMPORTANT: use "b" option to fopen() if you are on a machine that
              * requires it in order to write binary files.
              */
-            jpeg_stdio_dest(&cinfo, (FILE *) (*fp).handle);
+            jpeg_stdio_dest(&cinfo,fp.handle);
 
             /* Step 3: set parameters for compression */
 
@@ -253,8 +251,8 @@ namespace Yttrium
 
 }
 
-#include "y/stream/libc/input.hpp"
-#include "y/stream/libc/file/input.hpp"
+#include "y/libc/file/input.hpp"
+#include "y/object/factory.hpp"
 
 namespace Yttrium
 {
@@ -267,7 +265,7 @@ namespace Yttrium
 
             static inline JSAMPLE * acquire(size_t &n, size_t &b)
             {
-                static Memory::Allocator &mgr = Object::AllocatorInstance();
+                static Memory::Allocator &mgr = Object::Factory::Instance();
                 return mgr.acquireAs<JSAMPLE>(n,b);
             }
 
@@ -286,7 +284,7 @@ namespace Yttrium
 
             inline virtual ~JPEG_Buffer() noexcept
             {
-                static Memory::Allocator &mgr = Object::AllocatorLocation();
+                static Memory::Allocator &mgr = Object::Factory::Location();
                 mgr.releaseAs(samples,items,bytes);
                 items = 0;
                 buffer[0] = NULL;
@@ -315,7 +313,7 @@ namespace Yttrium
                                const unit_t    width) noexcept
         {
             assert(samples);
-            assert(row.z.count == width);
+            assert(row.f.count == width);
             for(unit_t i=0;i<width;++i)
             {
                 const uint8_t c = *(samples++);
@@ -329,7 +327,7 @@ namespace Yttrium
                                const unit_t    width) noexcept
         {
             assert(samples);
-            assert(row.z.count == width);
+            assert(row.f.count == width);
             for(unit_t i=0;i<width;++i)
             {
                 const uint8_t r = *(samples++);
@@ -363,7 +361,7 @@ namespace Yttrium
              * VERY IMPORTANT: use "b" option to fopen() if you are on a machine that
              * requires it in order to read binary files.
              */
-            InputFile fp(fileName);
+            Libc::InputFile fp(fileName);
 
 
             /* Step 1: allocate and initialize JPEG decompression object */
@@ -384,7 +382,7 @@ namespace Yttrium
             jpeg_create_decompress(&cinfo);
 
             /* Step 2: specify data source (eg, a file) */
-            jpeg_stdio_src(&cinfo, (FILE*) (*fp).handle);
+            jpeg_stdio_src(&cinfo, fp.handle);
 
             /* Step 3: read file parameters with jpeg_read_header() */
 
@@ -486,5 +484,4 @@ namespace Yttrium
 
 }
 
-#endif
 

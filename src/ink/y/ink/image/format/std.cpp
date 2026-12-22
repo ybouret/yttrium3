@@ -24,7 +24,7 @@ namespace Yttrium
         void Formats:: loadBuiltIn()
         {
             ensureLoaded<FormatPNG>(*this);
-            //ensureLoaded<FormatJPEG>(*this);
+            ensureLoaded<FormatJPEG>(*this);
             //ensureLoaded<FormatTIFF>(*this);
             ensureLoaded<FormatPNM>(*this);
             ensureLoaded<FormatBMP>(*this);
