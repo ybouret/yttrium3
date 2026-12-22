@@ -17,7 +17,6 @@ namespace Yttrium
     }
 }
 
-#if 0
 
 #include "y/ink/image/format/tiff++.hpp"
 #include "y/system/exception.hpp"
@@ -69,7 +68,7 @@ namespace Yttrium
             TIFFSetField(*tif, TIFFTAG_PLANARCONFIG, PLANARCONFIG_CONTIG);
             TIFFSetField(*tif, TIFFTAG_PHOTOMETRIC,  PHOTOMETRIC_RGB);
 
-            for(size_t j=0;j<img.h;++j)
+            for(unit_t j=0;j<img.h;++j)
             {
                 if( TIFFWriteScanline(*tif,(void*)(&img(j)(0)),static_cast<uint32_t>(j),0) < 0 )
                 {
@@ -86,5 +85,4 @@ namespace Yttrium
 }
 
 
-#endif
 

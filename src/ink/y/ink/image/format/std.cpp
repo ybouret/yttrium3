@@ -25,7 +25,7 @@ namespace Yttrium
         {
             ensureLoaded<FormatPNG>(*this);
             ensureLoaded<FormatJPEG>(*this);
-            //ensureLoaded<FormatTIFF>(*this);
+            ensureLoaded<FormatTIFF>(*this);
             ensureLoaded<FormatPNM>(*this);
             ensureLoaded<FormatBMP>(*this);
         }
