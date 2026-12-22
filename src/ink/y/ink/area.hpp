@@ -41,6 +41,7 @@ namespace Yttrium
             //__________________________________________________________________
             Vertex getUpper()                const noexcept; //!< \return (xt,yt)
             bool   gotSameWxH(const Area &) const noexcept; //!< \return true iff same metrics
+            bool   contains(const unit_t x, const unit_t y) const noexcept;
 
             //__________________________________________________________________
             //

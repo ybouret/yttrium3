@@ -60,6 +60,10 @@ namespace Yttrium
             return (w==a.w) && (h==a.h);
         }
 
+        bool Area:: contains(const unit_t x, const unit_t y) const noexcept
+        {
+            return x>=0 && x < w && y>=0 && y <h;
+        }
 
     }
 }

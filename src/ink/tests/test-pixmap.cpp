@@ -3,6 +3,7 @@
 #include "y/ink/ops/get-max.hpp"
 #include "y/ink/ops/get-min.hpp"
 #include "y/ink/ops/min-max.hpp"
+#include "y/ink/ops/collect.hpp"
 
 #include "y/utest/run.hpp"
 
