@@ -7,6 +7,7 @@ Y_UTEST_DECL(8)
     Y_UTEST(bitmap);
     Y_UTEST(pixmap);
     Y_UTEST(hist);
+    Y_UTEST(filter);
 
     Y_UTEST(format_bmp);
     Y_UTEST(format_png);
