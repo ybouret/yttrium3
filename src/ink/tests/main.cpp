@@ -12,5 +12,7 @@ Y_UTEST_DECL(8)
     Y_UTEST(format_png);
     Y_UTEST(format_jpg);
     Y_UTEST(format_tiff);
+    
+    Y_UTEST(edges);
 }
 Y_UTEST_EXEC()

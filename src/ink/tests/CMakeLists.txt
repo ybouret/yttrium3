@@ -17,4 +17,4 @@ Y_UTEST(format:png)
 Y_UTEST(format:jpg)
 Y_UTEST(format:tiff)
 
-
+Y_UTEST(edges)
