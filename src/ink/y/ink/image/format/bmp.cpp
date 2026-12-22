@@ -234,8 +234,8 @@ namespace Yttrium
             InputBMP  op(fp);
             Image     image(op.w,op.h);
 
-            std::cerr << "w=" << op.w << std::endl;
-            std::cerr << "h=" << op.h << std::endl;
+            //std::cerr << "w=" << op.w << std::endl;
+            //std::cerr << "h=" << op.h << std::endl;
 
             const char * const varName = VFS::BaseName(fileName);
 
