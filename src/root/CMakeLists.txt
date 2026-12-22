@@ -138,6 +138,7 @@ y/field/layout
 y/rtld
 y/rtld/spyndle
 y/color
+y/color/x11
 )
 
 add_subdirectory(tests)

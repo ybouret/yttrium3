@@ -46,7 +46,6 @@ namespace Yttrium
             // Interface
             //
             //__________________________________________________________________
-            virtual void  display(std::ostream &, size_t) const;
             virtual void  onSave(const Image  &, const String &, const Options * const) const;
             virtual Image onLoad(const String &, const Options * const)                 const;
 
@@ -60,7 +59,8 @@ namespace Yttrium
             void             loadBuiltIn();                        //!< load built-in formats
             static Formats & Std();                                //!< \return instance with loaded built-in
             const Format   & operator[](const String &path) const; //!< \param path file name \return format for path
-
+            const Format & get(const String &fid)      const; //!< \param fid format id \return register format
+            const Format & get(const char * const fid) const; //!< \param fid format id \return register format
 
             //__________________________________________________________________
             //

@@ -31,7 +31,18 @@ namespace Yttrium
         }
 
         
+        const Format & Formats:: get(const String &fid) const
+        {
+            const Format::Handle * const ppF = search(fid);
+            if(!ppF) throw Specific::Exception(CallSign, "unknown format '%s'", fid.c_str());
+            return **ppF;
+        }
 
+        const Format & Formats:: get(const char * const fid) const
+        {
+            const String _(fid);
+            return get(_);
+        }
 
         void  Formats:: onSave(const Image  &image, const String &fileName, const Options * const options) const
         {

@@ -167,8 +167,7 @@ namespace Yttrium
             for(size_t j=image.h;j>0;)
             {
                 const Image::Row  &row  = image(--j);
-                const size_t       w    = (size_t) image.w;
-                for(size_t i=0;i<w;++i)
+                for(unit_t i=0;i<image.w;++i)
                 {
                     const RGBA c = row(i);
                     fp.write( (char) c.b);
@@ -243,17 +242,12 @@ namespace Yttrium
             for(size_t j=image.h;j>0;)
             {
                 Image::Row  &row  = image(--j);
-                const size_t w    = (size_t)image.w;
-                for(size_t i=0;i<w;++i)
+                for(unit_t i=0;i<image.w;++i)
                 {
                     RGBA &c = row(i);
                     c.b = fp.cbr<uint8_t>(varName,Channel::Blue);
                     c.g = fp.cbr<uint8_t>(varName,Channel::Green);
                     c.r = fp.cbr<uint8_t>(varName,Channel::Red);
-
-                    //if(1!=fp.fetch(c.b)) throw Specific::Exception(CallSign,"missing blue  in '%s'", fileName.c_str());
-                    //if(1!=fp.fetch(c.g)) throw Specific::Exception(CallSign,"missing green in '%s'", fileName.c_str());
-                    //if(1!=fp.fetch(c.r)) throw Specific::Exception(CallSign,"missing red   in '%s'", fileName.c_str());
                 }
                 op.skip(fp,fileName);
             }

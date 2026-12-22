@@ -11,11 +11,14 @@ namespace Yttrium
     namespace Ink
     {
 
-        template <typename FMT> static inline
-        void ensureLoaded( Formats &db )
+        namespace
         {
-            const String key = FMT::CallSign; if(db.search(key)) return;
-            db( new FMT() );
+            template <typename FMT> static inline
+            void ensureLoaded( Formats &db )
+            {
+                const String key = FMT::CallSign; if(db.search(key)) return;
+                db( new FMT() );
+            }
         }
 
         void Formats:: loadBuiltIn()
@@ -23,7 +26,7 @@ namespace Yttrium
             //ensureLoaded<FormatPNG>(*this);
             //ensureLoaded<FormatJPEG>(*this);
             //ensureLoaded<FormatTIFF>(*this);
-            //ensureLoaded<FormatPNM>(*this);
+            ensureLoaded<FormatPNM>(*this);
             ensureLoaded<FormatBMP>(*this);
         }
 

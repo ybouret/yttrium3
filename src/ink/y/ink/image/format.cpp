@@ -23,7 +23,11 @@ namespace Yttrium
             Vizible::Render(dotFile,*extension);
         }
 
-
+        std::ostream & operator<<(std::ostream &os, const Format &fmt)
+        {
+            os << fmt.name;
+            return os;
+        }
 
 
     }
