@@ -11,7 +11,6 @@ namespace Yttrium
     namespace Ink
     {
 
-#if 0
         template <typename FMT> static inline
         void ensureLoaded( Formats &db )
         {
@@ -21,10 +20,10 @@ namespace Yttrium
 
         void Formats:: loadBuiltIn()
         {
-            ensureLoaded<FormatPNG>(*this);
-            ensureLoaded<FormatJPEG>(*this);
-            ensureLoaded<FormatTIFF>(*this);
-            ensureLoaded<FormatPNM>(*this);
+            //ensureLoaded<FormatPNG>(*this);
+            //ensureLoaded<FormatJPEG>(*this);
+            //ensureLoaded<FormatTIFF>(*this);
+            //ensureLoaded<FormatPNM>(*this);
             ensureLoaded<FormatBMP>(*this);
         }
 
@@ -34,7 +33,6 @@ namespace Yttrium
             db.loadBuiltIn();
             return db;
         }
-#endif
 
     }
 

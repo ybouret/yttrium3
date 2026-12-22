@@ -1,8 +1,7 @@
 
 #include "y/ink/image/formats.hpp"
-#include "y/xml/attribute.hpp"
+#include "y/exception.hpp"
 
-#if 0
 namespace Yttrium
 {
     namespace Ink
@@ -19,8 +18,7 @@ namespace Yttrium
         Formats:: Formats() :
         Singleton<Formats,ClassLockPolicy>(),
         FormatsDB(),
-        Codec(CallSign),
-        pool(access)
+        Codec(CallSign)//, pool(access)
         {
         }
 
@@ -32,22 +30,7 @@ namespace Yttrium
                 throw Specific::Exception(CallSign,"mulitple format '%s'", hfm->key().c_str());
         }
 
-
-        void Formats:: display(std::ostream &os ,
-                               size_t        indent) const
-        {
-            const size_t numFormats = size();
-            initProlog(os,indent) << Y_XML_Attr(numFormats);
-            initEpilog(os,false);
-            ++indent;
-            for(ConstIterator it=begin();it!=end();++it)
-            {
-                const Format &fmt = **it;
-                XML::Indent(os,indent) << "[+] '" << fmt.name << "'" << std::endl;
-            }
-            --indent;
-            quit(os,indent);
-        }
+        
 
 
         void  Formats:: onSave(const Image  &image, const String &fileName, const Options * const options) const
@@ -97,5 +80,4 @@ namespace Yttrium
 
 }
 
-#endif
 

@@ -17,7 +17,6 @@ namespace Yttrium
         typedef SuffixSet<String,Format::Handle> FormatsDB; //!< alias
 
 
-#if 0
         //______________________________________________________________________
         //
         //
@@ -39,7 +38,7 @@ namespace Yttrium
             //
             //__________________________________________________________________
             static const char * const CallSign;                          //!< "Ink::Formats"
-            static const Longevity    LifeTime = LifeTimeOf::InkFormats; //!< alias
+            static const Longevity    LifeTime = LifeTimeFor::InkFormats; //!< alias
 
             //__________________________________________________________________
             //
@@ -57,9 +56,9 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            void             operator()( Format * const ); //!< register new format
-            void             loadBuiltIn();                //!< load built-in formats
-            static Formats & Std();                        //!< \return instance with loaded built-in
+            void             operator()( Format * const );         //!< register new format
+            void             loadBuiltIn();                        //!< load built-in formats
+            static Formats & Std();                                //!< \return instance with loaded built-in
             const Format   & operator[](const String &path) const; //!< \param path file name \return format for path
 
 
@@ -69,7 +68,7 @@ namespace Yttrium
             // Members
             //
             //__________________________________________________________________
-            PointPoolType pool;
+            //PointPoolType pool;
 
         private:
             Y_Disable_Copy_And_Assign(Formats); //!< discarding
@@ -81,7 +80,6 @@ namespace Yttrium
 
         };
 
-#endif
         
     }
 

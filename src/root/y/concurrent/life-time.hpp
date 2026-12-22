@@ -35,6 +35,7 @@ static const System::AtExit::Longevity CLASS = ConcurrentNucleus - (__LINE__-Hel
         Y_LifeTimeFor(RTTI);               //!< for RTTI
         Y_LifeTimeFor(MPI);                //!< for MPI
         Y_LifeTimeFor(LocalFS);            //!< for VFS::LocalFS
+        Y_LifeTimeFor(InkFormats);         //!< for Ink::Formats
     };
 
 }
