@@ -7,6 +7,7 @@
 #include "y/field/2d.hpp"
 #include "y/check/static.hpp"
 #include "y/mkl/transpose-of.hpp"
+#include "y/pointer/keyed.hpp"
 
 namespace Yttrium
 {
@@ -25,15 +26,17 @@ namespace Yttrium
 
             static FilterLayout GetLayout(const size_t numItems);
 
+
         private:
             Y_Disable_Copy_And_Assign(FilterCore);
         };
 
         template <typename T>
-        class Filter : public FilterCore, public Field::In2D<T>
+        class Filter : public Field::In2D<T>,  public FilterCore
         {
         public:
-            typedef Field::In2D<T> FieldType;
+            typedef Field::In2D<T>                      FieldType;
+            typedef Keyed<const String, ArcPtr<Filter>> Handle;
             using FieldType::lower;
             using FieldType::upper;
 
@@ -42,14 +45,15 @@ namespace Yttrium
             inline explicit Filter(const UID &  fname,
                                    const U *    coeff,
                                    const size_t count) :
-            FilterCore(),
             FieldType(fname,GetLayout(count) ),
-            delta( upper().x )
+            FilterCore(),
+            positiveDelta( upper().x ),
+            negativeDelta( lower().x )
             {
                 assert(coeff);
-                for(unit_t dy=-delta;dy<=delta;++dy)
+                for(unit_t dy=negativeDelta;dy<=positiveDelta;++dy)
                 {
-                    for(unit_t dx=-delta;dx<=delta;++dx)
+                    for(unit_t dx=-negativeDelta;dx<=positiveDelta;++dx)
                     {
                         (*this)[dy][dx] = *(coeff++);
                     }
@@ -62,26 +66,31 @@ namespace Yttrium
                                    const TransposeOf_ &,
                                    const U *    coeff,
                                    const size_t count) :
-            FilterCore(),
+
             FieldType( fname, GetLayout(count) ),
-            delta( upper().x )
+            FilterCore(),
+            positiveDelta( upper().x ),
+            negativeDelta( lower().x )
             {
                 assert(coeff);
-                for(unit_t dx=-delta;dx<=delta;++dx)
+                for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
                 {
-                    for(unit_t dy=-delta;dy<=delta;++dy)
+                    for(unit_t dy=negativeDelta;dy<=positiveDelta;++dy)
                     {
                         (*this)[dy][dx] = *(coeff++);
                     }
                 }
             }
 
+            inline virtual ~Filter() noexcept {}
+
+
             inline std::ostream & display(std::ostream &os) const
             {
                 os << this->name << std::endl;
-                for(unit_t dy=delta;dy>=-delta;--dy)
+                for(unit_t dy=positiveDelta;dy>=negativeDelta;--dy)
                 {
-                    for(unit_t dx=-delta;dx<=delta;++dx)
+                    for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
                     {
                         os << ' ' << (*this)[dy][dx];
                     }
@@ -91,14 +100,13 @@ namespace Yttrium
             }
 
 
-
-            inline virtual ~Filter() noexcept {}
-
-            const unit_t delta;
+            const unit_t positiveDelta;
+            const unit_t negativeDelta;
 
         private:
             Y_Disable_Assign(Filter);
         };
+
 
     }
 

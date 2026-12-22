@@ -1,4 +1,4 @@
-#include "y/ink/filter.hpp"
+#include "y/ink/filter/apply.hpp"
 #include "y/utest/run.hpp"
 
 #include "y/ink/filter/sobel3.hpp"
