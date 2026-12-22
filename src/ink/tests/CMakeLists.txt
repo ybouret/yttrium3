@@ -3,7 +3,7 @@ Y_CreateTest(ink
 format
 )
 
-Y_LinkLibraries(test-ink y-ink y)
+Y_LinkLibraries(test-ink y-ink y png_static)
 
 enable_testing()
 
@@ -13,4 +13,6 @@ Y_UTEST(pixmap)
 Y_UTEST(hist)
 
 Y_UTEST(format:bmp)
+Y_UTEST(format:png)
+
 

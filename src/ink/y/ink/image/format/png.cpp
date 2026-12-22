@@ -1,15 +1,14 @@
 
 #include "y/ink/image/format/png.hpp"
 
-#if 0
-#include "y/stream/libc/input.hpp"
-#include "y/stream/libc/file/input.hpp"
-#include "y/stream/libc/output.hpp"
-#include "y/stream/libc/file/output.hpp"
+#include "y/libc/file/input.hpp"
+#include "y/libc/file/output.hpp"
+
 #include "y/ascii/convert.hpp"
 #include "y/string/boolean.hpp"
 
 #include "y/container/cxx/array.hpp"
+#include "y/core/clamp.hpp"
 
 #include "y/png/png.h"
 
@@ -53,7 +52,7 @@ namespace Yttrium
             };
 
 
-            class PNG_Reader : public PNG_Common, public InputFile
+            class PNG_Reader : public PNG_Common, public Libc::InputFile
             {
             public:
                 png_structp png;
@@ -85,7 +84,7 @@ namespace Yttrium
 
                 inline Image call()
                 {
-                    png_init_io(png, (FILE *) (**this).handle );
+                    png_init_io(png, handle );
                     png_read_info(png, info);
 
                     const png_uint_32 width      = png_get_image_width(png, info);
@@ -190,7 +189,7 @@ namespace Yttrium
             const String *opt = Options::Query(opts,txt);
             if(0!=opt)
             {
-                res = Clamp<int>(1, ASCII::Convert::To<int>(*opt,txt),9);
+                res = Clamp<int>(1, ASCII::Convert::To<int>(*opt,txt,0),9);
             }
             return res;
         }
@@ -198,7 +197,7 @@ namespace Yttrium
         
         void FormatPNG:: onSave(const Image &img, const String &filename, const Options *opts) const
         {
-            OutputFile fp(filename);
+            Libc::OutputFile fp(filename);
 
             png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, NULL, NULL, NULL);
             if(!png)
@@ -221,7 +220,7 @@ namespace Yttrium
                 throw Specific::Exception(CallSign,"png_format::save('%s')",filename());
             }
 
-            png_init_io(png, static_cast<FILE*>( (*fp).handle) );
+            png_init_io(png, fp.handle);
 
             const bool alpha = getAlpha(opts);
 
@@ -264,5 +263,4 @@ namespace Yttrium
     }
 }
 
-#endif
 

@@ -1,8 +1,13 @@
 include_directories(. ../root )
 
+# includes for TIFF
 set(Y_TIFF_RPATH "../y/tiff/libtiff")
 include_directories("${CMAKE_CURRENT_BINARY_DIR}/${Y_TIFF_RPATH}")
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/${Y_TIFF_RPATH}")
+
+#includes for PNG
+include_directories("${CMAKE_CURRENT_SOURCE_DIR}/../")
+include_directories("${CMAKE_CURRENT_BINARY_DIR}/../y/png")
 
 
 Y_CreateLibrary(y-ink
