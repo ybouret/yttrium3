@@ -14,14 +14,63 @@ namespace Yttrium
     namespace Ink
     {
 
-        class Gradient : public Pixmap<float>
+
+
+
+        typedef Pixmap<float> GradMap;
+
+        class Gradient : public GradMap
         {
         public:
-            typedef V2D<Type>      vertex;
-            typedef Pixmap<vertex> Vertices;
+            typedef V2D<Type>      Vertex;
+            typedef Pixmap<Vertex> Vertices;
+            static const unsigned  HBytes = 256;
 
             explicit Gradient(const unit_t W, const unit_t H);
             virtual ~Gradient() noexcept;
+
+
+
+            template <typename T>
+            void of(Broker &broker, const Pixmap<T> &pxm)
+            {
+                //--------------------------------------------------------------
+                // sanity check
+                //--------------------------------------------------------------
+                assert(gotSameWxH(pxm));
+
+
+                //--------------------------------------------------------------
+                // prepare broker
+                //--------------------------------------------------------------
+                broker.map(*this);
+                broker.ensureLocalCaches( HBytes );
+
+                //--------------------------------------------------------------
+                // compute per tile
+                //--------------------------------------------------------------
+                broker.invoke(pxm, *this, & Gradient:: compute<T> );
+
+                //--------------------------------------------------------------
+                // reduction to get max
+                //--------------------------------------------------------------
+                gmax = broker.maxAs<Type>();
+            }
+
+            //! \param lmo local maxima only
+            void keepLocalMaxima(Broker &broker, Pixmap<uint8_t> &lmo);
+
+
+
+
+            Vertices       vtx;
+            Type           gmax;
+            ConstType      zero;
+            ConstType      _256;
+            const Vertex   zvtx;
+
+        private:
+            Y_Disable_Copy_And_Assign(Gradient);
 
             template <typename T>
             inline void compute(Tile &tile, const Pixmap<T> &pxm)
@@ -35,7 +84,7 @@ namespace Yttrium
                     const SourceRow & rm = pxm[y-1];
                     const SourceRow & r0 = pxm(y);
                     const SourceRow & rp = pxm[y+1];
-                    Vertices::Row   & v_y = v(y);
+                    Vertices::Row   & v_y = vtx(y);
                     Row             & g_y = (*this)(y);
                     for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
                     {
@@ -51,52 +100,67 @@ namespace Yttrium
                         {
                             ConstType g = MKL::Sqrt<Type>(g2);
                             InSituMax(local_gmax,g_y(x) = g);
-                            v_y(x) = vertex(dx/g,dy/g);
+                            v_y(x) = Vertex(dx/g,dy/g);
                         }
 
                     }
                 }
             }
 
-            template <typename T>
-            void of(Broker &broker, const Pixmap<T> &pxm)
+            template <typename T> static void LDZ(T &pixel)
             {
-                //--------------------------------------------------------------
-                // sanity check
-                //--------------------------------------------------------------
-                assert(gotSameWxH(pxm));
-
-
-                //--------------------------------------------------------------
-                // prepare broker
-                //--------------------------------------------------------------
-                broker.map(*this);
-                broker.ensureLocalCaches( sizeof(Type) );
-                
-                //--------------------------------------------------------------
-                // compute per tile
-                //--------------------------------------------------------------
-                broker.invoke(pxm, *this, & Gradient:: compute<T> );
-
-                //--------------------------------------------------------------
-                // reduction to get max
-                //--------------------------------------------------------------
-                size_t i = broker.size();
-                gmax = broker.sub(i).as<Type>();
-                for(--i;i>0;--i) InSituMax(gmax, broker.sub(i).as<Type>() );
+                pixel = 0;
             }
 
-            
+            void keepLMO(Tile &tile, Pixmap<uint8_t> &lmo)
+            {
+                //Type &local_gmin = (tile.as<Type>() = gmax);
+
+                if(gmax<=zero) {
+                    Ops::ForEach(tile,lmo,LDZ<uint8_t>);
+                    return;
+                }
+
+                ConstType       scal = _256/gmax;
+                for(unit_t k=tile.span;k>0;--k)
+                {
+                    const Segment          s   = tile[k];
+                    const unit_t           y   = s.start.y;
+                    const Vertices::Row  & v_y = vtx(y);
+                    Row                  & g_y = (*this)(y);
+                    Pixmap<uint8_t>::Row & l_y = lmo(y);
+
+                    for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
+                    {
+                        ConstType    g0 = g_y(x);
+                        const Vertex u  = v_y(x);
+                        const int    dx = (int)floor(u.x+0.5f);
+                        const int    dy = (int)floor(u.y+0.5f);
+
+                        // scan forward point
+                        {
+                            const Type probe = (*this)[y+dy][x+dx];
+                            if(probe>g0) goto DROP;
+                        }
+
+                        // scan reverse point
+                        {
+                            const Type probe = (*this)[y-dy][x-dx];
+                            if(probe>g0) goto DROP;
+                        }
+
+                        // local maxima
+                        l_y(x) = std::floor(g0*scal+0.5f);
+                        continue;
+
+                    DROP:
+                        l_y(x) = zero;
+                    }
+
+                }
+            }
 
 
-
-            Vertices       v;
-            Type           gmax;
-            ConstType      zero;
-            const vertex   zvtx;
-
-        private:
-            Y_Disable_Copy_And_Assign(Gradient);
         };
 
     }
@@ -107,9 +171,11 @@ namespace Yttrium
     namespace Ink
     {
         Gradient:: Gradient(const unit_t W, const unit_t H) :
-        Pixmap<float>(W,H),
-        v(W,H),
-        zero(0),
+        GradMap(W,H),
+        vtx(W,H),
+        gmax(0),
+        zero(gmax),
+        _256(256.0f),
         zvtx(zero,zero)
         {
 
@@ -119,6 +185,27 @@ namespace Yttrium
         {
 
         }
+
+        void Gradient:: keepLocalMaxima(Broker &broker, Pixmap<uint8_t> &lmo)
+        {
+            //--------------------------------------------------------------
+            // sanity check
+            //--------------------------------------------------------------
+            assert(gotSameWxH(lmo));
+
+
+            //--------------------------------------------------------------
+            // prepare broker
+            //--------------------------------------------------------------
+            broker.map(*this);
+
+
+            //--------------------------------------------------------------
+            // compute per tile
+            //--------------------------------------------------------------
+            broker.invoke(lmo, *this, & Gradient:: keepLMO );
+        }
+
     }
 
 }
@@ -130,11 +217,8 @@ using namespace Yttrium;
 
 Y_UTEST(edges)
 {
-    Concurrent::Engine seqEngine = Concurrent::SIMD::Sequential();
     Concurrent::Engine parEngine = Concurrent::SIMD::InParallel(0);
-
-    Ink::Broker seq(seqEngine);
-    Ink::Broker par(parEngine);
+    Ink::Broker        broker(parEngine);
 
     Ink::Formats & fdb = Ink::Formats::Std();
 
@@ -146,18 +230,25 @@ Y_UTEST(edges)
         const String       imgName = argv[1];
         const Ink::Image   img     = fdb.load(imgName,0);
         Ink::Pixmap<float> gs(img.w,img.h);
-        Ink::Ops::Convert(seq,gs,Color::Convert::RGBATo<float>,img);
+        Ink::Ops::Convert(broker,gs,Color::Convert::RGBATo<float>,img);
 
 
         fdb.save(img, "img.png", 0);
-        fdb.save(seq,Color::Convert::ToRGBA<float>,gs,"gs.png",0);
+        fdb.save(broker,Color::Convert::ToRGBA<float>,gs,"gs.png",0);
 
 
         Ink::Gradient    grad(img.w,img.h);
-        grad.of(seq,gs);
+        grad.of(broker,gs);
 
-        const Color::RampOf<float> ramp(rampBase,0,grad.gmax);
-        fdb.save(seq,ramp,grad,"grad.png",0);
+        {
+            const Color::RampOf<float> ramp(rampBase,0,grad.gmax);
+            fdb.save(broker,ramp,grad,"grad.png",0);
+        }
+
+        Ink::Pixmap<uint8_t> lmo(img.w,img.h);
+        grad.keepLocalMaxima(broker,lmo);
+
+        fdb.save(broker,Color::Convert::ToRGBA<uint8_t>,lmo,"lmo.png",0);
 
 
 

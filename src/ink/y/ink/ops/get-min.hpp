@@ -29,7 +29,7 @@ namespace Yttrium
                         InSituMin(res,r(x));
                 }
             }
-
+            
             //! overall minimum value
             /**
              \param broker broker
@@ -49,10 +49,7 @@ namespace Yttrium
                 broker(pixmap,GetMinCB<PIXMAP>);
 
                 // reduction
-                size_t i = broker.size();
-                Type   v = broker.sub(i).as<Type>();
-                for(--i;i>0;--i) InSituMin(v, broker.sub(i).as<Type>() );
-                return v;
+                return broker.minAs<Type>();
             }
 
         }

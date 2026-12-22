@@ -54,10 +54,7 @@ namespace Yttrium
                 //--------------------------------------------------------------
                 // reduction
                 //--------------------------------------------------------------
-                size_t i = broker.size();
-                Type   v = broker.sub(i).as<Type>();
-                for(--i;i>0;--i) InSituMax(v, broker.sub(i).as<Type>() );
-                return v;
+                return broker.maxAs<Type>();
             }
 
         }

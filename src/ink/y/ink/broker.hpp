@@ -7,6 +7,8 @@
 #include "y/ink/area.hpp"
 #include "y/concurrent/splitting/tiles2d.hpp"
 #include "y/concurrent/api/engine.hpp"
+#include "y/core/min.hpp"
+#include "y/core/max.hpp"
 
 namespace Yttrium
 {
@@ -185,7 +187,32 @@ namespace Yttrium
                 simd(& Broker::invoke_<PIXMAP,OBJECT,METHOD,SOURCE,EXTRA1>, args);
             }
 
+            //__________________________________________________________________
+            //
+            //
+            // Helpers
+            //
+            //__________________________________________________________________
 
+            //! \return max of all subdivisions, assuming stored local maxima
+            template <typename T> inline
+            T maxAs() const
+            {
+                size_t i = size();
+                T      v = sub(i).as<T>();
+                for(--i;i>0;--i) InSituMax(v, sub(i).as<T>() );
+                return v;
+            }
+
+            //! \return max of all subdivisions, assuming stored local maxima
+            template <typename T> inline
+            T minAs() const
+            {
+                size_t i = size();
+                T      v = sub(i).as<T>();
+                for(--i;i>0;--i) InSituMin(v, sub(i).as<T>() );
+                return v;
+            }
 
 
         private:
