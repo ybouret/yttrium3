@@ -24,8 +24,9 @@ namespace Yttrium
                 typedef Field::Coord2D          CoordType;
                 typedef Field::Layout2D         LayoutType;
 
-                inline explicit Collect() :
-                FieldType( LayoutType( CoordType(-N,-N), CoordType(N,N)) )
+                template <typename UID>
+                inline explicit Collect(const UID &cname) :
+                FieldType( cname, LayoutType( CoordType(-N,-N), CoordType(N,N)) )
                 {
                     Y_STATIC_CHECK(N>=0,BadSize);
                 }
