@@ -7,15 +7,11 @@ namespace Yttrium
     {
 
 
-
-        const char * const Sobel3:: Name = "Sobel3";
-
-
-        const int Sobel3:: Coeff[] =
+        const short int Sobel3:: Coeff[] =
         {
-            -1,-1,-1,
+            -1,-2,-1,
             0,0,0,
-            1,1,1
+            1,2,1
         };
 
         const size_t Sobel3:: Count = sizeof(Coeff)/sizeof(Coeff[0]);

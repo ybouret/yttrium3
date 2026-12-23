@@ -53,7 +53,7 @@ namespace Yttrium
                 assert(coeff);
                 for(unit_t dy=negativeDelta;dy<=positiveDelta;++dy)
                 {
-                    for(unit_t dx=-negativeDelta;dx<=positiveDelta;++dx)
+                    for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
                     {
                         (*this)[dy][dx] = *(coeff++);
                     }
@@ -87,7 +87,7 @@ namespace Yttrium
 
             inline std::ostream & display(std::ostream &os) const
             {
-                os << this->name << std::endl;
+                os << this->name << ':' << std::endl;
                 for(unit_t dy=positiveDelta;dy>=negativeDelta;--dy)
                 {
                     for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)

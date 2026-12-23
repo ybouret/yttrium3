@@ -13,8 +13,7 @@ namespace Yttrium
 
         struct Sobel3
         {
-            static const char * const Name;
-            static const int          Coeff[];
+            static const short int    Coeff[];
             static const size_t       Count;
         };
     }
