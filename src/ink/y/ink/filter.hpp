@@ -4,23 +4,21 @@
 #ifndef Y_Ink_Filter_Included
 #define Y_Ink_Filter_Included 1
 
-#include "y/field/2d.hpp"
-#include "y/check/static.hpp"
-#include "y/mkl/transpose-of.hpp"
-#include "y/pointer/keyed.hpp"
+#include "y/object/counted.hpp"
+#include "y/core/pool/cxx.hpp"
+#include "y/pointer/auto.hpp"
+#include <iomanip>
 
 namespace Yttrium
 {
     namespace Ink
     {
-        //______________________________________________________________________
-        //
-        //
-        //! Filter 2D Layout
-        //
-        //______________________________________________________________________
-        typedef Field::Layout2D FilterLayout;
 
+        enum FilterDirection
+        {
+            FilterStraight,
+            FilterTranspose
+        };
 
         //______________________________________________________________________
         //
@@ -30,7 +28,7 @@ namespace Yttrium
         //
         //
         //______________________________________________________________________
-        class FilterCore
+        class FilterCore : public CountedObject
         {
         public:
             //__________________________________________________________________
@@ -47,7 +45,7 @@ namespace Yttrium
             // C++
             //
             //__________________________________________________________________
-            explicit FilterCore() noexcept; //!< setup
+            explicit FilterCore(const size_t numItems); //!< setup
             virtual ~FilterCore() noexcept; //!< cleanup
 
             //__________________________________________________________________
@@ -57,9 +55,14 @@ namespace Yttrium
             //
             //__________________________________________________________________
 
-            //! \param numItems (1+2n)^2 \return (-n,-n) to (n,n)
-            static FilterLayout GetLayout(const size_t numItems);
+            //! \param numItems (1+2*n)^2 \return n
+            static unit_t GetDelta(const size_t numItems);
 
+            
+
+            const unit_t upper;  //!< max delta
+            const unit_t lower;  //!< -upper
+            const unit_t width;  //!< 1 + 2 * upper
 
         private:
             Y_Disable_Copy_And_Assign(FilterCore); //!< discarded
@@ -74,7 +77,7 @@ namespace Yttrium
         //
         //______________________________________________________________________
         template <typename T>
-        class Filter : public Field::In2D<T>,  public FilterCore
+        class Filter :  public FilterCore
         {
         public:
             //__________________________________________________________________
@@ -83,10 +86,48 @@ namespace Yttrium
             // Definitions
             //
             //__________________________________________________________________
-            typedef Field::In2D<T>                      FieldType; //!< alias
-            typedef Keyed<const String, ArcPtr<Filter>> Handle;    //!< alias
-            using FieldType::lower;
-            using FieldType::upper;
+
+
+            class Coef : public Object
+            {
+            public:
+                typedef CxxPoolOf<Coef> Pool;
+                inline explicit Coef(const unit_t dx, const T cf) :
+                Object(),
+                delta(dx),
+                value(cf),
+                next(0)
+                {}
+
+                inline virtual ~Coef() noexcept {}
+
+                const unit_t delta;
+                const T      value;
+                Coef *       next;
+
+            private:
+                Y_Disable_Copy_And_Assign(Coef);
+            };
+
+            class Line : public Object, public Coef::Pool
+            {
+            public:
+                inline explicit Line(const unit_t dy) noexcept :
+                Object(),
+                Coef::Pool(),
+                delta(dy),
+                next(0)
+                {
+                }
+
+                inline virtual ~Line() noexcept {}
+
+                const unit_t delta;
+                Line *       next;
+
+            private:
+                Y_Disable_Copy_And_Assign(Line);
+            };
 
 
             //__________________________________________________________________
@@ -96,58 +137,47 @@ namespace Yttrium
             //
             //__________________________________________________________________
 
+
+
+
+
+
             //! setup
             /**
-             \param fname filter name
              \param coeff compatible coefficients
              \param count comptible count
              */
-            template <typename UID, typename U>
-            inline explicit Filter(const UID &  fname,
-                                   const U *    coeff,
-                                   const size_t count) :
-            FieldType(fname,GetLayout(count) ),
-            FilterCore(),
-            positiveDelta( upper().x ),
-            negativeDelta( lower().x )
+            template <typename U>
+            inline explicit Filter(const U * const       coeff,
+                                   const size_t          count,
+                                   const FilterDirection dir) :
+            FilterCore(count)
             {
                 assert(coeff);
-                for(unit_t dy=negativeDelta;dy<=positiveDelta;++dy)
+                const U & (*Get)(const U * const, const unit_t, const unit_t, const unit_t) = 0;
+                switch(dir)
                 {
-                    for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
+                    case FilterStraight:  Get = GetStraight<U>; break;
+                    case FilterTranspose: Get = GetTranspose<U>; break;
+                }
+
+                const unit_t w = width;
+                for(unit_t j=0,dy=lower;j<w;++j,++dy)
+                {
+                    AutoPtr<Line> line = new Line(dy);
+                    for(unit_t i=0,dx=lower;i<w;++i,++dx)
                     {
-                        (*this)[dy][dx] = *(coeff++);
+                        const U &cf = Get(coeff,i,j,w); if(!cf) continue;
+                        line->stash( new Coef(dx,cf) );
                     }
+                    if(!line->size) continue;
+                    Coerce(lines).stash( line.yield() );
+
                 }
 
             }
 
-            //! setup with transpose matrix
-            /**
-             \param fname filter name
-             \param coeff compatible coefficients
-             \param count comptible count
-             */
-            template <typename UID, typename U>
-            inline explicit Filter(const UID &  fname,
-                                   const TransposeOf_ &,
-                                   const U *    coeff,
-                                   const size_t count) :
 
-            FieldType( fname, GetLayout(count) ),
-            FilterCore(),
-            positiveDelta( upper().x ),
-            negativeDelta( lower().x )
-            {
-                assert(coeff);
-                for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
-                {
-                    for(unit_t dy=negativeDelta;dy<=positiveDelta;++dy)
-                    {
-                        (*this)[dy][dx] = *(coeff++);
-                    }
-                }
-            }
 
 
             inline virtual ~Filter() noexcept {}
@@ -163,25 +193,38 @@ namespace Yttrium
 
 
             //! display content \param os output stream
-            inline void display(std::ostream &os) const
+            inline void display(std::ostream &os, const unsigned fmt=2) const
             {
-                os << this->name << ':' << std::endl;
-                for(unit_t dy=positiveDelta;dy>=negativeDelta;--dy)
+                for(const Line *line=lines.head;line;line=line->next)
                 {
-                    for(unit_t dx=negativeDelta;dx<=positiveDelta;++dx)
+                    os << "dy=" << std::setw(2) << line->delta << ':';
+                    for(const Coef *coef=line->head;coef;coef=coef->next)
                     {
-                        os << ' ' << (*this)[dy][dx];
+                        os<< " [" << std::setw(2) << coef->delta << "]=" << std::setw(fmt) << coef->value;
                     }
                     os << std::endl;
                 }
             }
 
 
-            const unit_t positiveDelta; //!< lower bound
-            const unit_t negativeDelta; //!< upper bound
+            const CxxPoolOf<Line> lines;
 
         private:
             Y_Disable_Assign(Filter); //!< discarded
+
+            template <typename U> static inline
+            const U & GetStraight(const U * coeff, const unit_t i, const unit_t j, const unit_t w) noexcept
+            {
+                assert(coeff);
+                return coeff[j*w+i];
+            }
+
+            template <typename U> static inline
+            const U & GetTranspose(const U * coeff, const unit_t i, const unit_t j, const unit_t w) noexcept
+            {
+                assert(coeff);
+                return coeff[i*w+j];
+            }
         };
 
 
@@ -189,8 +232,8 @@ namespace Yttrium
 
 }
 
-#define Y_Ink_Filter(NAME,CLASS)           NAME, CLASS::Coeff, CLASS::Count               //!< helper
-#define Y_Ink_Filter_Transpose(NAME,CLASS) NAME, TransposeOf, CLASS::Coeff, CLASS::Count  //!< helper
+#define Y_Ink_Filter_Straight(CLASS)  CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterStraight
+#define Y_Ink_Filter_Transpose(CLASS) CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterTranspose
 
 #endif // !Y_Ink_Filter_Included
 

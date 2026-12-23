@@ -14,13 +14,7 @@ namespace Yttrium
         struct FilterApply
         {
 
-            template <typename T,typename U, typename V> static inline
-            void Process(const Filter<T> &F,
-                         Pixmap<U>       &target,
-                         const Pixmap<V> &source)
-            {
-                
-            }
+            
 
         };
 
