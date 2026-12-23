@@ -7,6 +7,8 @@
 #include "y/object/counted.hpp"
 #include "y/core/pool/cxx.hpp"
 #include "y/pointer/auto.hpp"
+#include "y/pointer/arc.hpp"
+#include "y/ink/pixmap.hpp"
 #include <iomanip>
 
 namespace Yttrium
@@ -86,12 +88,13 @@ namespace Yttrium
             // Definitions
             //
             //__________________________________________________________________
-
+            typedef ArcPtr< Filter > Handle; //!< alias
 
             class Coef : public Object
             {
             public:
                 typedef CxxPoolOf<Coef> Pool;
+                
                 inline explicit Coef(const unit_t dx, const T cf) :
                 Object(),
                 delta(dx),
@@ -172,7 +175,6 @@ namespace Yttrium
                     }
                     if(!line->size) continue;
                     Coerce(lines).stash( line.yield() );
-
                 }
 
             }
@@ -204,6 +206,21 @@ namespace Yttrium
                     }
                     os << std::endl;
                 }
+            }
+
+            template <typename U>
+            inline T compute(const Pixmap<U> &source,
+                             const unit_t     x,
+                             const unit_t     y)
+            {
+                T res = 0;
+                for(const Line *line=lines.head;line;line=line->next)
+                {
+                    const typename Pixmap<U>::Row &src = source[y+line->delta];
+                    for(const Coef *coef=line->head;coef;coef=coef->next)
+                        res += coef->value * (T) src[x+coef->delta];
+                }
+                return res;
             }
 
 
