@@ -60,7 +60,7 @@ namespace Yttrium
             //! \param numItems (1+2*n)^2 \return n
             static unit_t GetDelta(const size_t numItems);
 
-            
+
 
             const unit_t upper;  //!< max delta
             const unit_t lower;  //!< -upper
@@ -94,7 +94,7 @@ namespace Yttrium
             {
             public:
                 typedef CxxPoolOf<Coef> Pool;
-                
+
                 inline explicit Coef(const unit_t dx, const T cf) :
                 Object(),
                 delta(dx),
@@ -139,10 +139,6 @@ namespace Yttrium
             // C++
             //
             //__________________________________________________________________
-
-
-
-
 
 
             //! setup
@@ -209,9 +205,9 @@ namespace Yttrium
             }
 
             template <typename U>
-            inline T compute(const Pixmap<U> &source,
-                             const unit_t     x,
-                             const unit_t     y)
+            inline T apply(const Pixmap<U> &source,
+                           const unit_t     x,
+                           const unit_t     y)
             {
                 T res = 0;
                 for(const Line *line=lines.head;line;line=line->next)
@@ -222,6 +218,22 @@ namespace Yttrium
                 }
                 return res;
             }
+
+            template <typename V, typename U>
+            inline void apply(const Tile      & tile,
+                              Pixmap<V>       & target,
+                              const Pixmap<U> & source)
+            {
+                for(unit_t k=tile.span;k>0;--k)
+                {
+                    const Segment                 s   = tile[k];
+                    const unit_t                  y   = s.start.y;
+                    typename Pixmap<V>::Row     & tgt = target(y);
+                    for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
+                        tgt(x) = (V) compute(source,x,y);
+                }
+            }
+
 
 
             const CxxPoolOf<Line> lines;
@@ -251,6 +263,53 @@ namespace Yttrium
 
 #define Y_Ink_Filter_Straight(CLASS)  CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterStraight
 #define Y_Ink_Filter_Transpose(CLASS) CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterTranspose
+
+
+namespace Yttrium
+{
+    namespace Ink
+    {
+
+        template <typename T>
+        class Filters
+        {
+        public:
+            typedef typename Filter<T>::Handle Handle;
+
+            inline explicit Filters(const Handle &hx,
+                                    const Handle &hy) noexcept :
+            Fx(hx),
+            Fy(hy)
+            {
+
+            }
+
+            inline Filters(const Filters &other) noexcept :
+            Fx(other.Fx),
+            Fy(other.Fy)
+            {
+            }
+
+            inline virtual ~Filters() noexcept
+            {
+
+            }
+
+            template <typename U> inline
+            V2D<T> apply(const Pixmap<U> &source, const unit_t x, const unit_t y)
+            {
+                return V2D<T>(Fx.apply(source,x,y),Fy.apply(source,x,y));
+            }
+
+
+            const Handle Fx;
+            const Handle Fy;
+        private:
+            Y_Disable_Assign(Filters);
+        };
+
+    }
+}
 
 #endif // !Y_Ink_Filter_Included
 

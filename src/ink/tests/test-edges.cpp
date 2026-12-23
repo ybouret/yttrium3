@@ -9,6 +9,7 @@
 #include "y/color/ramp.hpp"
 #include "y/ink/ops/convert.hpp"
 
+
 namespace Yttrium
 {
     namespace Ink
@@ -16,8 +17,62 @@ namespace Yttrium
 
 
 
-
         typedef Pixmap<float> GradMap;
+
+
+        class Gradient : public GradMap
+        {
+        public:
+            typedef V2D<Type>      Vertex;
+            typedef Pixmap<Vertex> Vertices;
+
+
+            explicit Gradient(const unit_t W, const unit_t H);
+            virtual ~Gradient() noexcept;
+
+
+            Vertices vtx;
+            GradMap  lmo;  //!< local maxima only
+            Type     gmax; //!< max value
+
+
+        private:
+            Y_Disable_Copy_And_Assign(Gradient);
+        };
+
+
+
+    }
+}
+
+namespace Yttrium
+{
+    namespace Ink
+    {
+        Gradient:: ~Gradient() noexcept
+        {
+        }
+
+        Gradient:: Gradient(const unit_t W, const unit_t H) :
+        GradMap(W,H),
+        vtx(W,H),
+        lmo(W,H)
+        {
+        }
+
+
+    }
+
+}
+
+
+
+#if 0
+namespace Yttrium
+{
+    namespace Ink
+    {
+
 
         class Gradient : public GradMap
         {
@@ -209,6 +264,7 @@ namespace Yttrium
     }
 
 }
+#endif
 
 
 using namespace Yttrium;
@@ -238,6 +294,7 @@ Y_UTEST(edges)
 
 
         Ink::Gradient    grad(img.w,img.h);
+#if 0
         grad.of(broker,gs);
 
         {
@@ -249,7 +306,7 @@ Y_UTEST(edges)
         grad.keepLocalMaxima(broker,lmo);
 
         fdb.save(broker,Color::Convert::ToRGBA<uint8_t>,lmo,"lmo.png",0);
-
+#endif
 
 
     }
