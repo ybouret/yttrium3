@@ -3,6 +3,7 @@
 
 #include "y/ink/filter/sobel3.hpp"
 #include "y/ink/filter/sobel5.hpp"
+#include "y/ink/filter/sobel7.hpp"
 
 using namespace Yttrium;
 
@@ -25,6 +26,13 @@ Y_UTEST(filter)
 
     sobel5y.display(std::cerr);
     sobel5x.display(std::cerr);
+
+    Ink::Filter<float> sobel7y( Y_Ink_Filter("sobel7y",Ink::Sobel7) );
+    Ink::Filter<float> sobel7x( Y_Ink_Filter_Transpose("sobel7x",Ink::Sobel7) );
+
+    sobel7y.display(std::cerr);
+    sobel7x.display(std::cerr);
+
 
 }
 Y_UDONE()

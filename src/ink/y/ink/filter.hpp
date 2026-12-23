@@ -13,34 +13,95 @@ namespace Yttrium
 {
     namespace Ink
     {
-
+        //______________________________________________________________________
+        //
+        //
+        //! Filter 2D Layout
+        //
+        //______________________________________________________________________
         typedef Field::Layout2D FilterLayout;
 
+
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! Core Filter
+        //
+        //
+        //______________________________________________________________________
         class FilterCore
         {
         public:
-            static const char * const CallSign;
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            static const char * const CallSign; //!< "Ink::Filter"
 
-            explicit FilterCore() noexcept;
-            virtual ~FilterCore() noexcept;
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+            explicit FilterCore() noexcept; //!< setup
+            virtual ~FilterCore() noexcept; //!< cleanup
 
+            //__________________________________________________________________
+            //
+            //
+            // Methods
+            //
+            //__________________________________________________________________
+
+            //! \param numItems (1+2n)^2 \return (-n,-n) to (n,n)
             static FilterLayout GetLayout(const size_t numItems);
 
 
         private:
-            Y_Disable_Copy_And_Assign(FilterCore);
+            Y_Disable_Copy_And_Assign(FilterCore); //!< discarded
         };
 
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! Filter
+        //
+        //
+        //______________________________________________________________________
         template <typename T>
         class Filter : public Field::In2D<T>,  public FilterCore
         {
         public:
-            typedef Field::In2D<T>                      FieldType;
-            typedef Keyed<const String, ArcPtr<Filter>> Handle;
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            typedef Field::In2D<T>                      FieldType; //!< alias
+            typedef Keyed<const String, ArcPtr<Filter>> Handle;    //!< alias
             using FieldType::lower;
             using FieldType::upper;
 
 
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+
+            //! setup
+            /**
+             \param fname filter name
+             \param coeff compatible coefficients
+             \param count comptible count
+             */
             template <typename UID, typename U>
             inline explicit Filter(const UID &  fname,
                                    const U *    coeff,
@@ -61,6 +122,12 @@ namespace Yttrium
 
             }
 
+            //! setup with transpose matrix
+            /**
+             \param fname filter name
+             \param coeff compatible coefficients
+             \param count comptible count
+             */
             template <typename UID, typename U>
             inline explicit Filter(const UID &  fname,
                                    const TransposeOf_ &,
@@ -82,10 +149,21 @@ namespace Yttrium
                 }
             }
 
+
             inline virtual ~Filter() noexcept {}
 
 
-            inline std::ostream & display(std::ostream &os) const
+
+            //__________________________________________________________________
+            //
+            //
+            // Methods
+            //
+            //__________________________________________________________________
+
+
+            //! display content \param os output stream
+            inline void display(std::ostream &os) const
             {
                 os << this->name << ':' << std::endl;
                 for(unit_t dy=positiveDelta;dy>=negativeDelta;--dy)
@@ -96,15 +174,14 @@ namespace Yttrium
                     }
                     os << std::endl;
                 }
-                return os;
             }
 
 
-            const unit_t positiveDelta;
-            const unit_t negativeDelta;
+            const unit_t positiveDelta; //!< lower bound
+            const unit_t negativeDelta; //!< upper bound
 
         private:
-            Y_Disable_Assign(Filter);
+            Y_Disable_Assign(Filter); //!< discarded
         };
 
 
@@ -112,8 +189,8 @@ namespace Yttrium
 
 }
 
-#define Y_Ink_Filter(NAME,CLASS)           NAME, CLASS::Coeff, CLASS::Count
-#define Y_Ink_Filter_Transpose(NAME,CLASS) NAME, TransposeOf, CLASS::Coeff, CLASS::Count
+#define Y_Ink_Filter(NAME,CLASS)           NAME, CLASS::Coeff, CLASS::Count               //!< helper
+#define Y_Ink_Filter_Transpose(NAME,CLASS) NAME, TransposeOf, CLASS::Coeff, CLASS::Count  //!< helper
 
 #endif // !Y_Ink_Filter_Included
 

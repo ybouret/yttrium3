@@ -14,7 +14,6 @@ namespace Yttrium
 
         struct Sobel5
         {
-            static const char * const Name;
             static const short int    Coeff[];
             static const size_t       Count;
         };
