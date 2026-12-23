@@ -1,4 +1,3 @@
-
 //! \file
 
 #ifndef Y_Ink_Filter_Included
@@ -150,7 +149,8 @@ namespace Yttrium
             inline explicit Filter(const U * const       coeff,
                                    const size_t          count,
                                    const FilterDirection dir) :
-            FilterCore(count)
+            FilterCore(count),
+            lines()
             {
                 assert(coeff);
                 const U & (*Get)(const U * const, const unit_t, const unit_t, const unit_t) = 0;
@@ -207,7 +207,7 @@ namespace Yttrium
             template <typename U>
             inline T apply(const Pixmap<U> &source,
                            const unit_t     x,
-                           const unit_t     y)
+                           const unit_t     y) const
             {
                 T res = 0;
                 for(const Line *line=lines.head;line;line=line->next)
@@ -222,7 +222,7 @@ namespace Yttrium
             template <typename V, typename U>
             inline void apply(const Tile      & tile,
                               Pixmap<V>       & target,
-                              const Pixmap<U> & source)
+                              const Pixmap<U> & source) const
             {
                 for(unit_t k=tile.span;k>0;--k)
                 {
@@ -265,51 +265,6 @@ namespace Yttrium
 #define Y_Ink_Filter_Transpose(CLASS) CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterTranspose
 
 
-namespace Yttrium
-{
-    namespace Ink
-    {
-
-        template <typename T>
-        class Filters
-        {
-        public:
-            typedef typename Filter<T>::Handle Handle;
-
-            inline explicit Filters(const Handle &hx,
-                                    const Handle &hy) noexcept :
-            Fx(hx),
-            Fy(hy)
-            {
-
-            }
-
-            inline Filters(const Filters &other) noexcept :
-            Fx(other.Fx),
-            Fy(other.Fy)
-            {
-            }
-
-            inline virtual ~Filters() noexcept
-            {
-
-            }
-
-            template <typename U> inline
-            V2D<T> apply(const Pixmap<U> &source, const unit_t x, const unit_t y)
-            {
-                return V2D<T>(Fx.apply(source,x,y),Fy.apply(source,x,y));
-            }
-
-
-            const Handle Fx;
-            const Handle Fy;
-        private:
-            Y_Disable_Assign(Filters);
-        };
-
-    }
-}
 
 #endif // !Y_Ink_Filter_Included
 

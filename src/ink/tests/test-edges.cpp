@@ -9,6 +9,8 @@
 #include "y/color/ramp.hpp"
 #include "y/ink/ops/convert.hpp"
 
+#include "y/ink/filters.hpp"
+#include "y/ink/filter/sobel3.hpp"
 
 namespace Yttrium
 {
@@ -23,21 +25,85 @@ namespace Yttrium
         class Gradient : public GradMap
         {
         public:
-            typedef V2D<Type>      Vertex;
-            typedef Pixmap<Vertex> Vertices;
-
+            typedef V2D<Type>                    Vertex;
+            typedef Pixmap<Vertex>               Vertices;
+            typedef Filter<Type>                 FilterType;
+            typedef Filters<Type>                FiltersType;
+            typedef typename FiltersType::Handle FiltersHandle;
 
             explicit Gradient(const unit_t W, const unit_t H);
             virtual ~Gradient() noexcept;
 
+            template <typename U>
+            inline void of(const Pixmap<U> &pxm, Broker &broker, const FiltersHandle &fh)
+            {
+                //--------------------------------------------------------------
+                // sanity check
+                //--------------------------------------------------------------
+                assert(gotSameWxH(pxm));
 
-            Vertices vtx;
-            GradMap  lmo;  //!< local maxima only
-            Type     gmax; //!< max value
 
+                //--------------------------------------------------------------
+                // prepare broker
+                //--------------------------------------------------------------
+                broker.map(*this);
+                broker.ensureLocalCaches( 1000 );
+
+                //--------------------------------------------------------------
+                // compute per tile
+                //--------------------------------------------------------------
+                broker.invoke(pxm, *this, & Gradient:: compute<U>, fh );
+
+                //--------------------------------------------------------------
+                // reduction to get max
+                //--------------------------------------------------------------
+                gmax = broker.maxAs<Type>();
+            }
+
+
+            Vertices  vtx;
+            GradMap   lmo;  //!< local maxima only
+            Type      gmax; //!< max value
+            Type      gmin; //!< min value
+            ConstType zero;
+            const Vertex zvtx;
 
         private:
             Y_Disable_Copy_And_Assign(Gradient);
+
+            //! compute gradient and local gmax
+            template <typename T>
+            inline void compute(Tile &tile, const Pixmap<T> &pxm, const FiltersHandle &fh)
+            {
+                Type             & local_gmax = (tile.as<Type>() = zero);
+                const FilterType & fx         = *(fh->Fx);
+                const FilterType & fy         = *(fh->Fy);
+
+                for(unit_t k=tile.span;k>0;--k)
+                {
+                    const Segment     s  = tile[k];
+                    const unit_t      y  = s.start.y;
+                    Vertices::Row   & v_y = vtx(y);
+                    Row             & g_y = (*this)(y);
+                    for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
+                    {
+                        ConstType dx  = fx.apply(pxm,x,y);
+                        ConstType dy  = fy.apply(pxm,x,y);
+                        ConstType g2  = dx*dx + dy*dy;
+
+                        if(g2<=zero)
+                        {
+                            v_y(x) = zvtx;
+                        }
+                        else
+                        {
+                            ConstType g = MKL::Sqrt<Type>(g2);
+                            InSituMax(local_gmax,g_y(x) = g);
+                            v_y(x) = Vertex(dx/g,dy/g);
+                        }
+                    }
+                }
+            }
         };
 
 
@@ -56,7 +122,11 @@ namespace Yttrium
         Gradient:: Gradient(const unit_t W, const unit_t H) :
         GradMap(W,H),
         vtx(W,H),
-        lmo(W,H)
+        lmo(W,H),
+        gmax(0),
+        gmin(gmax),
+        zero(gmax),
+        zvtx(zero,zero)
         {
         }
 
@@ -283,25 +353,27 @@ Y_UTEST(edges)
 
     if(argc>1)
     {
+        // load image
         const String       imgName = argv[1];
         const Ink::Image   img     = fdb.load(imgName,0);
+        fdb.save(img, "img.png", 0);
+
+        // make grayscale
         Ink::Pixmap<float> gs(img.w,img.h);
         Ink::Ops::Convert(broker,gs,Color::Convert::RGBATo<float>,img);
-
-
-        fdb.save(img, "img.png", 0);
         fdb.save(broker,Color::Convert::ToRGBA<float>,gs,"gs.png",0);
 
 
-        Ink::Gradient    grad(img.w,img.h);
-#if 0
-        grad.of(broker,gs);
+        Ink::Gradient                grad(img.w,img.h);
+        Ink::Gradient::FiltersHandle gfh = Ink::Gradient::FiltersType::Create<Ink::Sobel3>("sobel3");
+        grad.of(gs,broker,gfh);
 
         {
             const Color::RampOf<float> ramp(rampBase,0,grad.gmax);
             fdb.save(broker,ramp,grad,"grad.png",0);
         }
 
+#if 0
         Ink::Pixmap<uint8_t> lmo(img.w,img.h);
         grad.keepLocalMaxima(broker,lmo);
 
