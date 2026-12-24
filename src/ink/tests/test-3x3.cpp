@@ -32,6 +32,7 @@ Y_UTEST(3x3)
         const Ink::Image     img = IMG.load(argv[1],0);
         Ink::Pixmap<float>   gsf(img.w,img.h);
         Ink::Pixmap<uint8_t> gsu(img.w,img.h);
+        Ink::Pixmap<float>   tmpf(img.w,img.h);
 
         IMG.save(img, "img.png", 0);
 
@@ -41,18 +42,18 @@ Y_UTEST(3x3)
         Ink::Ops::Convert(broker,gsu,Color::Convert::RGBATo<uint8_t>,img);
         IMG.saveGrayScale(broker,gsu,"gsu.png",0);
 
-        for(unit_t j=0;j<img.h;++j)
-        {
-            for(unit_t i=0;i<img.w;++i)
-            {
-                c3x3(gsf,i,j);
-            }
-        }
-
+        
         Ink::Pixmap<float> out(img.w,img.h);
+
         c3x3.erode(broker,out,gsf);
         IMG.saveGrayScale(broker,out,"erode.png",0);
 
+
+        c3x3.dilate(broker,out,gsf);
+        IMG.saveGrayScale(broker,out,"dilate.png",0);
+
+        c3x3.despeckle(broker,out,gsf);
+        IMG.saveGrayScale(broker,out,"despeckle.png",0);
 
     }
 }

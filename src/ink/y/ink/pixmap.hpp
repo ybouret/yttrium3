@@ -187,7 +187,7 @@ namespace Yttrium
             template <typename U> inline
             Pixmap<T> & copy(Broker &broker, const Pixmap<U> &pxm)
             {
-                assert(gotSameWxH(pxm));
+                assert(gotSameDimensionsThan(pxm));
                 broker.invoke(*this, *this, & Pixmap<T>::copyProc<U>, pxm);
                 return *this;
             }
@@ -220,7 +220,7 @@ namespace Yttrium
             inline void copyProc(const Tile &tile, Pixmap<T> &target, const Pixmap<U> &source)
             {
                 assert(this == &target);
-                assert(target.gotSameWxH(source));
+                assert(target.gotSameDimensionsThan(source));
                 for(unit_t k=tile.span;k>0;--k)
                 {
                     const Segment                   seg = tile[k];

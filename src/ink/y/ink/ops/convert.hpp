@@ -26,7 +26,7 @@ namespace Yttrium
                          CONVERT & convert,
                          ORIGIN  & origin)
             {
-                assert( pixmap.gotSameWxH(origin)  );
+                assert( pixmap.gotSameDimensionsThan(origin)  );
                 broker(pixmap,ForEach<PIXMAP,CONVERT,ORIGIN>,convert,origin);
             }
 

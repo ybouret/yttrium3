@@ -55,7 +55,7 @@ namespace Yttrium
             return Vertex(xt,yt);
         }
 
-        bool Area:: gotSameWxH(const Area &a) const noexcept
+        bool Area:: gotSameDimensionsThan(const Area &a) const noexcept
         {
             return (w==a.w) && (h==a.h);
         }

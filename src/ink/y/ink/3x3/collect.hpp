@@ -31,82 +31,19 @@ namespace Yttrium
         
 
         template <typename T>
-        class Collect3x3 : public Metrics3x3, public CxxArray<T>
+        class Collect3x3 : public Metrics3x3
         {
         public:
 
             typedef CxxArray<T> Array;
+            static const size_t RequiredBytes = sizeof(T) * Count;
 
             inline explicit Collect3x3() :
-            Metrics3x3(),
-            Array(Count)
+            Metrics3x3()
             {
             }
             
             inline virtual ~Collect3x3() noexcept {}
-
-
-            template <typename U>
-            void operator()(const Pixmap<U> &source,
-                            const unit_t     x,
-                            const unit_t     y)
-            {
-                assert(source.contains(x,y));
-
-                Array &      data = *this;
-                size_t       i    = 0;
-                const unit_t xm   = x-1;
-                const unit_t xp   = x+1;
-                {
-                    const typename Pixmap<U>::Row &src = source[y-1];
-                    data[++i] = src[xm];
-                    data[++i] = src(x);
-                    data[++i] = src[xp];
-                }
-
-                {
-                    const typename Pixmap<U>::Row &src = source(y);
-                    data[++i] = src[xm];
-                    data[++i] = src(x);
-                    data[++i] = src[xp];
-                }
-
-                {
-                    const typename Pixmap<U>::Row &src = source[y+1];
-                    data[++i] = src[xm];
-                    data[++i] = src(x);
-                    data[++i] = src[xp];
-                }
-
-                assert(Count==i);
-            }
-
-            inline T getMin() const
-            {
-                const Array &data = *this;
-                T res = data[Count];
-                for(size_t i=Count-1;i>0;--i)
-                    InSituMin(res,data[i]);
-                return res;
-            }
-
-            inline T getMax() const
-            {
-                const Array &data = *this;
-                T res = data[Count];
-                for(size_t i=Count-1;i>0;--i)
-                    InSituMax(res,data[i]);
-                return res;
-            }
-
-            inline Collect3x3 & sort() {
-                Core::HSort::Increasing( &(*this)[1], Count);
-            }
-
-            inline T getMedian()
-            {
-                return sort()[Median];
-            }
 
 
 
@@ -116,8 +53,11 @@ namespace Yttrium
                             const Pixmap<V> & source,
                             METHOD            method)
             {
+                assert(target.gotSameDimensionsThan(source));
                 typedef Run<U,V,METHOD> Stub;
                 Stub stub = { this, &source, method };
+                broker.map(target);
+                broker.ensureLocalCaches(RequiredBytes);
                 broker.invoke(target, stub,  & Stub::call);
             }
 
@@ -130,19 +70,99 @@ namespace Yttrium
                 self(broker,target,source, & Collect3x3::getMin);
             }
 
-
             template <typename U, typename V> inline
-            void close(Broker          & broker,
-                       Pixmap<U>       & target,
-                       const Pixmap<V> & source)
+            void dilate(Broker          & broker,
+                        Pixmap<U>       & target,
+                        const Pixmap<V> & source)
             {
                 Collect3x3 &self = *this;
                 self(broker,target,source, & Collect3x3::getMax);
             }
 
+            template <typename U, typename V> inline
+            void despeckle(Broker          & broker,
+                           Pixmap<U>       & target,
+                        const Pixmap<V> & source)
+            {
+                Collect3x3 &self = *this;
+                self(broker,target,source, & Collect3x3::getMedian);
+            }
+
+
+
 
         private:
             Y_Disable_Copy_And_Assign(Collect3x3);
+
+            //! load data on allocated tile
+            template <typename U>
+            void operator()(Tile            &tile,
+                            const Pixmap<U> &source,
+                            const unit_t     x,
+                            const unit_t     y)
+            {
+                assert(source.contains(x,y));
+                assert(tile.entry);
+                assert(tile.bytes>=RequiredBytes);
+
+                T *          data = static_cast<T *>(tile.entry);
+                const unit_t xm   = x-1;
+                const unit_t xp   = x+1;
+                {
+                    const typename Pixmap<U>::Row &src = source[y-1];
+                    *(data++) = src[xm];
+                    *(data++) = src(x);
+                    *(data++) = src[xp];
+                }
+
+                {
+                    const typename Pixmap<U>::Row &src = source(y);
+                    *(data++) = src[xm];
+                    *(data++) = src(x);
+                    *(data++) = src[xp];
+                }
+
+                {
+                    const typename Pixmap<U>::Row &src = source[y+1];
+                    *(data++) = src[xm];
+                    *(data++) = src(x);
+                    *(data++) = src[xp];
+                }
+
+            }
+
+            inline T getMin(const Tile &tile) const
+            {
+                assert(tile.entry);
+                assert(tile.bytes>=RequiredBytes);
+                const T * data = static_cast<const T *>(tile.entry);
+                T         res = *(data++);
+                for(size_t i=Count-1;i>0;--i)
+                    InSituMin(res,*(data++));
+                return res;
+            }
+
+            inline T getMax(const Tile &tile) const
+            {
+                assert(tile.entry);
+                assert(tile.bytes>=RequiredBytes);
+                const T * data = static_cast<const T *>(tile.entry);
+                T         res = *(data++);
+                for(size_t i=Count-1;i>0;--i)
+                    InSituMax(res,*(data++));
+                return res;
+            }
+
+
+            inline T getMedian(Tile &tile)
+            {
+                assert(tile.entry);
+                assert(tile.bytes>=RequiredBytes);
+                T * data = static_cast<T *>(tile.entry);
+                Core::HSort::Increasing(data,Count);
+                return data[Median];
+            }
+
             template <typename U, typename V, typename METHOD>
             struct Run
             {
@@ -163,7 +183,7 @@ namespace Yttrium
                      const Pixmap<V> & source,
                      METHOD            method)
             {
-                assert( target.gotSameWxH(source) );
+                assert( target.gotSameDimensionsThan(source) );
                 assert(method);
 
                 Collect3x3 &self = *this;
@@ -174,8 +194,8 @@ namespace Yttrium
                     typename Pixmap<U>::Row       &tgt = target(y);
                     for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
                     {
-                        self(source,x,y);
-                        tgt(x) = (self.*method)();
+                        self(tile,source,x,y);
+                        tgt(x) = (self.*method)(tile);
                     }
                 }
             }
