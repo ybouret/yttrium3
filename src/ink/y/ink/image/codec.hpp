@@ -67,6 +67,13 @@ namespace Yttrium
             Image load( const String &,     const Options * const)               const; //!< \return load alias
             Image load( const char * const, const Options * const)               const; //!< \return load alias
 
+            //! helper to save and reload
+            /**
+             \param image original image
+             \param fileName output file name
+             \param options optional options
+             \return saved and reloaded image
+             */
             template <typename FILENAME> inline
             Image saveAndReload(const Image           & image,
                                 const FILENAME        & fileName,

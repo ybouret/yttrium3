@@ -48,10 +48,8 @@ namespace Yttrium
 
             }
 
-            //! cleanup
-            virtual ~Format() noexcept;
-
-            Y_OSTREAM_PROTO(Format);
+            virtual ~Format() noexcept;//!< cleanup
+            Y_OSTREAM_PROTO(Format);   //!< display
 
             //__________________________________________________________________
             //

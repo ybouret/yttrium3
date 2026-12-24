@@ -11,10 +11,11 @@ namespace Yttrium
     namespace Ink
     {
 
+        //! Sobel 3x3 Filter
         struct Sobel3
         {
-            static const short int    Coeff[];
-            static const size_t       Count;
+            static const short int    Coeff[]; //!< coefficients
+            static const size_t       Count;   //!< 9
         };
     }
 

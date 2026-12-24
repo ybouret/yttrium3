@@ -1,0 +1,93 @@
+#include "y/ink/edges/gradient.hpp"
+#include "y/mkl/numeric.hpp"
+#include "y/ink/ops/for-each.hpp"
+#include "y/ink/histogram/otsu.hpp"
+#include <cstring>
+
+namespace Yttrium
+{
+    namespace Ink
+    {
+        Gradient:: ~Gradient() noexcept
+        {
+        }
+
+        Gradient:: Gradient(const unit_t W, const unit_t H) :
+        GradMap(W,H),
+        vtx(W,H),
+        gmax(0),
+        gmin(gmax),
+        zero(gmax),
+        half(MKL::Numeric<Type>::HALF),
+        _256(256),
+        zvtx(zero,zero)
+        {
+        }
+
+
+        uint8_t Gradient:: keepLocalMaxima(Broker    & broker,
+                                           LMO_Map   & lmo,
+                                           Histogram & H)
+        {
+            H.ldz();
+            broker.invoke(lmo, *this, & Gradient::keepLMO );
+            for(size_t i=broker->size();i>0;--i)
+                H.merge( static_cast<const freq_t*>(broker.sub(i).entry) );
+            return Otsu::Threshold(H);
+        }
+
+        void Gradient:: keepLMO(Tile &tile, LMO_Map &lmo)
+        {
+            assert(tile.entry);
+            assert(tile.bytes>=Histogram::SizeOfBins);
+            freq_t * const freq = static_cast<freq_t*>(tile.entry);
+            memset(freq,0,Histogram::SizeOfBins);
+
+            if(gmax<=zero) {
+                Ops::ForEach(tile,lmo,LDZ<LMO_Map::Type>);
+                return;
+            }
+
+            const Type scal = _256/gmax;
+            for(unit_t k=tile.span;k>0;--k)
+            {
+                const Segment          s   = tile[k];
+                const unit_t           y   = s.start.y;
+                const Vertices::Row  & v_y = vtx(y);
+                Row                  & g_y = (*this)(y);
+                Pixmap<uint8_t>::Row & l_y = lmo(y);
+
+                for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
+                {
+                    ConstType    g0 = g_y(x);
+                    const Vertex u  = v_y(x);
+                    const int    dx = (int)floor(u.x+half);
+                    const int    dy = (int)floor(u.y+half);
+
+                    // scan forward point
+                    {
+                        const Type probe = (*this)[y+dy][x+dx];
+                        if(probe>=g0) goto DROP;
+                    }
+
+                    // scan reverse point
+                    {
+                        const Type probe = (*this)[y-dy][x-dx];
+                        if(probe>=g0) goto DROP;
+                    }
+
+                    // local maxima
+                    ++freq[l_y(x) = (uint8_t) std::floor(g0*scal+half)];
+                    continue;
+
+                DROP:
+                    l_y(x) = zero;
+                }
+
+            }
+        }
+
+
+    }
+
+}
