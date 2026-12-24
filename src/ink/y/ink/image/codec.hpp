@@ -9,6 +9,7 @@
 #include "y/ink/ops/convert.hpp"
 #include "y/ink/ops/min-max.hpp"
 #include "y/color/ramp.hpp"
+#include "y/color/conversion.hpp"
 
 namespace Yttrium
 {
@@ -162,6 +163,16 @@ namespace Yttrium
             {
                 const IndexToRGBA toRGBA = { &colorMap };
                 save(broker,toRGBA,pixmap,fileName,options);
+            }
+
+            //! save gray scale
+            template <typename FILENAME, typename T>
+            inline void saveGrayScale(Broker          &     broker,
+                                      const Pixmap<T> &     pixmap,
+                                      const FILENAME  &     fileName,
+                                      const Options * const options) const
+            {
+                save(broker, Color::Convert::ToRGBA<T>, pixmap, fileName,options);
             }
 
 

@@ -12,6 +12,7 @@ Y_UTEST(bitmap)
 Y_UTEST(pixmap)
 Y_UTEST(hist)
 Y_UTEST(filter)
+Y_UTEST(3x3)
 
 Y_UTEST(format:bmp)
 Y_UTEST(format:png)

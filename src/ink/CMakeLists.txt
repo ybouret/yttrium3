@@ -19,6 +19,7 @@ y/ink/image/format/pnm
 y/ink/ops
 y/ink/broker
 y/ink/filter
+y/ink/3x3
 )
 
 add_subdirectory(tests)
