@@ -1,43 +1,20 @@
 #include "y/ink/image/formats.hpp"
-#include "y/core/rand.hpp"
-#include "y/utest/run.hpp"
-
 #include "y/ink/edges/gradient.hpp"
-
-
 #include "y/color/conversion.hpp"
-
 #include "y/color/ramp.hpp"
 #include "y/ink/ops/convert.hpp"
-
 #include "y/ink/filter/sobel3.hpp"
 #include "y/ink/filter/sobel5.hpp"
 #include "y/ink/filter/sobel7.hpp"
+#include "y/color/x11.hpp"
+#include "y/stream/libc/output.hpp"
 
-#include "y/ink/histogram.hpp"
-#include "y/mkl/numeric.hpp"
-#include <cstring>
+#include "y/ink/3x3/collect.hpp"
 
-namespace Yttrium
-{
-    namespace Ink
-    {
-
-
-
-        
-
-
-
-    }
-}
-
-
+#include "y/utest/run.hpp"
 
 using namespace Yttrium;
 
-#include "y/color/x11.hpp"
-#include "y/stream/libc/output.hpp"
 
 Y_UTEST(edges)
 {
@@ -85,7 +62,7 @@ Y_UTEST(edges)
 
         grad.threshold(broker,lmo,threshold/2,threshold);
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
-
+        
 
 
     }
