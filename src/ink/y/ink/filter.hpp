@@ -14,11 +14,16 @@ namespace Yttrium
 {
     namespace Ink
     {
-
+        //______________________________________________________________________
+        //
+        //
+        //! Helper to setup filter
+        //
+        //______________________________________________________________________
         enum FilterDirection
         {
-            FilterStraight,
-            FilterTranspose
+            FilterStraight, //!< use filter coefficient (should be Y-direction)
+            FilterTranspose //!< use transpose coefficients (should be X-direction)
         };
 
         //______________________________________________________________________
@@ -89,11 +94,16 @@ namespace Yttrium
             //__________________________________________________________________
             typedef ArcPtr< Filter > Handle; //!< alias
 
+            //__________________________________________________________________
+            //
+            //! single coefficient
+            //__________________________________________________________________
             class Coef : public Object
             {
             public:
-                typedef CxxPoolOf<Coef> Pool;
+                typedef CxxPoolOf<Coef> Pool; //!< alias
 
+                //! setup \param dx position \param cf value
                 inline explicit Coef(const unit_t dx, const T cf) :
                 Object(),
                 delta(dx),
@@ -101,19 +111,26 @@ namespace Yttrium
                 next(0)
                 {}
 
+                //! cleanup
                 inline virtual ~Coef() noexcept {}
 
-                const unit_t delta;
-                const T      value;
-                Coef *       next;
+                const unit_t delta; //!< x-position
+                const T      value; //!< value
+                Coef *       next;  //!< for pool
 
             private:
-                Y_Disable_Copy_And_Assign(Coef);
+                Y_Disable_Copy_And_Assign(Coef); //!< discarded
             };
 
+            //__________________________________________________________________
+            //
+            //! single line
+            //__________________________________________________________________
             class Line : public Object, public Coef::Pool
             {
             public:
+
+                //! setup \param dy y-position
                 inline explicit Line(const unit_t dy) noexcept :
                 Object(),
                 Coef::Pool(),
@@ -122,13 +139,14 @@ namespace Yttrium
                 {
                 }
 
+                //! cleanup
                 inline virtual ~Line() noexcept {}
 
-                const unit_t delta;
-                Line *       next;
+                const unit_t delta; //!< y-position
+                Line *       next;  //!< for pool
 
             private:
-                Y_Disable_Copy_And_Assign(Line);
+                Y_Disable_Copy_And_Assign(Line); //!< discarde
             };
 
 
@@ -140,10 +158,11 @@ namespace Yttrium
             //__________________________________________________________________
 
 
-            //! setup
+            //! setup and compile coefficients
             /**
              \param coeff compatible coefficients
-             \param count comptible count
+             \param count compatible count
+             \param dir   direction to build for
              */
             template <typename U>
             inline explicit Filter(const U * const       coeff,
@@ -177,7 +196,7 @@ namespace Yttrium
 
 
 
-
+            //! cleanup
             inline virtual ~Filter() noexcept {}
 
 
@@ -190,7 +209,7 @@ namespace Yttrium
             //__________________________________________________________________
 
 
-            //! display content \param os output stream
+            //! display content \param os output stream \param fmt optional field format width
             inline void display(std::ostream &os, const unsigned fmt=2) const
             {
                 for(const Line *line=lines.head;line;line=line->next)
@@ -204,6 +223,13 @@ namespace Yttrium
                 }
             }
 
+            //! apply filter around a pixel
+            /**
+             \param source source pixmap
+             \param x x position
+             \param y y position
+             \return filter result
+             */
             template <typename U>
             inline T apply(const Pixmap<U> &source,
                            const unit_t     x,
@@ -219,6 +245,13 @@ namespace Yttrium
                 return res;
             }
 
+
+            //! appy filter on a tile
+            /**
+             \param tile working tile
+             \param target target pixmap
+             \param source source pixmap
+             */
             template <typename V, typename U>
             inline void apply(const Tile      & tile,
                               Pixmap<V>       & target,
@@ -235,12 +268,18 @@ namespace Yttrium
             }
 
 
-
-            const CxxPoolOf<Line> lines;
+            //__________________________________________________________________
+            //
+            //
+            // Members
+            //
+            //__________________________________________________________________
+            const CxxPoolOf<Line> lines; //!< compiled lines
 
         private:
             Y_Disable_Assign(Filter); //!< discarded
 
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
             template <typename U> static inline
             const U & GetStraight(const U * coeff, const unit_t i, const unit_t j, const unit_t w) noexcept
             {
@@ -254,6 +293,7 @@ namespace Yttrium
                 assert(coeff);
                 return coeff[i*w+j];
             }
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
         };
 
 
@@ -261,8 +301,8 @@ namespace Yttrium
 
 }
 
-#define Y_Ink_Filter_Straight(CLASS)  CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterStraight
-#define Y_Ink_Filter_Transpose(CLASS) CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterTranspose
+#define Y_Ink_Filter_Straight(CLASS)  CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterStraight  //!< helper
+#define Y_Ink_Filter_Transpose(CLASS) CLASS::Coeff, CLASS::Count, Yttrium::Ink::FilterTranspose //!< helper
 
 
 

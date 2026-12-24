@@ -165,6 +165,7 @@ namespace Yttrium
                 return (*this)(p.y)(p.x);
             }
 
+            //! pixel wise comparison \param rhs compatible pixmap \return true iff all pixels match
             template <typename U> inline
             bool isEqualTo(const Pixmap<U> &rhs) const
             {
@@ -192,6 +193,7 @@ namespace Yttrium
                 return *this;
             }
 
+            //! set \param broker broker \param source pixel value \return *this*
             template <typename U> inline
             Pixmap<T> & ld(Broker &broker, U &source)
             {
@@ -252,6 +254,7 @@ namespace Yttrium
 #endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
         };
 
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
         template <typename T, typename U>
         bool operator==(const Pixmap<T> &lhs, const Pixmap<U> &rhs)
         {
@@ -263,7 +266,7 @@ namespace Yttrium
         {
             return !lhs.isEqualTo(rhs);
         }
-
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
 
     }
 

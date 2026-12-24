@@ -38,9 +38,9 @@ namespace Yttrium
             typedef Filters<Type>                FiltersType;   //!< alias
             typedef typename FiltersType::Handle FiltersHandle; //!< alias
             typedef Histogram::freq_t            freq_t;        //!< alias
-            static const uint8_t                 None = 0;
-            static const uint8_t                 Weak = 127;
-            static const uint8_t                 Full = 255;
+            static const uint8_t                 None = 0;      //!< below lower threshold
+            static const uint8_t                 Weak = 127;    //!< between thresholds
+            static const uint8_t                 Full = 255;    //!< above upper threshold
 
 
 
@@ -103,6 +103,13 @@ namespace Yttrium
                                     LMO_Map   & lmo,
                                     Histogram & H);
 
+            //! apply thresholding to local maxima
+            /**
+             \param broker broker
+             \param lmo    local maxima map
+             \param lower  lower threshold
+             \param upper  upper threshold
+             */
             void    threshold(Broker      & broker,
                               LMO_Map     & lmo,
                               const uint8_t lower,

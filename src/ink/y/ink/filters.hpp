@@ -13,13 +13,40 @@ namespace Yttrium
     namespace Ink
     {
 
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! Named Pair of Filters
+        //
+        //
+        //______________________________________________________________________
         template <typename T>
         class Filters : public CountedObject
         {
         public:
-            typedef typename Filter<T>::Handle      FilterHandle;
-            typedef Keyed<String, ArcPtr<Filters> > Handle;
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            typedef typename Filter<T>::Handle      FilterHandle; //!< alias
+            typedef Keyed<String, ArcPtr<Filters> > Handle;       //!< alias
 
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+
+            //! setup
+            /**
+             \param hi identifier
+             \param hx filter for x-direction
+             \param hy filter for y-direction
+             */
             inline explicit Filters(const Identifier   &hi,
                                     const FilterHandle &hx,
                                     const FilterHandle &hy) noexcept :
@@ -31,6 +58,7 @@ namespace Yttrium
 
             }
 
+            //! duplicate \param other other filters
             inline Filters(const Filters &other) noexcept :
             CountedObject(),
             id(other.id),
@@ -39,19 +67,26 @@ namespace Yttrium
             {
             }
 
+            //! cleanup
             inline virtual ~Filters() noexcept
             {
-
             }
 
+            //__________________________________________________________________
+            //
+            //
+            // Methods
+            //
+            //__________________________________________________________________
+
+            //! \return name
             inline const String & key() const noexcept { return *id; }
-
-            template <typename U> inline
-            V2D<T> apply(const Pixmap<U> &source, const unit_t x, const unit_t y)
-            {
-                return V2D<T>(Fx.apply(source,x,y),Fy.apply(source,x,y));
-            }
-
+            
+            //! create new filters with CLASS::Coeff and CLASS::Count
+            /**
+             \param name identifier
+             \return newly created filters
+             */
             template <typename CLASS>
             static inline Filters * Create(const String &name)
             {
@@ -61,6 +96,7 @@ namespace Yttrium
                 return new Filters(myId,myFx,myFy);
             }
 
+            //! alias \param name identfier
             template <typename CLASS>
             static inline Filters * Create(const char * const name)
             {
@@ -68,13 +104,18 @@ namespace Yttrium
                 return Create<CLASS>(_);
             }
 
-
-            const Identifier   id;
-            const FilterHandle Fx;
-            const FilterHandle Fy;
+            //__________________________________________________________________
+            //
+            //
+            // Members
+            //
+            //__________________________________________________________________
+            const Identifier   id; //!< identifier
+            const FilterHandle Fx; //!< x-direction filter
+            const FilterHandle Fy; //!< y-direction filter
 
         private:
-            Y_Disable_Assign(Filters);
+            Y_Disable_Assign(Filters); //!< discarded
         };
 
     }
