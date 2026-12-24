@@ -37,25 +37,32 @@ Y_UTEST(3x3)
         IMG.save(img, "img.png", 0);
 
         Ink::Ops::Convert(broker,gsf,Color::Convert::RGBATo<float>,img);
-        IMG.saveGrayScale(broker,gsf,"gsf.png",0);
+        IMG.saveGrayScale(broker,gsf,"img-gsf.png",0);
 
         Ink::Ops::Convert(broker,gsu,Color::Convert::RGBATo<uint8_t>,img);
-        IMG.saveGrayScale(broker,gsu,"gsu.png",0);
+        IMG.saveGrayScale(broker,gsu,"img-gsu.png",0);
 
-        
+
         Ink::Pixmap<float> out(img.w,img.h);
 
         c3x3.erode(broker,out,gsf);
-        IMG.saveGrayScale(broker,out,"erode.png",0);
+        IMG.saveGrayScale(broker,out,"img-erode.png",0);
 
 
         c3x3.dilate(broker,out,gsf);
-        IMG.saveGrayScale(broker,out,"dilate.png",0);
+        IMG.saveGrayScale(broker,out,"img-dilate.png",0);
 
         c3x3.despeckle(broker,out,gsf);
-        IMG.saveGrayScale(broker,out,"despeckle.png",0);
+        IMG.saveGrayScale(broker,out,"img-despeckle.png",0);
+
+        c3x3.close(broker,out,gsf,tmpf);
+        IMG.saveGrayScale(broker,out,"img-close.png",0);
+
+        c3x3.open(broker,out,gsf,tmpf);
+        IMG.saveGrayScale(broker,out,"img-open.png",0);
 
     }
+
 }
 Y_UDONE()
 

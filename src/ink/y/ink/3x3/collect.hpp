@@ -28,7 +28,7 @@ namespace Yttrium
             Y_Disable_Copy_And_Assign(Metrics3x3);
         };
 
-        
+
 
         template <typename T>
         class Collect3x3 : public Metrics3x3
@@ -42,7 +42,7 @@ namespace Yttrium
             Metrics3x3()
             {
             }
-            
+
             inline virtual ~Collect3x3() noexcept {}
 
 
@@ -82,11 +82,35 @@ namespace Yttrium
             template <typename U, typename V> inline
             void despeckle(Broker          & broker,
                            Pixmap<U>       & target,
-                        const Pixmap<V> & source)
+                           const Pixmap<V> & source)
             {
                 Collect3x3 &self = *this;
                 self(broker,target,source, & Collect3x3::getMedian);
             }
+
+            template <typename U, typename V> inline
+            void close(Broker          & broker,
+                       Pixmap<U>       & target,
+                       const Pixmap<V> & source,
+                       Pixmap<U>       & tmp)
+            {
+                dilate(broker,tmp,source);
+                erode(broker,target,tmp);
+            }
+
+            template <typename U, typename V> inline
+            void open(Broker          & broker,
+                      Pixmap<U>       & target,
+                      const Pixmap<V> & source,
+                      Pixmap<U>       & tmp)
+            {
+                erode(broker,tmp,source);
+                dilate(broker,target,tmp);
+            }
+
+
+
+
 
 
 
