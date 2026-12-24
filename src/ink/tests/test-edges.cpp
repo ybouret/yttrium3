@@ -75,14 +75,18 @@ Y_UTEST(edges)
         Ink::LMO_Map   lmo(img.w,img.h);
         Ink::Histogram H;
         const uint8_t threshold = grad.keepLocalMaxima(broker,lmo,H);
-
         std::cerr << "threshold = " << unsigned(threshold) << std::endl;
 
-        IMG.save(broker,Color::Convert::ToRGBA<uint8_t>,lmo,"img-lmo.png",0);
+        IMG.saveGrayScale(broker,lmo,"img-lmo.png",0);
         {
             OutputFile fp("img-hist.txt");
             H.save(fp);
         }
+
+        grad.threshold(broker,lmo,threshold/2,threshold);
+        IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
+
+
 
     }
 

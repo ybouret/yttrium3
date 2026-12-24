@@ -24,9 +24,7 @@ Y_UTEST(3x3)
 
     Ink::Collect3x3<float> c3x3;
 
-    std::cerr << "Count="  << Ink::Metrics3x3::Count << std::endl;
-    std::cerr << "Median=" << Ink::Metrics3x3::Count/2 << std::endl;
-
+    
     if(argc>1)
     {
         const Ink::Image     img = IMG.load(argv[1],0);

@@ -13,6 +13,8 @@ namespace Yttrium
         typedef Pixmap<float>   GradMap; //!< Gradient Intensity Map
         typedef Pixmap<uint8_t> LMO_Map; //!< Local Maxima Only  Map
 
+
+
         //______________________________________________________________________
         //
         //
@@ -36,6 +38,10 @@ namespace Yttrium
             typedef Filters<Type>                FiltersType;   //!< alias
             typedef typename FiltersType::Handle FiltersHandle; //!< alias
             typedef Histogram::freq_t            freq_t;        //!< alias
+            static const uint8_t                 None = 0;
+            static const uint8_t                 Weak = 127;
+            static const uint8_t                 Full = 255;
+
 
 
             //__________________________________________________________________
@@ -96,7 +102,12 @@ namespace Yttrium
             uint8_t keepLocalMaxima(Broker    & broker,
                                     LMO_Map   & lmo,
                                     Histogram & H);
-            
+
+            void    threshold(Broker      & broker,
+                              LMO_Map     & lmo,
+                              const uint8_t lower,
+                              const uint8_t upper);
+
 
             //__________________________________________________________________
             //
@@ -148,7 +159,9 @@ namespace Yttrium
             }
 
             template <typename T> static void LDZ(T &pixel) { pixel = 0; }
-            void keepLMO(Tile &tile, LMO_Map &lmo);
+            void keepLMO(Tile &, LMO_Map&);
+            void codeLMO(Tile &, LMO_Map&, const uint8_t &, const uint8_t &);
+
 #endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
         };
 

@@ -88,6 +88,39 @@ namespace Yttrium
         }
 
 
+        void Gradient:: codeLMO(Tile          & tile,
+                                LMO_Map       & lmo,
+                                const uint8_t & lower,
+                                const uint8_t & upper)
+        {
+            for(unit_t k=tile.span;k>0;--k)
+            {
+                const Segment          s   = tile[k];
+                const unit_t           y   = s.start.y;
+                Pixmap<uint8_t>::Row & l_y = lmo(y);
+                for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
+                {
+                    uint8_t & value = l_y(x);
+                    if(value<lower) { value = None; continue; }
+                    if(value<upper) { value = Weak; continue; }
+                    value = Full;
+                }
+            }
+        }
+
+
+        void Gradient:: threshold(Broker      & broker,
+                                  LMO_Map     & lmo,
+                                  const uint8_t lower,
+                                  const uint8_t upper)
+        {
+            assert(lower<=upper);
+            broker.map(lmo);
+            broker.invoke(lmo, *this, & Gradient::codeLMO, lower, upper);
+
+        }
+
+
     }
 
 }
