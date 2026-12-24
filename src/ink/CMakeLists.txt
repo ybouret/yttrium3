@@ -20,6 +20,7 @@ y/ink/ops
 y/ink/broker
 y/ink/filter
 y/ink/3x3
+y/ink/edges
 )
 
 add_subdirectory(tests)
