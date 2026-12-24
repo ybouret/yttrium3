@@ -29,7 +29,7 @@ namespace Yttrium
 
             static const X11     Table[]; //!< database
             static const size_t  Count;   //!< num colors
-            static RGBA<uint8_t> Get(Random::CoinFlip &) noexcept;
+            static RGBA<uint8_t> Get(Random::CoinFlip &) noexcept; //!< \return random but Y_Black
         };
     }
 }

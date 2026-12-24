@@ -4,7 +4,6 @@
 #define Y_Ink_3x3_Collect_Included 1
 
 #include "y/ink/pixmap.hpp"
-#include "y/container/cxx/array.hpp"
 #include "y/core/min.hpp"
 #include "y/core/max.hpp"
 #include "y/core/hsort.hpp"
@@ -14,39 +13,85 @@ namespace Yttrium
     namespace Ink
     {
 
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! metrics for 3x3 operations
+        //
+        //
+        //______________________________________________________________________
         class Metrics3x3
         {
         public:
-            static const unit_t Width  = 3;
-            static const unit_t Count  = Width*Width;
-            static const unit_t Median = Count/2;
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            static const unit_t Width  = 3;            //!< width
+            static const unit_t Count  = Width*Width;  //!< count
+            static const unit_t Median = Count/2;      //!< median position
 
-            explicit Metrics3x3() noexcept;
-            virtual ~Metrics3x3() noexcept;
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+            explicit Metrics3x3() noexcept; //!< setup
+            virtual ~Metrics3x3() noexcept; //!< cleanup
 
         private:
-            Y_Disable_Copy_And_Assign(Metrics3x3);
+            Y_Disable_Copy_And_Assign(Metrics3x3); //!< discarded
         };
 
 
-
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! Collect 3x3 operations
+        //
+        //
+        //______________________________________________________________________
         template <typename T>
         class Collect3x3 : public Metrics3x3
         {
         public:
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            static const size_t RequiredBytes = sizeof(T) * Count; //!< bytes for operations
 
-            typedef CxxArray<T> Array;
-            static const size_t RequiredBytes = sizeof(T) * Count;
-
-            inline explicit Collect3x3() :
-            Metrics3x3()
-            {
-            }
-
-            inline virtual ~Collect3x3() noexcept {}
-
+            //__________________________________________________________________
+            //
+            //
+            // C++
+            //
+            //__________________________________________________________________
+            inline explicit Collect3x3() : Metrics3x3() {} //!< setup
+            inline virtual ~Collect3x3() noexcept       {} //!< cleanup
 
 
+            //__________________________________________________________________
+            //
+            //
+            // Methods
+            //
+            //__________________________________________________________________
+
+            //! entry point for this->method(tile)
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             \param method one of this methods
+             */
             template <typename U, typename V, typename METHOD> inline
             void operator()(Broker          & broker,
                             Pixmap<U>       & target,
@@ -61,6 +106,12 @@ namespace Yttrium
                 broker.invoke(target, stub,  & Stub::call);
             }
 
+            //! erode source into target
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             */
             template <typename U, typename V> inline
             void erode(Broker          & broker,
                        Pixmap<U>       & target,
@@ -70,6 +121,12 @@ namespace Yttrium
                 self(broker,target,source, & Collect3x3::getMin);
             }
 
+            //! dilate source into target
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             */
             template <typename U, typename V> inline
             void dilate(Broker          & broker,
                         Pixmap<U>       & target,
@@ -79,6 +136,12 @@ namespace Yttrium
                 self(broker,target,source, & Collect3x3::getMax);
             }
 
+            //! despeckle source into target
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             */
             template <typename U, typename V> inline
             void despeckle(Broker          & broker,
                            Pixmap<U>       & target,
@@ -88,6 +151,13 @@ namespace Yttrium
                 self(broker,target,source, & Collect3x3::getMedian);
             }
 
+            //! close source into target
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             \param tmp    temporary pixmap
+             */
             template <typename U, typename V> inline
             void close(Broker          & broker,
                        Pixmap<U>       & target,
@@ -98,6 +168,13 @@ namespace Yttrium
                 erode(broker,target,tmp);
             }
 
+            //! open source into target
+            /**
+             \param broker broker
+             \param target target pixmap
+             \param source source pixmap
+             \param tmp    temporary pixmap
+             */
             template <typename U, typename V> inline
             void open(Broker          & broker,
                       Pixmap<U>       & target,
@@ -109,15 +186,10 @@ namespace Yttrium
             }
 
 
-
-
-
-
-
-
         private:
-            Y_Disable_Copy_And_Assign(Collect3x3);
+            Y_Disable_Copy_And_Assign(Collect3x3); //!< discarded
 
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
             //! load data on allocated tile
             template <typename U>
             void operator()(Tile            &tile,
@@ -223,6 +295,7 @@ namespace Yttrium
                     }
                 }
             }
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
 
         };
 
