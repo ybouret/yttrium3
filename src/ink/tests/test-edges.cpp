@@ -16,6 +16,7 @@
 
 #include "y/ink/histogram.hpp"
 #include "y/mkl/numeric.hpp"
+#include <cstring>
 
 namespace Yttrium
 {
