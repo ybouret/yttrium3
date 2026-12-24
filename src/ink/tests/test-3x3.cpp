@@ -51,7 +51,7 @@ Y_UTEST(3x3)
 
         Ink::Pixmap<float> out(img.w,img.h);
         c3x3.erode(broker,out,gsf);
-        IMG.saveGrayScale(broker,gsf,"erode.png",0);
+        IMG.saveGrayScale(broker,out,"erode.png",0);
 
 
     }
