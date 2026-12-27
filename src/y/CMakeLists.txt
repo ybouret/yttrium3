@@ -19,6 +19,7 @@ add_subdirectory(jbig)
 add_subdirectory(jpeg)
 add_subdirectory(png)
 add_subdirectory(tiff)
+add_subdirectory(lzo)
 
 cmake_print_variables(third_party_list)
 
