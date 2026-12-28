@@ -139,12 +139,23 @@ namespace Yttrium
                                 const uint8_t & lower,
                                 const uint8_t & upper)
         {
+
+            //------------------------------------------------------------------
+            //
+            // initialize region
+            //
+            //------------------------------------------------------------------
             assert(tile.entry);
             assert(tile.bytes>=sizeof(Region));
 
             Region &reg = *static_cast<Region*>(tile.entry);
             reg.setEmptyFrom(lmo);
 
+            //------------------------------------------------------------------
+            //
+            // loop over tile
+            //
+            //------------------------------------------------------------------
             for(unit_t k=tile.span;k>0;--k)
             {
                 const Segment          s   = tile[k];
@@ -168,10 +179,20 @@ namespace Yttrium
                                   const uint8_t lower,
                                   const uint8_t upper)
         {
+            //------------------------------------------------------------------
+            //
+            // loop over tiles
+            //
+            //------------------------------------------------------------------
             assert(lower<=upper);
             broker.map(lmo);
             broker.invoke(lmo, *this, & Gradient::codeLMO, lower, upper);
 
+            //------------------------------------------------------------------
+            //
+            // build global search region
+            //
+            //------------------------------------------------------------------
             Region region;
             region.setEmptyFrom(lmo);
             for(size_t i=broker->size();i>0;--i)

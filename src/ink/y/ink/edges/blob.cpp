@@ -54,7 +54,7 @@ namespace Yttrium
                     const Point p = origin + Blob::Delta[i];
 
                     // check in area
-                    if(idxmap.contains(p))
+                    if(!idxmap.contains(p))
                         continue;
 
                     // check unused
@@ -76,7 +76,7 @@ namespace Yttrium
         Blob * Blob:: Build(const size_t            blobid,
                             const PCache          & pcache,
                             IdxMap                & idxmap,
-                            const Point           & origin,
+                            const Point             origin,
                             const Pixmap<uint8_t> & pixmap)
         {
 
@@ -88,6 +88,7 @@ namespace Yttrium
 
             // initialize blob
             AutoPtr<Blob> blob = new Blob(blobid,pcache);
+            std::cerr << "blob#" << blob->indx << " is created..." << std::endl;
 
             // initialize stack
             idxmap(origin) = blobid;
@@ -100,6 +101,7 @@ namespace Yttrium
                 assert( blobid == idxmap(guess) );
                 assert( 0      != pixmap(guess) );
                 Scan(*blob,guess,stack,idxmap,pixmap);
+                break;
             }
 
             

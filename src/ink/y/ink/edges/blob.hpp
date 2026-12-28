@@ -26,7 +26,7 @@ namespace Yttrium
             static Blob * Build(const size_t            blobid,
                                 const PCache           &pcache,
                                 IdxMap     &            idxmap,
-                                const Point            &origin,
+                                const Point             origin,
                                 const Pixmap<uint8_t> & pixmap);
 
             const size_t indx;

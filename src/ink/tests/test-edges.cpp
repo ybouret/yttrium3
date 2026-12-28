@@ -11,6 +11,7 @@
 
 
 #include "y/ink/image/points.hpp"
+#include "y/ink/edges/blob.hpp"
 
 
 #include "y/utest/run.hpp"
@@ -62,7 +63,7 @@ Y_UTEST(edges)
             H.save(fp);
         }
 
-        grad.threshold(broker,lmo,threshold/2,threshold);
+        const Ink::Region region = grad.threshold(broker,lmo,threshold/2,threshold);
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
 
 
@@ -77,8 +78,21 @@ Y_UTEST(edges)
         IMG.saveGrayScale(broker,binary,"img-bin.png",0);
 
 
-        Ink::PCache pc;
-        Ink::Points points(pc);
+        Ink::PCache    pc;
+        Ink::Pixmap<size_t> bmap(img.w,img.h);
+        for(unit_t j=region.lower.y;j<=region.upper.y;++j)
+        {
+            for(unit_t i=region.lower.x;i<=region.upper.x;++i)
+            {
+                if( !bmap(j)(i) && lmo(j)(i) )
+                {
+                    Ink::Blob * blob = Ink::Blob::Build(1,pc,bmap, Ink::Point(i,j), lmo);
+
+                    delete blob;
+                }
+            }
+        }
+
 
 
     }
