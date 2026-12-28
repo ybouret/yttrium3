@@ -17,7 +17,6 @@ namespace Yttrium
         GradMap(W,H),
         vtx(W,H),
         gmax(0),
-        region(),
         zero(gmax),
         half(MKL::Numeric<Type>::HALF),
         _256(256),
@@ -164,7 +163,7 @@ namespace Yttrium
         }
 
 
-        void Gradient:: threshold(Broker      & broker,
+        Region Gradient:: threshold(Broker      & broker,
                                   LMO_Map     & lmo,
                                   const uint8_t lower,
                                   const uint8_t upper)
@@ -173,6 +172,7 @@ namespace Yttrium
             broker.map(lmo);
             broker.invoke(lmo, *this, & Gradient::codeLMO, lower, upper);
 
+            Region region;
             region.setEmptyFrom(lmo);
             for(size_t i=broker->size();i>0;--i)
             {
@@ -181,7 +181,7 @@ namespace Yttrium
                 region << reg;
             }
 
-            std::cerr << "region = " << region << std::endl;
+            return region;
         }
 
 

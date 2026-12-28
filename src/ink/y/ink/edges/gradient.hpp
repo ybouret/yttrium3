@@ -109,10 +109,10 @@ namespace Yttrium
              \param lower  lower threshold
              \param upper  upper threshold
              */
-            void    threshold(Broker      & broker,
-                              LMO_Map     & lmo,
-                              const uint8_t lower,
-                              const uint8_t upper);
+            Region    threshold(Broker      & broker,
+                                LMO_Map     & lmo,
+                                const uint8_t lower,
+                                const uint8_t upper);
 
 
 
@@ -125,7 +125,6 @@ namespace Yttrium
             //__________________________________________________________________
             Vertices        vtx;    //!< gradient direction
             Type            gmax;   //!< max gradient value
-            Region          region; //!< active region
             ConstType       zero;   //!< zero
             ConstType       half;   //!< 1/2
             ConstType       _256;   //!< 256
