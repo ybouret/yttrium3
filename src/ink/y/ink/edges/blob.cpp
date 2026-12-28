@@ -90,7 +90,7 @@ namespace Yttrium
             AutoPtr<Blob> blob = new Blob(blobid,pcache);
             std::cerr << "blob#" << blob->indx << " is created..." << std::endl;
 
-            // initialize stack
+            // initialize stack with marked blob
             idxmap(origin) = blobid;
             Points stack(pcache);
             stack << origin;
