@@ -45,6 +45,7 @@ namespace Yttrium
                 std::cerr << "\tmyUp=" << myUp << std::endl;
                 lo = Point::MinOf(lo,myLo);
                 up = Point::MaxOf(up,myUp);
+
             }
             std::cerr << "lo=" << lo << std::endl;
             std::cerr << "up=" << up << std::endl;
@@ -62,6 +63,8 @@ namespace Yttrium
             Point  &       myUp = * ((&myLo)+1);
 
             memset(freq,0,WorkMemory);
+            assert(0==myUp.x);
+            assert(0==myUp.y);
             myLo = lmo.getUpper();
 
             if(gmax<=zero) {
@@ -97,6 +100,9 @@ namespace Yttrium
                         const Type probe = (*this)[y-dy][x-dx];
                         if(probe>=g0) goto DROP;
                     }
+
+                    assert(g0>0);
+
 
                     // local maxima found
                     ++freq[l_y(x) = (uint8_t) std::floor(g0*scal+half)];
