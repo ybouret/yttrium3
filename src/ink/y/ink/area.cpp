@@ -65,5 +65,9 @@ namespace Yttrium
             return x>=0 && x < w && y>=0 && y <h;
         }
 
+        bool Area:: contains(const Point &p) const noexcept
+        {
+            return contains(p.x,p.y);
+        }
     }
 }

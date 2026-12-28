@@ -29,6 +29,7 @@ namespace Yttrium
         class JointHeavyList : public ListProto< HeavyNode<T>, SharedCache, THREADING_POLICY>
         {
         public:
+            Y_Args_Expose(T,Type);
             typedef SharedCache<HeavyNode<T>,THREADING_POLICY> CacheType; //!< alias
 
             //! setup \param sc shared cache
@@ -42,6 +43,24 @@ namespace Yttrium
             inline JointHeavyList(const JointHeavyList &L) :
             ListProto< HeavyNode<T>, SharedCache, THREADING_POLICY>(L)
             {
+            }
+
+            //! \return cut head COPY
+            inline Type pullHead()
+            {
+                assert(this->list.head);
+                ConstType saved = **this->list.head;
+                this->popHead();
+                return saved;
+            }
+
+            //! \return cut tail COPY
+            inline Type pullTail()
+            {
+                assert(this->list.tail);
+                ConstType saved = **this->list.tail;
+                this->popTail();
+                return saved;
             }
 
 

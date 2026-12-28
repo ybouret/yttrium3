@@ -9,7 +9,9 @@
 #include "y/color/x11.hpp"
 #include "y/stream/libc/output.hpp"
 
-#include "y/ink/3x3/collect.hpp"
+
+#include "y/ink/image/points.hpp"
+
 
 #include "y/utest/run.hpp"
 
@@ -63,6 +65,9 @@ Y_UTEST(edges)
         grad.threshold(broker,lmo,threshold/2,threshold);
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
         
+
+        Ink::PCache pc;
+        Ink::Points points(pc);
 
 
     }
