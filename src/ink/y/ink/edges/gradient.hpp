@@ -5,6 +5,7 @@
 
 #include "y/ink/filters.hpp"
 #include "y/ink/histogram.hpp"
+#include "y/ink/region.hpp"
 
 namespace Yttrium
 {
@@ -40,7 +41,6 @@ namespace Yttrium
             static const uint8_t                 None = 0;      //!< below lower threshold
             static const uint8_t                 Weak = 127;    //!< between thresholds
             static const uint8_t                 Full = 255;    //!< above upper threshold
-            static const size_t                  WorkMemory = Histogram::SizeOfBins + 2 * sizeof(Point);
 
 
             //__________________________________________________________________
@@ -79,7 +79,7 @@ namespace Yttrium
                 // prepare broker
                 //--------------------------------------------------------------
                 broker.map(*this);
-                broker.ensureLocalCaches( WorkMemory );
+                broker.ensureLocalCaches( Histogram::MemoryForBins );
 
                 //--------------------------------------------------------------
                 // compute per tile
@@ -123,12 +123,13 @@ namespace Yttrium
             // Members
             //
             //__________________________________________________________________
-            Vertices        vtx;  //!< gradient direction
-            Type            gmax; //!< max gradient value
-            ConstType       zero; //!< zero
-            ConstType       half; //!< 1/2
-            ConstType       _256; //!< 256
-            const Vertex    zvtx; //!< (0,0)
+            Vertices        vtx;    //!< gradient direction
+            Type            gmax;   //!< max gradient value
+            Region          region; //!< active region
+            ConstType       zero;   //!< zero
+            ConstType       half;   //!< 1/2
+            ConstType       _256;   //!< 256
+            const Vertex    zvtx;   //!< (0,0)
 
         private:
             Y_Disable_Copy_And_Assign(Gradient); //!< discarded

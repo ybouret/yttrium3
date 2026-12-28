@@ -3,6 +3,7 @@
 #include "y/ink/ops/for-each.hpp"
 #include "y/ink/histogram/otsu.hpp"
 #include <cstring>
+#include "y/stream/libc/output.hpp"
 
 namespace Yttrium
 {
@@ -16,6 +17,7 @@ namespace Yttrium
         GradMap(W,H),
         vtx(W,H),
         gmax(0),
+        region(),
         zero(gmax),
         half(MKL::Numeric<Type>::HALF),
         _256(256),
@@ -28,58 +30,73 @@ namespace Yttrium
                                            LMO_Map   & lmo,
                                            Histogram & H)
         {
-            H.ldz();
+            //------------------------------------------------------------------
+            //
+            // apply and collect local memory
+            //
+            //------------------------------------------------------------------
             broker.invoke(lmo, *this, & Gradient::keepLMO );
 
-            Point lo,up;
-            lo = lmo.getUpper();
-
+            //------------------------------------------------------------------
+            //
+            // initialize global memory
+            //
+            //------------------------------------------------------------------
+            H.ldz();
+            
+            //------------------------------------------------------------------
+            //
+            // gather global memory
+            //
+            //------------------------------------------------------------------
             for(size_t i=broker->size();i>0;--i)
             {
                 const Tile &tile = broker[i];
                 H.merge( static_cast<const freq_t*>(tile.entry) );
-                const Point  &  myLo = * Hide::Cast<Point>(tile.entry,Histogram::SizeOfBins);
-                const Point  &  myUp = * ((&myLo)+1);
-                std::cerr << "@" << tile << std::endl;
-                std::cerr << "\tmyLo=" << myLo << std::endl;
-                std::cerr << "\tmyUp=" << myUp << std::endl;
-                lo = Point::MinOf(lo,myLo);
-                up = Point::MaxOf(up,myUp);
 
             }
-            std::cerr << "lo=" << lo << std::endl;
-            std::cerr << "up=" << up << std::endl;
 
             return Otsu::Threshold(H);
         }
 
         void Gradient:: keepLMO(Tile &tile, LMO_Map &lmo)
         {
+            //------------------------------------------------------------------
+            //
+            // sanity check
+            //
+            //------------------------------------------------------------------
             assert(tile.entry);
-            assert(tile.bytes>=WorkMemory);
+            assert(tile.bytes>=Histogram::MemoryForBins);
 
+            //------------------------------------------------------------------
+            //
+            // initialize local memory
+            //
+            //------------------------------------------------------------------
             freq_t * const freq = static_cast<freq_t*>(tile.entry);
-            Point  &       myLo = * Hide::Cast<Point>(tile.entry,Histogram::SizeOfBins);
-            Point  &       myUp = * ((&myLo)+1);
 
-            memset(freq,0,WorkMemory);
-            assert(0==myUp.x);
-            assert(0==myUp.y);
-            myLo = lmo.getUpper();
+
+            memset(freq,0,Histogram::MemoryForBins);
 
             if(gmax<=zero) {
                 Ops::ForEach(tile,lmo,LDZ<LMO_Map::Type>);
                 return;
             }
 
-            const Type scal = _256/gmax;
-
+            //------------------------------------------------------------------
+            //
+            // collect local maxima, fill histogram and update region
+            //
+            //------------------------------------------------------------------
+            const Type      scal = _256/gmax;
+            const GradMap & self = *this;
             for(unit_t k=tile.span;k>0;--k)
             {
                 const Segment          s   = tile[k];
                 const unit_t           y   = s.start.y;
                 const Vertices::Row  & v_y = vtx(y);
-                Row                  & g_y = (*this)(y);
+                const Row            & g_y = self(y);
                 Pixmap<uint8_t>::Row & l_y = lmo(y);
 
                 for(unit_t x=s.start.x,i=s.width;i>0;--i,++x)
@@ -91,28 +108,23 @@ namespace Yttrium
 
                     // scan forward point
                     {
-                        const Type probe = (*this)[y+dy][x+dx];
+                        const Type probe = self[y+dy][x+dx];
                         if(probe>=g0) goto DROP;
                     }
 
                     // scan reverse point
                     {
-                        const Type probe = (*this)[y-dy][x-dx];
+                        const Type probe = self[y-dy][x-dx];
                         if(probe>=g0) goto DROP;
                     }
 
                     assert(g0>0);
+                    assert(g0>self[y+dy][x+dx]);
+                    assert(g0>self[y-dy][x-dx]);
 
 
-                    // local maxima found
-                    ++freq[l_y(x) = (uint8_t) std::floor(g0*scal+half)];
-
-                    InSituMin(myLo.x,x);
-                    InSituMin(myLo.y,y);
-                    
-                    InSituMax(myUp.x,x);
-                    InSituMax(myUp.y,y);
-
+                    // local maxima found : register value and histogram count
+                    ++freq[l_y(x)=(uint8_t) std::floor(g0*scal+half)];
                     continue;
 
                 DROP:
@@ -128,6 +140,12 @@ namespace Yttrium
                                 const uint8_t & lower,
                                 const uint8_t & upper)
         {
+            assert(tile.entry);
+            assert(tile.bytes>=sizeof(Region));
+
+            Region &reg = *static_cast<Region*>(tile.entry);
+            reg.setEmptyFrom(lmo);
+
             for(unit_t k=tile.span;k>0;--k)
             {
                 const Segment          s   = tile[k];
@@ -137,8 +155,10 @@ namespace Yttrium
                 {
                     uint8_t & value = l_y(x);
                     if(value<lower) { value = None; continue; }
-                    if(value<upper) { value = Weak; continue; }
+                    if(value<upper) { value = Weak; goto UPDATE_REGION; }
                     value = Full;
+                UPDATE_REGION:
+                    reg << Point(x,y);
                 }
             }
         }
@@ -152,6 +172,16 @@ namespace Yttrium
             assert(lower<=upper);
             broker.map(lmo);
             broker.invoke(lmo, *this, & Gradient::codeLMO, lower, upper);
+
+            region.setEmptyFrom(lmo);
+            for(size_t i=broker->size();i>0;--i)
+            {
+                const Tile &tile = broker[i];
+                const Region &reg = *static_cast<const Region*>(tile.entry);
+                region << reg;
+            }
+
+            std::cerr << "region = " << region << std::endl;
         }
 
 
