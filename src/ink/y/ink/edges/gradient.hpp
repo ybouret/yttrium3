@@ -40,7 +40,7 @@ namespace Yttrium
             static const uint8_t                 None = 0;      //!< below lower threshold
             static const uint8_t                 Weak = 127;    //!< between thresholds
             static const uint8_t                 Full = 255;    //!< above upper threshold
-
+            static const size_t                  WorkMemory = Histogram::SizeOfBins + 2 * sizeof(Point);
 
 
             //__________________________________________________________________
@@ -79,7 +79,7 @@ namespace Yttrium
                 // prepare broker
                 //--------------------------------------------------------------
                 broker.map(*this);
-                broker.ensureLocalCaches( Histogram::SizeOfBins );
+                broker.ensureLocalCaches( WorkMemory );
 
                 //--------------------------------------------------------------
                 // compute per tile
@@ -115,6 +115,8 @@ namespace Yttrium
                               const uint8_t upper);
 
 
+
+
             //__________________________________________________________________
             //
             //
@@ -123,7 +125,6 @@ namespace Yttrium
             //__________________________________________________________________
             Vertices        vtx;  //!< gradient direction
             Type            gmax; //!< max gradient value
-            Type            gmin; //!< min gradient value
             ConstType       zero; //!< zero
             ConstType       half; //!< 1/2
             ConstType       _256; //!< 256

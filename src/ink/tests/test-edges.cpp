@@ -64,7 +64,18 @@ Y_UTEST(edges)
 
         grad.threshold(broker,lmo,threshold/2,threshold);
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
-        
+
+
+        Ink::Pixmap<uint8_t> binary(img.w,img.h);
+        for(unit_t j=0;j<img.h;++j)
+        {
+            for(unit_t i=0;i<img.w;++i)
+            {
+                if(lmo(j)(i)) binary(j)(i) = 0xff;
+            }
+        }
+        IMG.saveGrayScale(broker,binary,"img-bin.png",0);
+
 
         Ink::PCache pc;
         Ink::Points points(pc);

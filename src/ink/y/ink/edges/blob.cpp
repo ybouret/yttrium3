@@ -39,19 +39,36 @@ namespace Yttrium
         namespace
         {
             static inline
-            void Scan(const size_t              blobid,
+            void Scan(Blob                    & blob,
                       const Point             & origin,
                       Points &                  stack,
-                      const IdxMap          &   idxmap,
+                      IdxMap                &   idxmap,
                       const Pixmap<uint8_t> &   pixmap)
             {
                 assert( idxmap.gotSameDimensionsThan(pixmap) );
                 assert( idxmap.contains(origin) );
 
+                const size_t blobid = blob.indx;
                 for(unsigned i=0;i<Blob::Scans;++i)
                 {
                     const Point p = origin + Blob::Delta[i];
-                    if(idxmap.contains(p)) continue;
+
+                    // check in area
+                    if(idxmap.contains(p))
+                        continue;
+
+                    // check unused
+                    size_t &id = idxmap(p);
+                    if(0!=id)
+                    {
+                        assert(blobid==idxmap(p));
+                        assert(0!=pixmap(p));
+                        continue;
+                    }
+
+                    blob << p;
+                    id = blobid;
+
                 }
             }
         }
@@ -82,17 +99,10 @@ namespace Yttrium
                 const Point guess = stack.pullHead();
                 assert( blobid == idxmap(guess) );
                 assert( 0      != pixmap(guess) );
-                Scan(blobid,guess,stack,idxmap,pixmap);
-                break;
+                Scan(*blob,guess,stack,idxmap,pixmap);
             }
 
-
-
-
-
-
-
-
+            
 
             return blob.yield();
         }

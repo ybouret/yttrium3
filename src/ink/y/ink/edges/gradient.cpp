@@ -16,7 +16,6 @@ namespace Yttrium
         GradMap(W,H),
         vtx(W,H),
         gmax(0),
-        gmin(gmax),
         zero(gmax),
         half(MKL::Numeric<Type>::HALF),
         _256(256),
@@ -31,17 +30,39 @@ namespace Yttrium
         {
             H.ldz();
             broker.invoke(lmo, *this, & Gradient::keepLMO );
+
+            Point lo,up;
+            lo = lmo.getUpper();
+
             for(size_t i=broker->size();i>0;--i)
-                H.merge( static_cast<const freq_t*>(broker.sub(i).entry) );
+            {
+                const Tile &tile = broker[i];
+                H.merge( static_cast<const freq_t*>(tile.entry) );
+                const Point  &  myLo = * Hide::Cast<Point>(tile.entry,Histogram::SizeOfBins);
+                const Point  &  myUp = * ((&myLo)+1);
+                std::cerr << "@" << tile << std::endl;
+                std::cerr << "\tmyLo=" << myLo << std::endl;
+                std::cerr << "\tmyUp=" << myUp << std::endl;
+                lo = Point::MinOf(lo,myLo);
+                up = Point::MaxOf(up,myUp);
+            }
+            std::cerr << "lo=" << lo << std::endl;
+            std::cerr << "up=" << up << std::endl;
+
             return Otsu::Threshold(H);
         }
 
         void Gradient:: keepLMO(Tile &tile, LMO_Map &lmo)
         {
             assert(tile.entry);
-            assert(tile.bytes>=Histogram::SizeOfBins);
+            assert(tile.bytes>=WorkMemory);
+
             freq_t * const freq = static_cast<freq_t*>(tile.entry);
-            memset(freq,0,Histogram::SizeOfBins);
+            Point  &       myLo = * Hide::Cast<Point>(tile.entry,Histogram::SizeOfBins);
+            Point  &       myUp = * ((&myLo)+1);
+
+            memset(freq,0,WorkMemory);
+            myLo = lmo.getUpper();
 
             if(gmax<=zero) {
                 Ops::ForEach(tile,lmo,LDZ<LMO_Map::Type>);
@@ -49,6 +70,7 @@ namespace Yttrium
             }
 
             const Type scal = _256/gmax;
+
             for(unit_t k=tile.span;k>0;--k)
             {
                 const Segment          s   = tile[k];
@@ -76,8 +98,15 @@ namespace Yttrium
                         if(probe>=g0) goto DROP;
                     }
 
-                    // local maxima
+                    // local maxima found
                     ++freq[l_y(x) = (uint8_t) std::floor(g0*scal+half)];
+
+                    InSituMin(myLo.x,x);
+                    InSituMin(myLo.y,y);
+                    
+                    InSituMax(myUp.x,x);
+                    InSituMax(myUp.y,y);
+
                     continue;
 
                 DROP:
@@ -117,9 +146,10 @@ namespace Yttrium
             assert(lower<=upper);
             broker.map(lmo);
             broker.invoke(lmo, *this, & Gradient::codeLMO, lower, upper);
-
         }
 
+
+        
 
     }
 
