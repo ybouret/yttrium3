@@ -131,14 +131,14 @@ namespace Yttrium
                 return row[ zfy[j] ];
             }
 
-            //! \param p vertex \return zero-flux pixel access
-            inline Type & operator[](const Vertex &p) noexcept
+            //! \param p point \return zero-flux pixel access
+            inline Type & operator[](const Point &p) noexcept
             {
                 return (*this)[p.y][p.x];
             }
 
-            //! \param p vertex \return zero-flux pixel access
-            inline ConstType & operator[](const Vertex &p) const noexcept
+            //! \param p point \return zero-flux pixel access
+            inline ConstType & operator[](const Point &p) const noexcept
             {
                 return (*this)[p.y][p.x];
             }
@@ -153,14 +153,14 @@ namespace Yttrium
                 assert(j>=0); assert(j<h); return row[j];
             }
 
-            //! \param p vertex \return direct pixel access
-            inline Type & operator()(const Vertex &p) noexcept
+            //! \param p point \return direct pixel access
+            inline Type & operator()(const Point &p) noexcept
             {
                 return (*this)(p.y)(p.x);
             }
 
-            //! \param p vertex \return direct pixel access
-            inline ConstType & operator()(const Vertex &p) const noexcept
+            //! \param p point \return direct pixel access
+            inline ConstType & operator()(const Point &p) const noexcept
             {
                 return (*this)(p.y)(p.x);
             }

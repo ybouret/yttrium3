@@ -217,7 +217,7 @@ namespace Yttrium
 
         private:
             Y_Disable_Copy_And_Assign(Broker); //!< discarded
-            const Vertex v0;                   //!< zero vertex
+            const Point p0;                    //!< zero point
 
 #include "y/ink/broker/summon.hxx"
 #include "y/ink/broker/invoke.hxx"

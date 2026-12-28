@@ -14,7 +14,6 @@ namespace Yttrium
         typedef Pixmap<uint8_t> LMO_Map; //!< Local Maxima Only  Map
 
 
-
         //______________________________________________________________________
         //
         //

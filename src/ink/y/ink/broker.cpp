@@ -13,7 +13,7 @@ namespace Yttrium
         Broker:: Broker(const Engine &engine) :
         Engine(engine),
         Tiles(engine->size(),sync_()),
-        v0()
+        p0(0,0)
         {
            
         }
@@ -25,7 +25,7 @@ namespace Yttrium
 
         void Broker:: map(const Area &a) noexcept
         {
-            remap(v0,a.getUpper(),sync_());
+            remap(p0,a.getUpper(),sync_());
         }
 
         void Broker:: operator()(void)

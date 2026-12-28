@@ -10,7 +10,7 @@ namespace Yttrium
     namespace Ink
     {
 
-        typedef V2D<unit_t> Vertex; //!< alias
+        typedef V2D<unit_t> Point; //!< alias
 
         //______________________________________________________________________
         //
@@ -39,7 +39,7 @@ namespace Yttrium
             // Methods
             //
             //__________________________________________________________________
-            Vertex getUpper()                               const noexcept; //!< \return (xt,yt)
+            Point  getUpper()                               const noexcept; //!< \return (xt,yt)
             bool   contains(const unit_t x, const unit_t y) const noexcept; //!< \return true iff (x,y) within area
             bool   gotSameDimensionsThan(const Area &)      const noexcept; //!< \return true iff same dimensions
 

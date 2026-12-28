@@ -50,9 +50,9 @@ namespace Yttrium
         {
         }
 
-        Vertex Area:: getUpper() const noexcept
+        Point Area:: getUpper() const noexcept
         {
-            return Vertex(xt,yt);
+            return Point(xt,yt);
         }
 
         bool Area:: gotSameDimensionsThan(const Area &a) const noexcept
