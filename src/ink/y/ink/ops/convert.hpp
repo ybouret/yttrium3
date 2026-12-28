@@ -1,4 +1,3 @@
-
 //! \file
 
 #ifndef Y_Ink_Ops_Convert_Included

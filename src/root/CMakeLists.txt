@@ -133,6 +133,7 @@ y/cameo/product
 y/information
 y/information/bwt
 y/information/stream
+y/information/lzo
 y/field
 y/field/layout
 y/rtld

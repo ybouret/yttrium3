@@ -28,6 +28,7 @@ cameo
 info
 random
 field
+color
 )
 
 Y_LinkLibraries(test-root y zlibstatic y-bz2)
@@ -287,4 +288,6 @@ Y_UTEST(field:3d)
 Y_UTEST(field:4d)
 
 Y_UTEST(rtld)
+
+Y_UTEST(color:add)
 

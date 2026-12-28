@@ -253,6 +253,9 @@ Y_UTEST_DECL(8)
     Y_UTEST(field_4d);
 
     Y_UTEST(rtld);
+    
+    Y_UTEST(color_add);
+
 }
 Y_UTEST_EXEC()
 
