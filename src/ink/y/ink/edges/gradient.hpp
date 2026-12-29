@@ -6,6 +6,7 @@
 #include "y/ink/filters.hpp"
 #include "y/ink/histogram.hpp"
 #include "y/ink/region.hpp"
+#include "y/ink/edges/core.hpp"
 
 namespace Yttrium
 {
@@ -23,7 +24,7 @@ namespace Yttrium
         //
         //
         //______________________________________________________________________
-        class Gradient : public GradMap
+        class Gradient : public GradMap, public CoreEdges
         {
         public:
             //__________________________________________________________________
@@ -38,10 +39,7 @@ namespace Yttrium
             typedef Filters<Type>                FiltersType;   //!< alias
             typedef typename FiltersType::Handle FiltersHandle; //!< alias
             typedef Histogram::freq_t            freq_t;        //!< alias
-            static const uint8_t                 None = 0;      //!< below lower threshold
-            static const uint8_t                 Weak = 127;    //!< between thresholds
-            static const uint8_t                 Full = 255;    //!< above upper threshold
-
+         
 
             //__________________________________________________________________
             //

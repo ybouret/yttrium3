@@ -1,6 +1,7 @@
 
 #include "y/ink/edges/blob.hpp"
 #include "y/pointer/auto.hpp"
+#include "y/format/hexadecimal.hpp"
 
 namespace Yttrium
 {
@@ -41,7 +42,7 @@ namespace Yttrium
                             const PCache          & pcache,
                             IdxMap                & idxmap,
                             const Point             origin,
-                            const Pixmap<uint8_t> & pixmap)
+                            Pixmap<uint8_t>       & pixmap)
         {
             //------------------------------------------------------------------
             //
@@ -63,8 +64,7 @@ namespace Yttrium
             //
             //------------------------------------------------------------------
             AutoPtr<Blob> blob = new Blob(blobid,pcache);
-            std::cerr << "blob#" << blob->indx << " is created..." << std::endl;
-
+            
             //------------------------------------------------------------------
             //
             //
@@ -72,16 +72,18 @@ namespace Yttrium
             //
             //
             //------------------------------------------------------------------
+            Points  stack(pcache);
+
             idxmap(origin) = blobid;
-            Points stack(pcache);
             stack << origin;
             *blob << origin;
+            uint8_t flags = pixmap(origin);
 
             while( stack.size() )
             {
                 //--------------------------------------------------------------
                 //
-                // get used point
+                // get used point from stack
                 //
                 //--------------------------------------------------------------
                 const Point used = stack.pullHead();
@@ -91,7 +93,7 @@ namespace Yttrium
 
                 //--------------------------------------------------------------
                 //
-                // check points around
+                // check points around used point
                 //
                 //--------------------------------------------------------------
                 for(unsigned i=0;i<Scans;++i)
@@ -122,11 +124,13 @@ namespace Yttrium
                     // check if point belongs to blob
                     //----------------------------------------------------------
                     assert(0==idx);
-                    if(0!=pixmap(probe))
+                    const uint8_t pixel = pixmap(probe);
+                    if(pixel)
                     {
                         stack << probe;
                         *blob << probe;
-                        idx = blobid;
+                        idx     = blobid;
+                        flags  |= pixel;
                     }
 
 
@@ -134,9 +138,40 @@ namespace Yttrium
 
             }
 
-            std::cerr << "#blob=" << blob->size() << std::endl;
+            //------------------------------------------------------------------
+            //
+            //
+            // Finalize according to flags
+            //
+            //
+            //------------------------------------------------------------------
+            if(Full==flags)
+            {
+                //--------------------------------------------------------------
+                //
+                // keep all block
+                //
+                //--------------------------------------------------------------
+                for(const PNode *node = (*blob)->head;node;node=node->next)
+                    pixmap(**node) = Full;
+                return blob.yield();
+            }
+            else
+            {
+                //--------------------------------------------------------------
+                //
+                //
+                //
+                //--------------------------------------------------------------
+                for(const PNode *node = (*blob)->head;node;node=node->next)
+                {
+                    const Point p = **node;
+                    idxmap(p) = 0;
+                    pixmap(p) = 0;
+                }
+                return 0;
+            }
 
-            return blob.yield();
         }
 
     }

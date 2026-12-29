@@ -18,11 +18,17 @@ namespace Yttrium
 
 
 
-        void Blobs:: operator()(Broker                & broker,
-                                Pixmap<size_t>        & idxmap,
-                                const Region          & region,
-                                const Pixmap<uint8_t> & pixmap)
+        void Blobs:: operator()(Broker          & broker,
+                                Pixmap<size_t>  & idxmap,
+                                const Region    & region,
+                                Pixmap<uint8_t> & pixmap)
         {
+            //__________________________________________________________________
+            //
+            //
+            // initialize
+            //
+            //__________________________________________________________________
             release();
 
             assert(0==size);
@@ -32,6 +38,12 @@ namespace Yttrium
 
             idxmap.ld(broker,size);
 
+            //__________________________________________________________________
+            //
+            //
+            // probe region
+            //
+            //__________________________________________________________________
             for(unit_t j=region.lower.y;j<=region.upper.y;++j)
             {
                 Pixmap<size_t>::Row        & idxrow = idxmap(j);
@@ -41,13 +53,10 @@ namespace Yttrium
                 {
                     if( 0 == idxrow(i) && 0 != pixrow(i) )
                     {
-                        AutoPtr<Blob> blob = Blob::Build(size+1,pcache,idxmap,Point(i,j),pixmap);
-                        break;
+                        Blob * const blob = Blob::Build(size+1,pcache,idxmap,Point(i,j),pixmap);
+                        if(blob) pushTail(blob);
                     }
-
-
                 }
-                break;
             }
 
         }

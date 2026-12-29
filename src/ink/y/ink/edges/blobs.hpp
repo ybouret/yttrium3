@@ -18,10 +18,10 @@ namespace Yttrium
             explicit Blobs();
             virtual ~Blobs() noexcept;
 
-            void operator()(Broker                & broker,
-                            Pixmap<size_t>        & idxmap,
-                            const Region          & region,
-                            const Pixmap<uint8_t> & pixmap);
+            void operator()(Broker          & broker,
+                            Pixmap<size_t>  & idxmap,
+                            const Region    & region,
+                            Pixmap<uint8_t> & pixmap);
 
             PCache pcache;
 

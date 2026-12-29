@@ -6,6 +6,7 @@
 #include "y/ink/pixmap.hpp"
 #include "y/ink/image/points.hpp"
 #include "y/core/list/cxx.hpp"
+#include "y/ink/edges/core.hpp"
 
 namespace Yttrium
 {
@@ -14,7 +15,7 @@ namespace Yttrium
 
         typedef Pixmap<size_t> IdxMap;
 
-        class Blob : public Object, public Points
+        class Blob : public Object, public Points, public CoreEdges
         {
         public:
             typedef CxxListOf<Blob> List;
@@ -25,11 +26,11 @@ namespace Yttrium
                           const PCache &pc) noexcept;
             virtual ~Blob() noexcept;
 
-            static Blob * Build(const size_t            blobid,
-                                const PCache           &pcache,
-                                IdxMap     &            idxmap,
-                                const Point             origin,
-                                const Pixmap<uint8_t> & pixmap);
+            static Blob * Build(const size_t      blobid,
+                                const PCache    & pcache,
+                                IdxMap          & idxmap,
+                                const Point       origin,
+                                Pixmap<uint8_t> & pixmap);
 
             const size_t indx;
             Blob        *next;
