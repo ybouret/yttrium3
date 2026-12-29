@@ -5,6 +5,10 @@ format
 
 Y_LinkLibraries(test-ink y-ink y png_static y-jpeg tiff)
 
+if(WIN32)
+    target_link_libraries(test-ink zlibstatic)
+endif()
+
 enable_testing()
 
 Y_UTEST(broker)
