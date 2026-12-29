@@ -81,7 +81,7 @@ namespace Yttrium
             // Members
             //
             //__________________________________________________________________
-            const unsigned d;   //!< depth
+            const unsigned depth;   //!< depth
             const unit_t   s;   //!< stride
             const ZeroFlux zfx; //!< zero x-flux
             const ZeroFlux zfy; //!< zero y-flux

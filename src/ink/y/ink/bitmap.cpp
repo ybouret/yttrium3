@@ -30,7 +30,7 @@ namespace Yttrium
             inline explicit Code(const Bitmap &bmp,
                                  Proc const    ctor,
                                  Proc const    dtor) :
-            blockSize( bmp.d ),
+            blockSize( bmp.depth ),
             allocated( bmp.n * blockSize),
             workspace(BmpMgr().acquire(allocated)),
             destruct1(dtor),
@@ -107,7 +107,7 @@ namespace Yttrium
 
         namespace
         {
-            static unsigned CheckD(const unsigned D)
+            static unsigned CheckDepth(const unsigned D)
             {
                 if(D<=0) throw Specific::Exception("Ink::Bitmap", "negative depth");
                 return D;
@@ -126,8 +126,8 @@ namespace Yttrium
                         Proc const     ctor,
                         Proc const     dtor) :
         Area(W,H),
-        d( CheckD(D) ),
-        s( w * (unit_t)d ),
+        depth( CheckDepth(D) ),
+        s( w * (unit_t)depth ),
         zfx(w),
         zfy(h),
         code( new Code(self_(),ctor,dtor) ),
@@ -140,7 +140,7 @@ namespace Yttrium
 
         Bitmap:: Bitmap(const Bitmap &bmp) :
         Area(bmp),
-        d(bmp.d),
+        depth(bmp.depth),
         s(bmp.s),
         zfx(bmp.zfx),
         zfy(bmp.zfy),
