@@ -277,7 +277,7 @@ namespace Yttrium
             const CxxPoolOf<Line> lines; //!< compiled lines
 
         private:
-            Y_Disable_Assign(Filter); //!< discarded
+            Y_Disable_Copy_And_Assign(Filter); //!< discarded
 
 #if !defined(DOXYGEN_SHOULD_SKIP_THIS)
             template <typename U> static inline

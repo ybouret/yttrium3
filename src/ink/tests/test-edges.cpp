@@ -30,6 +30,7 @@ Y_UTEST(edges)
     static const Color::RGBA32 rampColors[] = { Y_Black, Y_Blue, Y_Red, Y_White };
     const Color::Ramp          rampBase("ramp",rampColors,sizeof(rampColors)/sizeof(rampColors[0]));
 
+    std::cerr << "Building Color Map..." << std::endl;
     Vector<Ink::RGBA> cmap;
     for(size_t i=0;i<Color::X11::Count;++i)
     {
@@ -78,7 +79,7 @@ Y_UTEST(edges)
             H.save(fp);
         }
 
-        const Ink::Region region = grad.threshold(broker,lmo,threshold/2,threshold);
+        const Ink::Region region = grad.threshold(broker,lmo,(uint8_t)(threshold>>1),threshold);
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
 
 

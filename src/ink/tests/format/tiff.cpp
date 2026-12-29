@@ -12,7 +12,7 @@ Y_UTEST(format_tiff)
 {
     Core::Rand          ran;
     Ink::Formats      & fdb = Ink::Formats::Std();
-    Ink::Image          img( ran.in<size_t>(100,200), ran.in<size_t>(100,200) );
+    Ink::Image          img( ran.in<unit_t>(100,200), ran.in<unit_t>(100,200) );
     const String        fileName = "img.tiff";
 
 
