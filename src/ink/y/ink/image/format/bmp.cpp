@@ -164,7 +164,7 @@ namespace Yttrium
             // write each line, filled with 0
             //
             //--------------------------------------------------------------
-            for(size_t j=image.h;j>0;)
+            for(unit_t j=image.h;j>0;)
             {
                 const Image::Row  &row  = image(--j);
                 for(unit_t i=0;i<image.w;++i)
@@ -239,7 +239,7 @@ namespace Yttrium
 
             const char * const varName = VFS::BaseName(fileName);
 
-            for(size_t j=image.h;j>0;)
+            for(unit_t j=image.h;j>0;)
             {
                 Image::Row  &row  = image(--j);
                 for(unit_t i=0;i<image.w;++i)

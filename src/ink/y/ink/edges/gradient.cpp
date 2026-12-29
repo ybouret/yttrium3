@@ -127,7 +127,7 @@ namespace Yttrium
                     continue;
 
                 DROP:
-                    l_y(x) = zero;
+                    l_y(x) = 0;
                 }
 
             }

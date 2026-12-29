@@ -122,7 +122,7 @@ namespace Yttrium
 
 
             Libc::OutputFile fp(fileName);
-            JPEG_RGB_Line    line(img.w);
+            JPEG_RGB_Line    line( static_cast<size_t>(img.w) );
 
             /* This struct contains the JPEG compression parameters and pointers to
              * working space (which is allocated as needed by the JPEG library).
@@ -407,7 +407,7 @@ namespace Yttrium
 
             const unit_t width  = cinfo.output_width;
             const unit_t height = cinfo.output_height;
-            Image        image( (size_t)width, (size_t) height);
+            Image        image( width, height);
 
             /* We may need to do some setup of our own at this point before reading
              * the data.  After jpeg_start_decompress() we have the correct scaled

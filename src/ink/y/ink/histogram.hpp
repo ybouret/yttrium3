@@ -30,7 +30,7 @@ namespace Yttrium
             //
             //__________________________________________________________________
             static const unsigned Bins = 256;                            //!< alias
-            typedef size_t        freq_t;                                //!< alias
+            typedef uint32_t      freq_t;                                //!< alias
             static const size_t   MemoryForBins = Bins * sizeof(freq_t); //!< alias
 
             //__________________________________________________________________

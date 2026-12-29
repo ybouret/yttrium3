@@ -128,7 +128,7 @@ namespace Yttrium
                     CxxArray<png_bytep> row(height);
                     for(size_t i=0,j=1;i<height;++i,++j)
                     {
-                        row[j] = (png_byte*)&pxm(i)(0);
+                        row[ j ] = (png_byte*)&pxm( (unit_t)i )(0);
                     }
                     png_read_image(png,&row[1]);
 
@@ -246,11 +246,11 @@ namespace Yttrium
                 png_set_filler(png, 0, PNG_FILLER_AFTER);
 
             {
-                const size_t        height = static_cast<size_t>(img.h);
-                CxxArray<png_bytep> row(height);
-                for(size_t i=0,j=1;i<height;++i,++j)
+                const unit_t        height = img.h;
+                CxxArray<png_bytep> row( static_cast<size_t>(height) );
+                for(unit_t i=0,j=1;i<height;++i,++j)
                 {
-                    row[j] = (png_byte*)&img(i)(0);
+                    row[ (size_t)j ] = (png_byte*)&img(i)(0);
                 }
                 png_write_image(png, &row[1]);
             }

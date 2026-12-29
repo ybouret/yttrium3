@@ -39,7 +39,7 @@ namespace Yttrium
             itiff tif(filename);
             const size_t w = tif.width();  if(w<=0) throw Specific::Exception(CallSign,"w=0 in '%s'",filename());
             const size_t h = tif.height(); if(h<=0) throw Specific::Exception(CallSign,"h=0 in '%s'",filename());
-            Image img(w,h);
+            Image img( (unit_t)w, (unit_t)h);
             if(!tif.load(img)) throw Specific::Exception(CallSign,"can't ReadRGBAImage '%s'",filename());
             return img;
         }
