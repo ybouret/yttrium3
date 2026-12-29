@@ -54,7 +54,7 @@ namespace
         {
             {
                 Y_Lock(context.sync);
-                (std::cerr << "Dummy in " << context << std::endl).flush();
+                (std::cerr << "Dummy.par in " << context << std::endl).flush();
             }
         }
 
@@ -65,7 +65,7 @@ namespace
 
             {
                 Y_Lock(context.sync);
-                (std::cerr << "Dummy in " << context << " with " << total << " : " << offset << "+" << length << std::endl).flush();
+                (std::cerr << "Dummy.par1 in " << context << " with " << total << " : " << offset << "+" << length << std::endl).flush();
             }
         }
 
@@ -77,7 +77,7 @@ namespace
 
             {
                 Y_Lock(context.sync);
-                (std::cerr << "Dummy in " << context << " with " << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
+                (std::cerr << "Dummy.par2 in " << context << " with " << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
             }
         }
 
@@ -115,6 +115,7 @@ Y_UTEST(concurrent_simd)
         std::cerr << std::endl;
     }
 
+
     Dummy dummy;
     solo(dummy, & Dummy::par);
     crew(dummy, & Dummy::par);
@@ -124,6 +125,7 @@ Y_UTEST(concurrent_simd)
     crew(dummy, & Dummy::par1, total);
     std::cerr << std::endl;
 
+
     {
         const int data = 21;
         solo(dummy, & Dummy::par2, total, data);
@@ -131,6 +133,7 @@ Y_UTEST(concurrent_simd)
         std::cerr << std::endl;
     }
 
+    
 
     std::cerr << "-- leaving " << test << std::endl << std::endl;
 }
