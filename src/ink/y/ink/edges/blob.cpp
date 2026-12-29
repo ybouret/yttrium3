@@ -36,42 +36,6 @@ namespace Yttrium
         };
 
 
-        namespace
-        {
-            static inline
-            void Scan(Blob                    & blob,
-                      const Point             & origin,
-                      Points &                  stack,
-                      IdxMap                &   idxmap,
-                      const Pixmap<uint8_t> &   pixmap)
-            {
-                assert( idxmap.gotSameDimensionsThan(pixmap) );
-                assert( idxmap.contains(origin) );
-
-                const size_t blobid = blob.indx;
-                for(unsigned i=0;i<Blob::Scans;++i)
-                {
-                    const Point p = origin + Blob::Delta[i];
-
-                    // check in area
-                    if(!idxmap.contains(p))
-                        continue;
-
-                    // check unused
-                    size_t &id = idxmap(p);
-                    if(0!=id)
-                    {
-                        assert(blobid==idxmap(p));
-                        assert(0!=pixmap(p));
-                        continue;
-                    }
-
-                    blob << p;
-                    id = blobid;
-
-                }
-            }
-        }
 
         Blob * Blob:: Build(const size_t            blobid,
                             const PCache          & pcache,
@@ -79,32 +43,98 @@ namespace Yttrium
                             const Point             origin,
                             const Pixmap<uint8_t> & pixmap)
         {
-
+            //------------------------------------------------------------------
+            //
+            //
             // sanity check
+            //
+            //
+            //------------------------------------------------------------------
             assert( idxmap.gotSameDimensionsThan(pixmap) );
             assert( idxmap.contains(origin) );
             assert( 0 == idxmap(origin) );
             assert( 0 != pixmap(origin) );
-
+            
+            //------------------------------------------------------------------
+            //
+            //
             // initialize blob
+            //
+            //
+            //------------------------------------------------------------------
             AutoPtr<Blob> blob = new Blob(blobid,pcache);
             std::cerr << "blob#" << blob->indx << " is created..." << std::endl;
 
-            // initialize stack with marked blob
+            //------------------------------------------------------------------
+            //
+            //
+            // initialize stack with marked point
+            //
+            //
+            //------------------------------------------------------------------
             idxmap(origin) = blobid;
             Points stack(pcache);
             stack << origin;
+            *blob << origin;
 
             while( stack.size() )
             {
-                const Point guess = stack.pullHead();
-                assert( blobid == idxmap(guess) );
-                assert( 0      != pixmap(guess) );
-                Scan(*blob,guess,stack,idxmap,pixmap);
-                break;
+                //--------------------------------------------------------------
+                //
+                // get used point
+                //
+                //--------------------------------------------------------------
+                const Point used = stack.pullHead();
+                assert( idxmap.contains(used)  );
+                assert( blobid == idxmap(used) );
+                assert( 0      != pixmap(used) );
+
+                //--------------------------------------------------------------
+                //
+                // check points around
+                //
+                //--------------------------------------------------------------
+                for(unsigned i=0;i<Scans;++i)
+                {
+                    //----------------------------------------------------------
+                    // Build probe
+                    //----------------------------------------------------------
+                    const Point probe = used + Delta[i];
+
+                    //----------------------------------------------------------
+                    // Check probe within pixmap
+                    //----------------------------------------------------------
+                    if( !idxmap.contains(probe) )
+                        continue; // out of bounds
+
+                    //----------------------------------------------------------
+                    // check index at probe
+                    //----------------------------------------------------------
+                    size_t &idx = idxmap(probe);
+                    if(0!=idx) {
+                        // already used
+                        assert(idx==blobid);
+                        assert(0!=pixmap(probe));
+                        continue;
+                    }
+
+                    //----------------------------------------------------------
+                    // check if point belongs to blob
+                    //----------------------------------------------------------
+                    assert(0==idx);
+                    if(0!=pixmap(probe))
+                    {
+                        stack << probe;
+                        *blob << probe;
+                        idx = blobid;
+                    }
+
+
+                }
+
             }
 
-            
+            std::cerr << "#blob=" << blob->size() << std::endl;
 
             return blob.yield();
         }

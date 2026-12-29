@@ -8,11 +8,13 @@
 #include "y/ink/filter/sobel7.hpp"
 #include "y/color/x11.hpp"
 #include "y/stream/libc/output.hpp"
-
+#include "y/container/sequence/vector.hpp"
 
 #include "y/ink/image/points.hpp"
 #include "y/ink/edges/blob.hpp"
 
+#include "y/core/rand.hpp"
+#include "y/random/shuffle.hpp"
 
 #include "y/utest/run.hpp"
 
@@ -21,12 +23,26 @@ using namespace Yttrium;
 
 Y_UTEST(edges)
 {
+    Core::Rand         ran;
     Concurrent::Engine engine = Concurrent::SIMD::InParallel(0);
     Ink::Broker        broker(engine);
     Ink::Formats     & IMG = Ink::Formats::Std();
 
     static const Color::RGBA32 rampColors[] = { Y_Black, Y_Blue, Y_Red, Y_White };
     const Color::Ramp          rampBase("ramp",rampColors,sizeof(rampColors)/sizeof(rampColors[0]));
+
+    Vector<Ink::RGBA> cmap;
+    for(size_t i=0;i<Color::X11::Count;++i)
+    {
+        const Color::X11 &c   = Color::X11::Table[i];
+        const Ink::RGBA   color(c.r,c.g,c.b);
+        if( Color::Convert::RGBATo<float>(color) >= 0.5f )
+            cmap << color;
+    }
+
+    Random::Shuffle(ran, cmap(), cmap.size());
+
+
 
     if(argc>1)
     {
@@ -67,18 +83,10 @@ Y_UTEST(edges)
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
 
 
-        Ink::Pixmap<uint8_t> binary(img.w,img.h);
-        for(unit_t j=0;j<img.h;++j)
-        {
-            for(unit_t i=0;i<img.w;++i)
-            {
-                if(lmo(j)(i)) binary(j)(i) = 0xff;
-            }
-        }
-        IMG.saveGrayScale(broker,binary,"img-bin.png",0);
 
 
-        Ink::PCache    pc;
+
+        Ink::PCache         pc;
         Ink::Pixmap<size_t> bmap(img.w,img.h);
         for(unit_t j=region.lower.y;j<=region.upper.y;++j)
         {
@@ -89,10 +97,14 @@ Y_UTEST(edges)
                     Ink::Blob * blob = Ink::Blob::Build(1,pc,bmap, Ink::Point(i,j), lmo);
 
                     delete blob;
+                    break;
                 }
+
             }
+            break;
         }
 
+        IMG.save(cmap, broker, bmap, "img-blobs.png", 0);
 
 
     }

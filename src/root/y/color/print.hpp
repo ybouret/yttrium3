@@ -32,7 +32,7 @@ namespace Yttrium
                     return os << (int)value;
                 }
             };
-#endif  
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
 
         }
 
