@@ -127,7 +127,7 @@ namespace Yttrium
                         Proc const     dtor) :
         Area(W,H),
         depth( CheckDepth(D) ),
-        s( w * (unit_t)depth ),
+        stride( w * (unit_t)depth ),
         zfx(w),
         zfy(h),
         code( new Code(self_(),ctor,dtor) ),
@@ -141,7 +141,7 @@ namespace Yttrium
         Bitmap:: Bitmap(const Bitmap &bmp) :
         Area(bmp),
         depth(bmp.depth),
-        s(bmp.s),
+        stride(bmp.stride),
         zfx(bmp.zfx),
         zfy(bmp.zfy),
         code(bmp.code),
@@ -175,7 +175,7 @@ namespace Yttrium
                 assert(!row_);
                 Coerce(row_)  = static_cast<Bitrow *>( BmpMgr().acquire(Coerce(rlen)  = h * sizeof(Bitrow)) );
                 char * p = code->entry();
-                for(unit_t j=0;j<h;++j,p+=s)
+                for(unit_t j=0;j<h;++j,p+=stride)
                 {
                     new (row_+j) Bitrow(p,zfx);
 

@@ -82,9 +82,9 @@ namespace Yttrium
             //
             //__________________________________________________________________
             const unsigned depth;   //!< depth
-            const unit_t   s;   //!< stride
-            const ZeroFlux zfx; //!< zero x-flux
-            const ZeroFlux zfy; //!< zero y-flux
+            const unit_t   stride;  //!< stride
+            const ZeroFlux zfx;     //!< zero x-flux
+            const ZeroFlux zfy;     //!< zero y-flux
 
         private:
             Y_Disable_Assign(Bitmap); //!< discarded
