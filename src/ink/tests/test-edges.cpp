@@ -10,8 +10,7 @@
 #include "y/stream/libc/output.hpp"
 #include "y/container/sequence/vector.hpp"
 
-#include "y/ink/image/points.hpp"
-#include "y/ink/edges/blob.hpp"
+#include "y/ink/edges/blobs.hpp"
 
 #include "y/core/rand.hpp"
 #include "y/random/shuffle.hpp"
@@ -85,24 +84,10 @@ Y_UTEST(edges)
 
 
 
-
-        Ink::PCache         pc;
+        Ink::Blobs          blobs;
         Ink::Pixmap<size_t> bmap(img.w,img.h);
-        for(unit_t j=region.lower.y;j<=region.upper.y;++j)
-        {
-            for(unit_t i=region.lower.x;i<=region.upper.x;++i)
-            {
-                if( !bmap(j)(i) && lmo(j)(i) )
-                {
-                    Ink::Blob * blob = Ink::Blob::Build(1,pc,bmap, Ink::Point(i,j), lmo);
+        blobs(broker,bmap,region,lmo);
 
-                    delete blob;
-                    break;
-                }
-
-            }
-            break;
-        }
 
         IMG.save(cmap, broker, bmap, "img-blobs.png", 0);
 

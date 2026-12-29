@@ -5,6 +5,7 @@
 
 #include "y/ink/pixmap.hpp"
 #include "y/ink/image/points.hpp"
+#include "y/core/list/cxx.hpp"
 
 namespace Yttrium
 {
@@ -16,8 +17,9 @@ namespace Yttrium
         class Blob : public Object, public Points
         {
         public:
-            static const unsigned  Scans = 8;
-            static const Point     Delta[Scans];
+            typedef CxxListOf<Blob> List;
+            static const unsigned   Scans = 8;
+            static const Point      Delta[Scans];
 
             explicit Blob(const size_t  id,
                           const PCache &pc) noexcept;

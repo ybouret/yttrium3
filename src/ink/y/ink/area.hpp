@@ -11,6 +11,7 @@ namespace Yttrium
     {
 
         typedef V2D<unit_t> Point; //!< alias
+        class Region;
 
         //______________________________________________________________________
         //
@@ -42,6 +43,7 @@ namespace Yttrium
             Point  getUpper()                               const noexcept; //!< \return (xt,yt)
             bool   contains(const unit_t x, const unit_t y) const noexcept; //!< \return true iff (x,y) within area
             bool   contains(const Point &p)                 const noexcept; //!< \return true iff contains(p.x,p.y)
+            bool   contains(const Region &r)                const noexcept; //!< \return true iff contains lower and uppper bound
             bool   gotSameDimensionsThan(const Area &)      const noexcept; //!< \return true iff same dimensions
 
             //__________________________________________________________________

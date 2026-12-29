@@ -77,9 +77,23 @@ namespace Yttrium
         {
             Coerce(upper.x) = 0;
             Coerce(upper.y) = 0;
+
             Coerce(lower.x) = a.xt;
-            Coerce(upper.y) = a.yt;
+            Coerce(lower.y) = a.yt;
+
             assert( isEmpty() );
+            return *this;
+        }
+
+        Region & Region:: setValidFrom(const Area &a) noexcept
+        {
+            Coerce(lower.x) = 0;
+            Coerce(lower.y) = 0;
+
+            Coerce(upper.x) = a.xt;
+            Coerce(upper.y) = a.yt;
+
+            assert( isValid() );
             return *this;
         }
 
@@ -114,7 +128,15 @@ namespace Yttrium
             return *this;
         }
 
-
+        bool Area:: contains(const Region &r) const noexcept
+        {
+            if( r.isValid() )
+            {
+                return contains(r.lower) && contains(r.upper);
+            }
+            else
+                return false;
+        }
     }
 
 }

@@ -197,7 +197,7 @@ namespace Yttrium
             template <typename U> inline
             Pixmap<T> & ld(Broker &broker, U &source)
             {
-                broker(*this, *this, & Pixmap<T>::ldProc<U>, source);
+                broker.invoke(*this, *this, & Pixmap<T>::ldProc<U>, source);
                 return *this;
             }
 

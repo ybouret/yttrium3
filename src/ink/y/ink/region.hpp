@@ -25,6 +25,7 @@ namespace Yttrium
             Region & operator<<(const Point)    noexcept;
             Region & operator<<(const Region &) noexcept;
             Region & setEmptyFrom( const Area &) noexcept;
+            Region & setValidFrom( const Area &) noexcept;
 
             bool     isEmpty() const noexcept;
             bool     isValid() const noexcept;
