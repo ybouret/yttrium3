@@ -172,10 +172,10 @@ namespace Yttrium
             lines()
             {
                 assert(coeff);
-                const U & (*Get)(const U * const, const unit_t, const unit_t, const unit_t) = 0;
+                const U& (*Get)(const U* const, const unit_t, const unit_t, const unit_t) = GetStraight<U>;
                 switch(dir)
                 {
-                    case FilterStraight:  Get = GetStraight<U>; break;
+                    case FilterStraight:  Get = GetStraight<U>;  break;
                     case FilterTranspose: Get = GetTranspose<U>; break;
                 }
 

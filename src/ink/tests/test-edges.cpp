@@ -48,26 +48,35 @@ Y_UTEST(edges)
     {
         // load image
         const String       imgName = argv[1];
+        std::cerr << "loading " << imgName << std::endl;
         const Ink::Image   img     = IMG.load(imgName,0);
+        std::cerr << "saving as img.png" << std::endl;
         IMG.save(img, "img.png", 0);
 
         // make grayscale
         Ink::Pixmap<float> gs(img.w,img.h);
+        std::cerr << "convert to grayscale" << std::endl;
         Ink::Ops::Convert(broker,gs,Color::Convert::RGBATo<float>,img);
+        std::cerr << "saving as img-gs.png" << std::endl;
         IMG.saveGrayScale(broker,gs,"img-gs.png",0);
 
-
+        std::cerr << "create grad" << std::endl;
         Ink::Gradient                grad(img.w,img.h);
+        std::cerr << "create sobel3" << std::endl;
         Ink::Gradient::FiltersHandle gfh3 = Ink::Gradient::FiltersType::Create<Ink::Sobel3>("sobel3");
+        std::cerr << "create sobel5" << std::endl;
         Ink::Gradient::FiltersHandle gfh5 = Ink::Gradient::FiltersType::Create<Ink::Sobel5>("sobel5");
 
+        std::cerr << "compute gradient" << std::endl;
         grad.of(gs,broker,gfh5);
 
         {
             const Color::RampOf<float> ramp(rampBase,0,grad.gmax);
+            std::cerr << "saving as img-grad.png" << std::endl;
             IMG.save(broker,ramp,grad,"img-grad.png",0);
         }
 
+        std::cerr << "create lmo" << std::endl;
         Ink::LMO_Map   lmo(img.w,img.h);
         Ink::Histogram H;
         const uint8_t threshold = grad.keepLocalMaxima(broker,lmo,H);

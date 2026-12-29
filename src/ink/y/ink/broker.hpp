@@ -75,7 +75,7 @@ namespace Yttrium
             {
                 map(pixmap);
                 Summon0<PIXMAP,FUNCTION> args = { &pixmap, &function };
-                simd(&Broker::summon_<PIXMAP,FUNCTION>, args);
+                simd(&Broker::summonFunction<PIXMAP,FUNCTION>, args);
             }
 
 
@@ -94,7 +94,7 @@ namespace Yttrium
             {
                 map(pixmap);
                 Summon1<PIXMAP,FUNCTION,EXTRA1> args = { &pixmap, &function, &extra1 };
-                simd(& Broker::summon_<PIXMAP,FUNCTION,EXTRA1>, args);
+                simd(& Broker::summonFunction<PIXMAP,FUNCTION,EXTRA1>, args);
             }
 
             //! function(tile,pixmap,extra1,extra1)
@@ -113,7 +113,7 @@ namespace Yttrium
             {
                 map(pixmap);
                 Summon2<PIXMAP,FUNCTION,EXTRA1,EXTRA2> args = { &pixmap, &function, &extra1, &extra2 };
-                simd(& Broker::summon_<PIXMAP,FUNCTION,EXTRA1,EXTRA2>, args);
+                simd(& Broker::summonFunction<PIXMAP,FUNCTION,EXTRA1,EXTRA2>, args);
             }
 
 
@@ -226,6 +226,7 @@ namespace Yttrium
             template <typename METH, typename ARGS>
             inline void simd(METH meth, ARGS &args)
             {
+                assert(meth);
                 Concurrent::SIMD & self  = **this;
                 self(*this,meth,args);
             }

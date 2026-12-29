@@ -8,7 +8,7 @@ struct Summon0
 };
 
 template <typename PIXMAP, typename FUNCTION> inline
-void summon_(Context &ctx, Summon0<PIXMAP,FUNCTION> &arg)
+void summonFunction(Context &ctx, Summon0<PIXMAP,FUNCTION> &arg)
 {
     assert(arg.pxm);
     assert(arg.func);
@@ -27,7 +27,7 @@ struct Summon1
 };
 
 template <typename PIXMAP, typename FUNCTION, typename ARG1> inline
-void summon_(Context &ctx, Summon1<PIXMAP,FUNCTION,ARG1> &arg)
+void summonFunction(Context &ctx, Summon1<PIXMAP,FUNCTION,ARG1> &arg)
 {
     assert(arg.pxm);
     assert(arg.func);
@@ -48,7 +48,7 @@ struct Summon2 {
 
 
 template <typename PIXMAP, typename FUNCTION, typename EXTRA1, typename EXTRA2> inline
-void summon_(Context &ctx, Summon2<PIXMAP,FUNCTION,EXTRA1,EXTRA2> &arg)
+void summonFunction(Context &ctx, Summon2<PIXMAP,FUNCTION,EXTRA1,EXTRA2> &arg)
 {
     assert(arg.pxm);
     assert(arg.fcn);
