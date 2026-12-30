@@ -72,12 +72,9 @@ namespace Yttrium
          \return *this*
          */
         template <typename ARGS> inline
-        VaEncoder & operator<<(ARGS &args) noexcept
-        {
+        VaEncoder & operator<<(ARGS &args) noexcept {
             return store(&args);
         }
-
-
 
         //! store a persistent FUNCTION/METHOD
         /**
@@ -85,10 +82,8 @@ namespace Yttrium
          \return *this*
          */
         template <typename T> inline
-        VaEncoder & push(T type) noexcept
-        {
-            union
-            {
+        VaEncoder & push(T type) noexcept {
+            union {
                 T      type;
                 char   buff[sizeof(T)];
             } alias = { type };
@@ -104,13 +99,12 @@ namespace Yttrium
          */
         template <typename OBJECT, typename METHOD> inline
         VaEncoder & operator()(OBJECT &object,
-                               METHOD  method)
-        {
+                               METHOD  method) {
             return store(&object).push(method);
         }
 
 
-
+        
         VaEncoder     & skip()       noexcept; //!< debug only usage
         const uint8_t * head() const noexcept; //!< \return base
         const uint8_t * last() const noexcept; //!< \return wptr
