@@ -10,8 +10,17 @@ namespace
 {
     static inline void DummyFunction(void)
     {
-        std::cerr << "In Dummy Function" << std::endl;
+        std::cerr << "\t\tIn Dummy Function" << std::endl;
     }
+
+
+    struct DummyClass
+    {
+        void doNothing(void)
+        {
+            std::cerr << "DummyClass.doNothing" << std::endl;
+        }
+    };
 
 }
 
@@ -70,6 +79,15 @@ Y_UTEST(type_va_codec)
         ap.fpull<ProcType>()();
 
     }
+
+
+    std::cerr << std::endl << "-- Testing meth" << std::endl;
+    vp.free();
+    DummyClass host;
+    vp.skip();
+    vp.skip();
+    vp.skip();
+    Y_PRINTV( vp(host,& DummyClass::doNothing ) );
 
 
 }
