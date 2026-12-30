@@ -26,7 +26,7 @@ namespace Yttrium
         void skip() noexcept; //!< debug only
 
     private:
-        Y_Disable_Assign(VaDecoder);
+        Y_Disable_Copy_And_Assign(VaDecoder);
         const VaEncoder &encoder;
         const uint8_t   *rptr;
 
