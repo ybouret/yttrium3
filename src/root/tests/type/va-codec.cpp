@@ -28,7 +28,6 @@ namespace
 
 Y_UTEST(type_va_codec)
 {
-    Y_SIZEOF(VaEncoder);
 
     VaEncoder vp;
     Y_PRINTV(vp);
@@ -107,6 +106,15 @@ Y_UTEST(type_va_codec)
 
     }
 
+    Y_PRINTV(VaEncoder::MinNumArgs);
+    Y_PRINTV(VaEncoder::SizePerArg);
+    Y_PRINTV(VaEncoder::MethodSize);
+    Y_PRINTV(VaEncoder::InvokeSize);
+    Y_PRINTV(VaEncoder::LargerSize);
+    Y_PRINTV(VaEncoder::CodingSize);
+
+
+    Y_SIZEOF(VaEncoder);
 
 }
 Y_UDONE()

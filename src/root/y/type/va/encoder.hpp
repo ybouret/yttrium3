@@ -7,6 +7,7 @@
 #include "y/container.hpp"
 #include "y/ability/recyclable.hpp"
 #include "y/ostream-proto.hpp"
+#include "y/calculus/meta2.hpp"
 #include <cassert>
 
 namespace Yttrium
@@ -23,6 +24,20 @@ namespace Yttrium
     class VaEncoder : public Container, public Recyclable
     {
     public:
+        //______________________________________________________________________
+        //
+        //
+        // Definitions
+        //
+        //______________________________________________________________________
+        typedef void (VaEncoder::*Method)(void);
+        static const size_t MinNumArgs = 3;
+        static const size_t SizePerArg = sizeof(void*);
+        static const size_t MethodSize = sizeof(Method);
+        static const size_t InvokeSize = MethodSize + SizePerArg;
+        static const size_t LargerSize = InvokeSize + MinNumArgs * SizePerArg;
+        static const size_t CodingSize = MetaNextPowerOfTwo<LargerSize>::Value;
+
         //______________________________________________________________________
         //
         //
@@ -110,7 +125,7 @@ namespace Yttrium
 
         uint8_t * const base;
         uint8_t *       wptr;
-        uint8_t         wksp[128];
+        uint8_t         wksp[CodingSize];
 #endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
     };
 }
