@@ -1,4 +1,3 @@
-
 //! \file
 
 #ifndef Y_Type_VaEncoder_Included
@@ -50,6 +49,10 @@ namespace Yttrium
             assert(meth);
             assert(sizeof(METHOD) == sizeof(Method) );
         }
+
+        const uint8_t * head() const noexcept;
+        const uint8_t * last() const noexcept;
+
 
     private:
         Y_Disable_Assign(VaEncoder);

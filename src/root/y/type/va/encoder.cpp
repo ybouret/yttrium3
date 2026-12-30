@@ -69,6 +69,9 @@ namespace Yttrium
 
     VaEncoder & VaEncoder:: store(const void * const buffer, const size_t length) noexcept
     {
+        assert(buffer);
+        assert(length);
+        
         assert( available() >= length );
         const uint8_t *p = static_cast<const uint8_t *>(buffer);
         for(size_t i=length;i>0;--i)
@@ -82,5 +85,14 @@ namespace Yttrium
     }
 
 
+    const uint8_t * VaEncoder:: head() const noexcept
+    {
+        return base;
+    }
+
+    const uint8_t * VaEncoder:: last() const noexcept
+    {
+        return wptr;
+    }
 
 }
