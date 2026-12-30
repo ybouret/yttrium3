@@ -34,6 +34,12 @@ namespace Yttrium
         return addr;
     }
 
+    void VaDecoder:: skip() noexcept
+    {
+        assert(rptr<encoder.last());
+        ++rptr;
+    }
+
 
 
 }

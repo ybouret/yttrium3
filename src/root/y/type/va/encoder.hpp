@@ -50,6 +50,7 @@ namespace Yttrium
             assert(sizeof(METHOD) == sizeof(Method) );
         }
 
+        void            skip() noexcept; //!< debug only usage
         const uint8_t * head() const noexcept;
         const uint8_t * last() const noexcept;
 

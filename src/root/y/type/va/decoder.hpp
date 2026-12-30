@@ -23,6 +23,7 @@ namespace Yttrium
             return *static_cast<T *>( query() );
         }
 
+        void skip() noexcept; //!< debug only
 
     private:
         Y_Disable_Assign(VaDecoder);
