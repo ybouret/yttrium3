@@ -99,10 +99,11 @@ namespace Yttrium
         return wptr;
     }
 
-    void VaEncoder:: skip() noexcept
+    VaEncoder & VaEncoder:: skip() noexcept
     {
         assert( available() );
         *(wptr++) = 0xff;
+        return *this;
     }
 
 }

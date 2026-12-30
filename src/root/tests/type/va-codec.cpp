@@ -16,6 +16,7 @@ namespace
 
     struct DummyClass
     {
+        typedef void (DummyClass::*Proto)(void);
         void doNothing(void)
         {
             std::cerr << "DummyClass.doNothing" << std::endl;
@@ -87,7 +88,25 @@ Y_UTEST(type_va_codec)
     vp.skip();
     vp.skip();
     vp.skip();
-    Y_PRINTV( vp(host,& DummyClass::doNothing ) );
+    uint32_t data = 0x12345678;
+    DummyClass::Proto const proto = & DummyClass::doNothing;
+    Y_PRINTV( vp(host,proto).skip() << data );
+
+    {
+        VaDecoder ap(vp);
+        ap.skip();
+        ap.skip();
+        ap.skip();
+        DummyClass             &obj = ap.get<DummyClass>(); Y_CHECK( &obj == &host );
+        DummyClass::Proto const meth = ap.mpull<DummyClass::Proto>();
+        Y_CHECK(meth==proto);
+        ap.skip();
+        const uint32_t &dataRef = ap.get<uint32_t>();
+        Y_CHECK(&dataRef == &data);
+
+        (obj.*meth)();
+
+    }
 
 
 }

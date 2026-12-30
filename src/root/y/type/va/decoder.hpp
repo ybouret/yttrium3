@@ -35,6 +35,18 @@ namespace Yttrium
         }
 
 
+        template <typename METHOD> inline
+        METHOD mpull() {
+            union {
+                char   buf[ sizeof(METHOD) ];
+                METHOD meth;
+            } alias;
+            query(alias.buf,sizeof(METHOD));
+            return alias.meth;
+        }
+
+
+
     private:
         Y_Disable_Copy_And_Assign(VaDecoder);
         const VaEncoder &encoder;
