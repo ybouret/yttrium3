@@ -74,10 +74,10 @@ Y_UTEST(type_va_codec)
 
     {
         VaDecoder ap(vp);
-        ProcType proc = ap.fpull<ProcType>();
+        ProcType proc = ap.pull<ProcType>();
         proc();
         ap.skip();
-        ap.fpull<ProcType>()();
+        ap.pull<ProcType>()();
 
     }
 
@@ -97,8 +97,8 @@ Y_UTEST(type_va_codec)
         ap.skip();
         ap.skip();
         ap.skip();
-        DummyClass             &obj = ap.get<DummyClass>(); Y_CHECK( &obj == &host );
-        DummyClass::Proto const meth = ap.mpull<DummyClass::Proto>();
+        DummyClass             &obj  = ap.get<DummyClass>(); Y_CHECK( &obj == &host );
+        DummyClass::Proto const meth = ap.pull<DummyClass::Proto>();
         Y_CHECK(meth==proto);
         ap.skip();
         const uint32_t &dataRef = ap.get<uint32_t>();

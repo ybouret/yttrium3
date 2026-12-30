@@ -25,24 +25,15 @@ namespace Yttrium
 
         void skip() noexcept; //!< debug only
 
-        template <typename FUNCTION> inline
-        FUNCTION fpull() {
-            union {
-                void *  addr;
-                FUNCTION func;
-            } alias = { query() };
-            return alias.func;
-        }
 
-
-        template <typename METHOD> inline
-        METHOD mpull() {
+        template <typename T> inline
+        T pull() {
             union {
-                char   buf[ sizeof(METHOD) ];
-                METHOD meth;
+                char   buff[ sizeof(T) ];
+                T      type;
             } alias;
-            query(alias.buf,sizeof(METHOD));
-            return alias.meth;
+            query(alias.buff,sizeof(T));
+            return alias.type;
         }
 
 
@@ -54,7 +45,6 @@ namespace Yttrium
 
         void   query(void * const buffer, const size_t length) noexcept;
         void * query() noexcept;
-
     };
 
 }
