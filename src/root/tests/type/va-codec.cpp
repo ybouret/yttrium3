@@ -29,7 +29,6 @@ namespace
 Y_UTEST(type_va_codec)
 {
     Y_SIZEOF(VaEncoder);
-    Y_SIZEOF(VaEncoder::Method);
 
     VaEncoder vp;
     Y_PRINTV(vp);
@@ -67,10 +66,10 @@ Y_UTEST(type_va_codec)
     {
         ProcType proc  = DummyFunction;
         proc();
-        Y_PRINTV(vp(proc));
+        Y_PRINTV(vp.push(proc));
     }
     vp.skip();
-    Y_PRINTV(vp(DummyFunction));
+    Y_PRINTV(vp.push(DummyFunction));
 
     {
         VaDecoder ap(vp);

@@ -11,66 +11,98 @@
 
 namespace Yttrium
 {
+
+    //__________________________________________________________________________
+    //
+    //
+    //
+    //! Encoding Persistent Arguments
+    //
+    //
+    //__________________________________________________________________________
     class VaEncoder : public Container, public Recyclable
     {
     public:
-        typedef void (VaEncoder::*Method)(void);
+        //______________________________________________________________________
+        //
+        //
+        // C++
+        //
+        //______________________________________________________________________
+        explicit VaEncoder()         noexcept; //!< setup
+        virtual ~VaEncoder()         noexcept; //!< cleanup
+        VaEncoder(const VaEncoder &) noexcept; //!< duplicate
+        Y_OSTREAM_PROTO(VaEncoder);            //!< display binary content
 
-        explicit VaEncoder()  noexcept;
-        virtual ~VaEncoder() noexcept;
-        VaEncoder(const VaEncoder &) noexcept;
-        Y_OSTREAM_PROTO(VaEncoder);
-
+        //______________________________________________________________________
+        //
+        //
+        // Interface
+        //
+        //______________________________________________________________________
         virtual void   free()           noexcept;
         virtual size_t size()     const noexcept;
         virtual size_t capacity() const noexcept;
 
-        template <typename ARGS>
+        //______________________________________________________________________
+        //
+        //
+        // Methods
+        //
+        //______________________________________________________________________
+
+        //! store a persistent argument address
+        /**
+         \param args any argument
+         \return *this*
+         */
+        template <typename ARGS> inline
         VaEncoder & operator<<(ARGS &args) noexcept
         {
             return store(&args);
         }
 
-        template <typename FUNCTION> inline
-        VaEncoder & operator()(FUNCTION func) noexcept
-        {
-            assert(sizeof(FUNCTION) == sizeof(void *));
-            union {
-                FUNCTION f;
-                void *   p;
-            } alias = { func };
-            return store(alias.p);
-        }
 
 
-        template <typename METHOD> inline
-        VaEncoder &  mpush(METHOD meth) noexcept
+        //! store a persistent FUNCTION/METHOD
+        /**
+         \param type C-Function or C++ methods
+         \return *this*
+         */
+        template <typename T> inline
+        VaEncoder & push(T type) noexcept
         {
-            assert(meth);
-            assert(sizeof(METHOD) == sizeof(Method) );
             union
             {
-                METHOD m;
-                char   p[sizeof(METHOD)];
-            } alias = { meth };
-            return store(alias.p,sizeof(METHOD));
+                T      type;
+                char   buff[sizeof(T)];
+            } alias = { type };
+            return store(alias.buff,sizeof(T));
         }
 
+
+        //! store a persitent object/method pair
+        /**
+         \param object persistent object
+         \param method object's method
+         \return *this*
+         */
         template <typename OBJECT, typename METHOD> inline
         VaEncoder & operator()(OBJECT &object,
                                METHOD  method)
         {
-            return store(&object).mpush(method);
+            return store(&object).push(method);
         }
 
 
 
         VaEncoder     & skip()       noexcept; //!< debug only usage
-        const uint8_t * head() const noexcept;
-        const uint8_t * last() const noexcept;
+        const uint8_t * head() const noexcept; //!< \return base
+        const uint8_t * last() const noexcept; //!< \return wptr
 
 
     private:
+#if !defined(DOXYGEN_SHOULD_SKIP_THIS)
         Y_Disable_Assign(VaEncoder);
         VaEncoder & setup() noexcept;
         VaEncoder & store(const void * const, const size_t) noexcept;
@@ -79,6 +111,7 @@ namespace Yttrium
         uint8_t * const base;
         uint8_t *       wptr;
         uint8_t         wksp[128];
+#endif // !defined(DOXYGEN_SHOULD_SKIP_THIS)
     };
 }
 

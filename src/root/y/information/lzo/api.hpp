@@ -11,19 +11,38 @@ namespace Yttrium
     namespace Information
     {
 
+        //______________________________________________________________________
+        //
+        //
+        //
+        //! miniLZO interface
+        //
+        //
+        //______________________________________________________________________
         class LZO : public Singleton<LZO,ClassLockPolicy>
         {
         public:
-            static const char * const CallSign; //!< "LZO"
+            //__________________________________________________________________
+            //
+            //
+            // Definitions
+            //
+            //__________________________________________________________________
+            static const char * const CallSign;     //!< "LZO"
             static const Longevity    LifeTime = 0; //!< alias
 
-            size_t workSize(const size_t inputSize);
+            //! return memory request
+            /**
+             \param blockLength data length in bytes
+             \return required working memory size
+             */
+            size_t workSize(const size_t blockLength);
 
         private:
-            Y_Disable_Copy_And_Assign(LZO);
+            Y_Disable_Copy_And_Assign(LZO);               //!< discarded
             friend class Singleton<LZO,ClassLockPolicy>;
-            explicit LZO();
-            virtual ~LZO() noexcept;
+            explicit LZO();          //!< setup
+            virtual ~LZO() noexcept; //!< cleanup
         };
 
     }
