@@ -14,6 +14,8 @@ namespace Yttrium
     }
 
     VaEncoder:: VaEncoder() noexcept :
+    Container(),
+    Recyclable(),
     base(0),
     wptr(0),
     wksp()
@@ -22,6 +24,8 @@ namespace Yttrium
     }
 
     VaEncoder:: VaEncoder(const VaEncoder &other) noexcept :
+    Container(),
+    Recyclable(),
     base(0),
     wptr(0),
     wksp()

@@ -16,8 +16,8 @@ namespace Yttrium
     public:
         typedef void (VaEncoder::*Method)(void);
 
-        VaEncoder()  noexcept;
-        ~VaEncoder() noexcept;
+        explicit VaEncoder()  noexcept;
+        virtual ~VaEncoder() noexcept;
         VaEncoder(const VaEncoder &) noexcept;
         Y_OSTREAM_PROTO(VaEncoder);
 
@@ -32,7 +32,7 @@ namespace Yttrium
         }
 
         template <typename FUNCTION> inline
-        VaEncoder &fpush(FUNCTION func) noexcept
+        VaEncoder & operator()(FUNCTION func) noexcept
         {
             assert(sizeof(FUNCTION) == sizeof(void *));
             union {
@@ -48,7 +48,22 @@ namespace Yttrium
         {
             assert(meth);
             assert(sizeof(METHOD) == sizeof(Method) );
+            union
+            {
+                METHOD m;
+                char   p[sizeof(METHOD)];
+            } alias = { meth };
+            return store(alias.p,sizeof(METHOD));
         }
+
+        template <typename OBJECT, typename METHOD> inline
+        VaEncoder & operator()(OBJECT &object,
+                               METHOD  method)
+        {
+            return store(&object).mpush(method);
+        }
+
+
 
         void            skip() noexcept; //!< debug only usage
         const uint8_t * head() const noexcept;

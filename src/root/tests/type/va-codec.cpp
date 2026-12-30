@@ -24,6 +24,7 @@ Y_UTEST(type_va_codec)
     VaEncoder vp;
     Y_PRINTV(vp);
 
+     std::cerr << std::endl << "-- Testing args" << std::endl;
     {
         vp.skip();
         uint16_t a = 0x1234;
@@ -32,6 +33,7 @@ Y_UTEST(type_va_codec)
         vp.skip();
         vp.skip();
         Y_PRINTV(vp<<b);
+        
         {
             VaDecoder ap(vp);
             ap.skip();
@@ -48,13 +50,26 @@ Y_UTEST(type_va_codec)
 
 
 
-
+    std::cerr << std::endl << "-- Testing func" << std::endl;
     vp.free();
 
-    void (*proc)(void) = DummyFunction;
-    proc();
-    Y_PRINTV(vp.fpush(proc));
+    typedef void (*ProcType)(void);
+    {
+        ProcType proc  = DummyFunction;
+        proc();
+        Y_PRINTV(vp(proc));
+    }
+    vp.skip();
+    Y_PRINTV(vp(DummyFunction));
 
+    {
+        VaDecoder ap(vp);
+        ProcType proc = ap.fpull<ProcType>();
+        proc();
+        ap.skip();
+        ap.fpull<ProcType>()();
+
+    }
 
 
 }

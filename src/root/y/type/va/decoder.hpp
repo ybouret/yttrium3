@@ -25,6 +25,16 @@ namespace Yttrium
 
         void skip() noexcept; //!< debug only
 
+        template <typename FUNCTION> inline
+        FUNCTION fpull() {
+            union {
+                void *  addr;
+                FUNCTION func;
+            } alias = { query() };
+            return alias.func;
+        }
+
+
     private:
         Y_Disable_Copy_And_Assign(VaDecoder);
         const VaEncoder &encoder;
