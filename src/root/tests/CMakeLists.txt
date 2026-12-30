@@ -90,6 +90,7 @@ Y_UTEST(calculus:primes)
 
 Y_UTEST(type:ints)
 Y_UTEST(type:va_list)
+Y_UTEST(type:lw_list)
 
 Y_UTEST(concurrent:nucleus)
 Y_UTEST(concurrent:ram)

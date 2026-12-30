@@ -53,6 +53,8 @@ Y_UTEST_DECL(8)
 
     Y_UTEST(type_ints);
     Y_UTEST(type_va_list);
+    Y_UTEST(type_lw_list);
+
 
     Y_UTEST(concurrent_nucleus);
     Y_UTEST(concurrent_ram);
