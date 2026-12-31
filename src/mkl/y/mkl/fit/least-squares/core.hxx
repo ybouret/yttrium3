@@ -68,9 +68,8 @@ void LeastSquaresCore<real_t>:: compileFrom(const Variables      &vars,
     Variables::ConstIterator it = vars->begin();
     for(size_t i=vars->size();i>0;--i,++it)
     {
-        const Variable &v_i = **it;if(!v_i[used]) continue;
-        AdditionType   &sum = *v_i[sumBeta];
-        v_i[beta] = sum();
+        const Variable &v_i = **it; if(!v_i[used]) continue;
+        { AdditionType& sum = *v_i[sumBeta]; v_i[beta] = sum(); }
 
         MatrixRow<AdditionHandle> & sa_i = v_i[sumAlpha];
         MatrixRow<real_t>         & a_i  = v_i[alpha];
