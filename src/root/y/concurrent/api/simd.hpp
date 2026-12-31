@@ -272,7 +272,9 @@ namespace Yttrium
                 VaDecoder ap(args);
                 OBJECT &  host = ap.as<OBJECT>();
                 METHOD    meth = ap.pull<METHOD>();
-                (host.*meth)(ctx,ap.as<ARG1>(),ap.as<ARG2>());
+                ARG1    & arg1 = ap.as<ARG1>();
+                ARG2    & arg2 = ap.as<ARG2>();
+                (host.*meth)(ctx, arg1, arg2);
             }
 
             

@@ -81,17 +81,17 @@ Y_UTEST(edges)
         Ink::Histogram H;
         const uint8_t threshold = grad.keepLocalMaxima(broker,lmo,H);
         std::cerr << "threshold = " << unsigned(threshold) << std::endl;
-
+        std::cerr << "saving as img-lmo.png" << std::endl;
         IMG.saveGrayScale(broker,lmo,"img-lmo.png",0);
         {
             OutputFile fp("img-hist.txt");
             H.save(fp);
         }
 
+        std::cerr << "apply thresholding..." << std::endl;
         const Ink::Region region = grad.threshold(broker,lmo,(uint8_t)(threshold>>1),threshold);
+        std::cerr << "saving as img-thr.png" << std::endl;
         IMG.saveGrayScale(broker,lmo,"img-thr.png",0);
-
-
 
 
         Ink::Blobs          blobs;

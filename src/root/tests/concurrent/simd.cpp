@@ -21,13 +21,13 @@ namespace
     static inline
     void DoSomething1( Concurrent::Context &context, const size_t & total )
     {
-        size_t offset = 1;
+        size_t       offset = 1;
         const size_t length = context.part(total,offset);
 
 
         {
             Y_Lock(context.sync);
-            (std::cerr << "DoSomething1 in " << context << " with " << total << " : " << offset << "+" << length << std::endl).flush();
+            (std::cerr << "DoSomething1 in " << context << " with total=" << total << " : " << offset << "+" << length << std::endl).flush();
         }
     }
 
@@ -39,7 +39,7 @@ namespace
 
         {
             Y_Lock(context.sync);
-            (std::cerr << "DoSomething2 in " << context << " with " << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
+            (std::cerr << "DoSomething2 in " << context << " with total=" << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
         }
     }
 
@@ -65,19 +65,19 @@ namespace
 
             {
                 Y_Lock(context.sync);
-                (std::cerr << "Dummy.par1 in " << context << " with " << total << " : " << offset << "+" << length << std::endl).flush();
+                (std::cerr << "Dummy.par1 in " << context << " with total=" << total << " : " << offset << "+" << length << std::endl).flush();
             }
         }
 
 
         void par2( Concurrent::Context &context, const size_t & total, const int &data )
         {
-            size_t offset = 1;
+            size_t       offset = 1;
             const size_t length = context.part(total,offset);
 
             {
                 Y_Lock(context.sync);
-                (std::cerr << "Dummy.par2 in " << context << " with " << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
+                (std::cerr << "Dummy.par2 in " << context << " with total=" << total << " : " << offset << "+" << length << " @data=" << data << std::endl).flush();
             }
         }
 
