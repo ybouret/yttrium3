@@ -31,12 +31,7 @@ namespace Yttrium
             static const char * const CallSign;     //!< "LZO"
             static const Longevity    LifeTime = 0; //!< alias
 
-            //! return memory request
-            /**
-             \param blockLength data length in bytes
-             \return required working memory size
-             */
-            size_t workSize(const size_t blockLength);
+            
 
         private:
             Y_Disable_Copy_And_Assign(LZO);               //!< discarded

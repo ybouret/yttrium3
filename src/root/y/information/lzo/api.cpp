@@ -25,10 +25,12 @@ namespace Yttrium
         }
 
 
+#if 0
         size_t LZO:: workSize(const size_t IN_LEN)
         {
             return IN_LEN + IN_LEN / 16 + 64 + 3;
         }
+#endif
 
     }
 
