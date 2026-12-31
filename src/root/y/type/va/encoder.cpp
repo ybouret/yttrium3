@@ -38,7 +38,7 @@ namespace Yttrium
 
     size_t VaEncoder:: size() const noexcept
     {
-        return wptr-base;
+        return static_cast<size_t>(wptr-base);
     }
 
     size_t VaEncoder:: capacity() const noexcept
