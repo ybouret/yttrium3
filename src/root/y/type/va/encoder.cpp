@@ -13,12 +13,7 @@ namespace Yttrium
         return *this;
     }
 
-    VaEncoder:: VaEncoder() noexcept :
-    Container(),
-    Recyclable(),
-    base(0),
-    wptr(0),
-    wksp()
+    VaEncoder:: VaEncoder() noexcept : Y_VaEncoder()
     {
         setup();
     }

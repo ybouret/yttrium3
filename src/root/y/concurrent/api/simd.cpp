@@ -15,8 +15,8 @@ namespace Yttrium
 
         void SIMD:: Call0(Context &ctx, Arguments &args)
         {
-            VaArgs ap(args);
-            ap.func<Proc0>()(ctx);
+            VaDecoder ap(args);
+            ap.pull<Proc0>()(ctx);
         }
 
         void SIMD:: operator()(Proc0 func)

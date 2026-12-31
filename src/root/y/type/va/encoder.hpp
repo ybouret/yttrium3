@@ -13,6 +13,13 @@
 namespace Yttrium
 {
 
+#define Y_VaEncoder() \
+Container(),          \
+Recyclable(),         \
+base(0),              \
+wptr(0),              \
+wksp()
+
     //__________________________________________________________________________
     //
     //
@@ -49,6 +56,21 @@ namespace Yttrium
         VaEncoder(const VaEncoder &) noexcept; //!< duplicate
         Y_OSTREAM_PROTO(VaEncoder);            //!< display binary content
 
+        template <typename T> inline
+        explicit VaEncoder(T type) noexcept : Y_VaEncoder()
+        {
+            setup()(type);
+        }
+
+
+        template <typename OBJECT, typename METHOD> inline
+        explicit VaEncoder(OBJECT &object, METHOD &method) noexcept :
+        Y_VaEncoder()
+        {
+            setup()(object,method);
+        }
+
+
         //______________________________________________________________________
         //
         //
@@ -82,7 +104,7 @@ namespace Yttrium
          \return *this*
          */
         template <typename T> inline
-        VaEncoder & push(T type) noexcept {
+        VaEncoder & operator()(T type) noexcept {
             union {
                 T      type;
                 char   buff[sizeof(T)];
@@ -100,7 +122,7 @@ namespace Yttrium
         template <typename OBJECT, typename METHOD> inline
         VaEncoder & operator()(OBJECT &object,
                                METHOD  method) {
-            return store(&object).push(method);
+            return store(&object)(method);
         }
 
 

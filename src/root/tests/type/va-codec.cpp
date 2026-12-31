@@ -44,12 +44,12 @@ Y_UTEST(type_va_codec)
         {
             VaDecoder ap(vp);
             ap.skip();
-            uint16_t & aref = ap.get<uint16_t>();
+            uint16_t & aref = ap.as<uint16_t>();
             Y_CHECK( &aref == &a );
 
             ap.skip();
             ap.skip();
-            uint32_t & bref = ap.get<uint32_t>();
+            uint32_t & bref = ap.as<uint32_t>();
             Y_CHECK( &bref == &b );
         }
         
@@ -64,10 +64,10 @@ Y_UTEST(type_va_codec)
     {
         ProcType proc  = DummyFunction;
         proc();
-        Y_PRINTV(vp.push(proc));
+        Y_PRINTV(vp(proc));
     }
     vp.skip();
-    Y_PRINTV(vp.push(DummyFunction));
+    Y_PRINTV(vp(DummyFunction));
 
     {
         VaDecoder ap(vp);
@@ -94,11 +94,11 @@ Y_UTEST(type_va_codec)
         ap.skip();
         ap.skip();
         ap.skip();
-        DummyClass             &obj  = ap.get<DummyClass>(); Y_CHECK( &obj == &host );
+        DummyClass             &obj  = ap.as<DummyClass>(); Y_CHECK( &obj == &host );
         DummyClass::Proto const meth = ap.pull<DummyClass::Proto>();
         Y_CHECK(meth==proto);
         ap.skip();
-        const uint32_t &dataRef = ap.get<uint32_t>();
+        const uint32_t &dataRef = ap.as<uint32_t>();
         Y_CHECK(&dataRef == &data);
 
         (obj.*meth)();

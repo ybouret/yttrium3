@@ -40,7 +40,7 @@ namespace Yttrium
 
         //! \return persistent argument reference
         template <typename T> inline
-        T & get() noexcept {
+        T & as() noexcept {
             return *static_cast<T *>( query() );
         }
 

@@ -104,12 +104,15 @@ Y_UTEST(concurrent_simd)
     std::cerr << std::endl;
 
     const size_t total = 10;
+    std::cerr << "-- total=" << total << std::endl;
     solo(DoSomething1,total);
     crew(DoSomething1,total);
     std::cerr << std::endl;
 
     {
+
         const int data = 7;
+        std::cerr << "-- data=" << data << std::endl;
         solo(DoSomething2,total,data);
         crew(DoSomething2,total,data);
         std::cerr << std::endl;
@@ -128,6 +131,7 @@ Y_UTEST(concurrent_simd)
 
     {
         const int data = 21;
+        std::cerr << "-- data=" << data << std::endl;
         solo(dummy, & Dummy::par2, total, data);
         crew(dummy, & Dummy::par2, total, data);
         std::cerr << std::endl;

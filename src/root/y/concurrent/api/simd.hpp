@@ -4,9 +4,7 @@
 #define Y_Concurrent_SIMD_Included 1
 
 #include "y/concurrent/api/context.hpp"
-#include "y/type/va/args.hpp"
 #include "y/type/va/codec.hpp"
-
 #include "y/type/copy-of.hpp"
 #include "y/type/temporary.hpp"
 #include "y/container/writable.hpp"
@@ -41,9 +39,9 @@ namespace Yttrium
             // Definitions
             //
             //__________________________________________________________________
-            typedef VaList Arguments;                          //!< alias
-            typedef void (*Procedure)(Context &, Arguments &); //!< alias
-            typedef void (*Proc0)(Context &);                  //!< alias
+            typedef VaEncoder Arguments;                          //!< alias
+            typedef void    (*Procedure)(Context &, Arguments &); //!< alias
+            typedef void    (*Proc0)(Context &);                  //!< alias
 
 
             //__________________________________________________________________
@@ -220,8 +218,8 @@ namespace Yttrium
             void Call1(Context &ctx, Arguments &args)
             {
                 typedef void (*LocalFunc)(Context &, ARG1 &);
-                VaArgs           ap(args);
-                LocalFunc const  func = ap.func<LocalFunc>();
+                VaDecoder        ap(args);
+                LocalFunc const  func = ap.pull<LocalFunc>();
                 ARG1           & arg1 = ap.as<ARG1>();
                 func(ctx,arg1);
             }
@@ -230,8 +228,8 @@ namespace Yttrium
             void Call2(Context &ctx, Arguments &args)
             {
                 typedef void (*LocalFunc)(Context &, ARG1 &, ARG2 &);
-                VaArgs          ap(args);
-                LocalFunc const func = ap.func<LocalFunc>();
+                VaDecoder       ap(args);
+                LocalFunc const func = ap.pull<LocalFunc>();
                 ARG1 &          arg1 = ap.as<ARG1>();
                 ARG2 &          arg2 = ap.as<ARG2>();
                 func(ctx,arg1,arg2);
@@ -241,8 +239,8 @@ namespace Yttrium
             void Call3(Context &ctx, Arguments &args)
             {
                 typedef void (*LocalFunc)(Context &, ARG1 &, ARG2 &, ARG3 &);
-                VaArgs          ap(args);
-                LocalFunc const func = ap.func<LocalFunc>();
+                VaDecoder       ap(args);
+                LocalFunc const func = ap.pull<LocalFunc>();
                 ARG1 &          arg1 = ap.as<ARG1>();
                 ARG2 &          arg2 = ap.as<ARG2>();
                 ARG3 &          arg3 = ap.as<ARG3>();
@@ -253,27 +251,27 @@ namespace Yttrium
             template <typename OBJECT, typename METHOD> static inline
             void Invoke0(Context &ctx, Arguments &args)
             {
-                VaArgs ap(args);
-                OBJECT &host = ap.as<OBJECT>();
-                METHOD  meth = ap.meth<METHOD>();
+                VaDecoder  ap(args);
+                OBJECT   & host = ap.as<OBJECT>();
+                METHOD     meth = ap.pull<METHOD>();
                 (host.*meth)(ctx);
             }
 
             template <typename OBJECT, typename METHOD, typename ARG1> static inline
             void Invoke1(Context &ctx, Arguments &args)
             {
-                VaArgs ap(args);
-                OBJECT &host = ap.as<OBJECT>();
-                METHOD  meth = ap.meth<METHOD>();
+                VaDecoder ap(args);
+                OBJECT  & host = ap.as<OBJECT>();
+                METHOD    meth = ap.pull<METHOD>();
                 (host.*meth)(ctx,ap.as<ARG1>());
             }
 
             template <typename OBJECT, typename METHOD, typename ARG1, typename ARG2> static inline
             void Invoke2(Context &ctx, Arguments &args)
             {
-                VaArgs ap(args);
-                OBJECT &host = ap.as<OBJECT>();
-                METHOD  meth = ap.meth<METHOD>();
+                VaDecoder ap(args);
+                OBJECT &  host = ap.as<OBJECT>();
+                METHOD    meth = ap.pull<METHOD>();
                 (host.*meth)(ctx,ap.as<ARG1>(),ap.as<ARG2>());
             }
 
