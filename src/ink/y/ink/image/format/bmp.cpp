@@ -232,7 +232,7 @@ namespace Yttrium
         {
             InputFile fp(fileName);
             InputBMP  op(fp);
-            Image     image(op.w,op.h);
+            Image     image((unit_t)op.w,(unit_t)op.h);
 
             //std::cerr << "w=" << op.w << std::endl;
             //std::cerr << "h=" << op.h << std::endl;
