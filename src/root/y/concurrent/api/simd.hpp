@@ -5,6 +5,8 @@
 
 #include "y/concurrent/api/context.hpp"
 #include "y/type/va/args.hpp"
+#include "y/type/va/codec.hpp"
+
 #include "y/type/copy-of.hpp"
 #include "y/type/temporary.hpp"
 #include "y/container/writable.hpp"

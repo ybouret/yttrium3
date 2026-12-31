@@ -1,6 +1,5 @@
 #include "y/utest/run.hpp"
-#include "y/type/va/encoder.hpp"
-#include "y/type/va/decoder.hpp"
+#include "y/type/va/codec.hpp"
 
 
 using namespace Yttrium;
