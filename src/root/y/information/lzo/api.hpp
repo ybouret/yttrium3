@@ -5,6 +5,7 @@
 
 #include "y/singleton.hpp"
 #include "y/concurrent/life-time.hpp"
+#include "y/object/counted.hpp"
 
 namespace Yttrium
 {
@@ -31,7 +32,18 @@ namespace Yttrium
             static const char * const CallSign;     //!< "LZO"
             static const Longevity    LifeTime = 0; //!< alias
 
-            
+            class Codec : public CountedObject
+            {
+            public:
+                class Code;
+
+                explicit Codec();
+                virtual ~Codec() noexcept;
+
+            private:
+                Y_Disable_Copy_And_Assign(Codec);
+                Code * const code;
+            };
 
         private:
             Y_Disable_Copy_And_Assign(LZO);               //!< discarded

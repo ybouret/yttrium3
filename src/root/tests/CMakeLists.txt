@@ -31,7 +31,7 @@ field
 color
 )
 
-Y_LinkLibraries(test-root y zlibstatic y-bz2)
+Y_LinkLibraries(test-root y zlibstatic y-bz2 y-lzo)
 #target_link_libraries(test-root zlibstatic y-bz2)
 
 add_library(cmodule MODULE cmodule.c)
@@ -273,6 +273,7 @@ Y_UTEST(info:bwt)
 Y_UTEST(info:xbwt)
 Y_UTEST(info:sc)
 Y_UTEST(info:shuffle)
+Y_UTEST(info:lzo)
 
 Y_UTEST(random:type_gen)
 Y_UTEST(random:seed64)
