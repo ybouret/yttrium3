@@ -45,6 +45,8 @@ namespace Yttrium
                 Code * const code;
             };
 
+            size_t outputLengthFor(const size_t InputLength);
+
         private:
             Y_Disable_Copy_And_Assign(LZO);               //!< discarded
             friend class Singleton<LZO,ClassLockPolicy>;
